@@ -6,17 +6,21 @@ import CoachChat from './CoachChat.jsx'
 import { CONSENT_VERSION } from '../lib/coach.js'   // the consent a fixture grants is the current one, whatever its number
 import { effectiveRoutine } from '../lib/history.js'
 import { todayISO } from '../lib/format.js'
+import { bindUI } from '../components/ui.jsx'
 
 // The chat is where a plan is imported. These pin that the Import button applies the pending
 // plan through the store, writes the decision into the thread, and leaves today startable.
 const mocks = vi.hoisted(() => {
   const state = { S: null, pending: null, job: null, community: false, model: null, coachLocal: null, maxMessageLen: 2200, nav: vi.fn(), toast: vi.fn(), openSheet: vi.fn(), refresh: vi.fn() }
+  state.setCoachLocal = vi.fn()
+  state.getApiKey = vi.fn()
   state.storeSnapshot = () => ({
     S: state.S,
     user: { id: 'u1' },
     ready: true,
     config: { coach: { enabled: true, ...(state.community ? { community: true } : {}) } },
     coachLocal: state.coachLocal,
+    setCoachLocal: state.setCoachLocal,
     update: mut => mut(state.S),
   })
   state.uiSnapshot = () => ({ toast: state.toast, openSheet: state.openSheet })
@@ -34,8 +38,15 @@ vi.mock('../store/useUI.js', () => {
   return { useUI }
 })
 vi.mock('react-router-dom', () => ({ useNavigate: () => mocks.nav }))
+vi.mock('../lib/mobile.js', async importOriginal => ({
+  ...(await importOriginal()),
+  get MOBILE() { return mocks.mobile },
+}))
+vi.mock('../lib/coach-secrets.js', async importOriginal => ({
+  ...(await importOriginal()), getApiKey: mocks.getApiKey,
+}))
 vi.mock('../lib/coach-api.js', () => ({
-  useCoachStatus: () => ({ pending: mocks.pending, job: mocks.job, cap: null, loading: false, lastError: null, last: null, refresh: mocks.refresh, maxMessageLen: mocks.maxMessageLen, model: mocks.model }),
+  useCoachStatus: () => ({ pending: mocks.pending, job: mocks.job, cap: null, loading: false, lastError: null, last: null, refresh: mocks.refresh, maxMessageLen: mocks.maxMessageLen, model: mocks.model, activePresetId: mocks.polledPresetId }),
   resolvePending: vi.fn(() => Promise.resolve({})),
   refinePlan: vi.fn(() => Promise.resolve({})),
   requestReview: vi.fn(() => Promise.resolve({})),
@@ -55,7 +66,7 @@ vi.mock('../lib/api.js', () => ({
 }))
 vi.mock('../coach.css', () => ({}))
 
-let dom, root, container
+let dom, root, container, pickerRoot
 const TODAY_WD = new Date(todayISO() + 'T12:00:00').getDay()
 
 const bundle = week => ({
@@ -68,6 +79,10 @@ const bundle = week => ({
   customEx: [],
 })
 const everyDay = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(d => [d, 'x1']))
+const presets = [
+  { id: 'siliconflow', name: 'SiliconFlow', provider: 'compatible', model: 'Qwen/Qwen3-8B', baseUrl: 'https://api.siliconflow.cn/v1', credentialId: 'siliconflow-key' },
+  { id: 'flash', name: 'Zhipu Flash', provider: 'compatible', model: 'glm-4.7-flash', baseUrl: 'https://open.bigmodel.cn/api/paas/v4', credentialId: 'flash-key' },
+]
 
 const state = () => ({
   unit: 'kg', lang: 'en', customEx: [], workouts: [], bodyweight: [], exWeights: {},
@@ -106,8 +121,33 @@ async function click(el) {
   await act(async () => { el.dispatchEvent(new dom.Event('click', { bubbles: true })) })
 }
 
-beforeEach(() => { vi.clearAllMocks(); mocks.model = null; mocks.coachLocal = null })
+async function openModelPicker() {
+  await click(container.querySelector('.chat-model-picker'))
+  const [render] = mocks.openSheet.mock.lastCall
+  const sheet = document.body.appendChild(document.createElement('div'))
+  const close = vi.fn()
+  pickerRoot = createRoot(sheet)
+  await act(async () => { pickerRoot.render(render(close)) })
+  return { sheet, close }
+}
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  mocks.model = null
+  mocks.coachLocal = null
+  mocks.mobile = false
+  mocks.polledPresetId = undefined
+  mocks.refresh.mockReset()
+  mocks.getApiKey.mockReset().mockResolvedValue('fixture-key')
+  mocks.setCoachLocal.mockReset().mockImplementation(async update => {
+    const patch = update(mocks.coachLocal)
+    const preset = mocks.coachLocal.presets.find(p => p.id === patch.activePresetId)
+    mocks.coachLocal = { ...mocks.coachLocal, ...preset, ...patch }
+  })
+  bindUI({ getState: mocks.uiSnapshot })
+})
 afterEach(async () => {
+  if (pickerRoot) { await act(async () => { pickerRoot.unmount() }); pickerRoot = null }
   if (root) { await act(async () => { root.unmount() }); root = null }
   container = null; dom = null
 })
@@ -119,6 +159,7 @@ describe('the Coach chat', () => {
     const header = container.querySelector('.chat-hdr')
     expect(header.querySelector('.chat-model').textContent).toBe('Model · Qwen/Qwen2.5-7B-Instruct')
     expect(header.querySelector('.chat-st.live').textContent).toBe('thinking…')
+    expect(header.querySelector('.chat-model-picker')).toBeNull()
 
     mocks.model = 'glm-4.7-flash'
     await act(async () => { root.render(React.createElement(CoachChat)) })
@@ -130,10 +171,60 @@ describe('the Coach chat', () => {
     expect(container.querySelector('.chat-model')).toBeNull()
     expect(container.querySelector('.chat-hdr .chat-st').textContent).toBe('here when you need it')
 
+    mocks.mobile = true
     mocks.coachLocal = { mode: 'byok', provider: 'compatible', model: 'glm-5' }
     await act(async () => { root.render(React.createElement(CoachChat)) })
     expect(container.querySelector('.chat-model bdi').textContent).toBe('glm-5')
+    expect(container.querySelector('.chat-model-picker')).toBeNull()
     expect(container.querySelector('.chat-hdr').textContent).not.toContain('here when you need it')
+  })
+
+  it('switches the saved mobile preset in place, even with a proposal and an older status poll', async () => {
+    mocks.mobile = true
+    mocks.coachLocal = { mode: 'byok', ...presets[0], activePresetId: 'siliconflow', presets }
+    mocks.model = 'Qwen/Qwen3-8B'
+    mocks.polledPresetId = 'siliconflow'
+    const pending = { id: 'p1', kind: 'create', bundle: bundle(everyDay) }
+    await mount(pending)
+    const { sheet, close } = await openModelPicker()
+    expect(sheet.querySelector('[data-icon="check"]').closest('button').textContent).toContain('SiliconFlow')
+    expect(sheet.textContent).toContain('glm-4.7-flash · open.bigmodel.cn')
+    await click([...sheet.querySelectorAll('button')].find(button => button.textContent.includes('Zhipu Flash')))
+    expect(close).toHaveBeenCalledOnce()
+    expect(mocks.getApiKey).toHaveBeenCalledWith('flash-key')
+    expect(mocks.setCoachLocal).toHaveBeenCalledWith(expect.any(Function), { strict: true })
+    expect(mocks.coachLocal.activePresetId).toBe('flash')
+    expect(mocks.coachLocal.presets).toBe(presets)
+    expect(mocks.refresh).toHaveBeenCalledTimes(2)
+    await act(async () => { root.render(React.createElement(CoachChat)) })
+    expect(container.querySelector('.chat-model bdi').textContent).toBe('glm-4.7-flash')
+    expect(container.textContent).toContain('Coach plan')
+    expect(mocks.S.coach.chat.map(message => message.id)).toEqual(['c1'])
+    expect(mocks.nav).not.toHaveBeenCalled()
+  })
+
+  it('keeps the original model if the target key is missing or its activation fails to save', async () => {
+    mocks.mobile = true
+    mocks.coachLocal = { mode: 'byok', ...presets[0], activePresetId: 'siliconflow', presets }
+    await mount(null)
+    const { sheet } = await openModelPicker()
+    const flash = [...sheet.querySelectorAll('button')].find(button => button.textContent.includes('Zhipu Flash'))
+    mocks.getApiKey.mockResolvedValueOnce(null)
+    await click(flash)
+    expect(mocks.toast).toHaveBeenCalledWith('Enter your API key')
+    expect(mocks.setCoachLocal).not.toHaveBeenCalled()
+    mocks.setCoachLocal.mockRejectedValueOnce(new Error('could not write settings'))
+    await click(flash)
+    expect(mocks.toast).toHaveBeenCalledWith('could not write settings')
+    expect(container.querySelector('.chat-model bdi').textContent).toBe('Qwen/Qwen3-8B')
+  })
+
+  it('keeps the mobile model picker disabled while the Coach is answering', async () => {
+    mocks.mobile = true
+    mocks.coachLocal = { mode: 'byok', ...presets[0], activePresetId: 'siliconflow', presets }
+    await mount(null, { id: 'j1', kind: 'ask', startedAt: Date.now() })
+    expect(container.querySelector('.chat-model-picker').disabled).toBe(true)
+    expect(container.querySelector('.chat-st.live').textContent).toBe('thinking…')
   })
 
   it('opens with the questionnaire summary and pitches the plan as a card with routine tabs', async () => {

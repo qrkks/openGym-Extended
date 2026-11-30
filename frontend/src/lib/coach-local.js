@@ -102,7 +102,8 @@ export async function localStatus() {
   const d = await loadCoachDevice()
   if (d.pending && d.pending.expiresAt && d.pending.expiresAt < Date.now()) await saveCoachDevice({ pending: null })
   return { job, pending: (await loadCoachDevice()).pending || null, cap: await capState(), lastError, last,
-    maxMessageLen: coachLimits(d).maxMessageLen, model: d.mode === 'byok' ? modelFor(d) : null }
+    maxMessageLen: coachLimits(d).maxMessageLen, activePresetId: d.activePresetId,
+    model: d.mode === 'byok' ? modelFor(d) : null }
 }
 
 export const localReview = async (S, note, vitals) => {

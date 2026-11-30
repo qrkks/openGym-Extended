@@ -91,7 +91,7 @@ describe('the Coach on a phone with its own key', () => {
     await saveCoachDevice({ presets: [legacy, flash], activePresetId: flash.id })
     _resetCoachDevice()
     expect((await loadCoachDevice()).model).toBe(model)
-    expect((await local.localStatus()).model).toBe(model)
+    expect(await local.localStatus()).toMatchObject({ model, activePresetId: flash.id })
     await local.localReview(state(), 'shoulder')
     expect((await settle()).pending?.kind).toBe('review')
     expect(wire.calls[0].url).toBe('https://models.example.com/v1/chat/completions')
@@ -99,8 +99,10 @@ describe('the Coach on a phone with its own key', () => {
     expect(wire.calls[0].init.headers.authorization).toBe('Bearer flash-secret')
     expect(JSON.stringify(device.data)).not.toContain('flash-secret')
 
-    await saveCoachDevice({ activePresetId: legacy.id, pending: null })
-    expect((await local.localStatus()).model).toBe('gpt-t')
+    const originalProposal = (await local.localStatus()).pending
+    await saveCoachDevice({ activePresetId: legacy.id })
+    _resetCoachDevice()
+    expect(await local.localStatus()).toMatchObject({ model: 'gpt-t', activePresetId: legacy.id, pending: originalProposal })
     await local.localReview(state(), 'shoulder')
     expect((await settle()).pending?.kind).toBe('review')
     expect(wire.calls.at(-1).body.model).toBe('gpt-t')
