@@ -1,0 +1,22 @@
+{
+  "id": "90015",
+  "name": "standing active overhead shoulder raise",
+  "bodyPart": "shoulders",
+  "equipment": "body weight",
+  "target": "front delts",
+  "secondaryMuscles": [
+    "upper chest",
+    "traps"
+  ],
+  "category": "rehab",
+  "stillOnly": true,
+  "description": "A one-arm shoulder raise from standing. The arm travels forward and then overhead with the thumb leading.",
+  "instructions": [
+    "Stand tall with your feet planted and let the working arm hang by your side.",
+    "Reach the thumb forward and sweep your straight arm up in front of you.",
+    "Keep your rib cage over your hips and let your neck stay relaxed as the arm reaches overhead.",
+    "Pause at the highest position you can reach comfortably while keeping control.",
+    "Follow the same path back down to your side."
+  ],
+  "textSource": "opengym"
+}

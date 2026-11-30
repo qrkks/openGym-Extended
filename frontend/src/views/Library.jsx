@@ -14,7 +14,7 @@ import { said } from '../lib/a11y-name.js'
 import { Thumb } from '../components/Media.jsx'
 import { exerciseDetailSheet, addToRoutineSheet, customExSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
-import ShoulderExercisesEntry from '../components/ShoulderExercises.jsx'
+import RehabProgramsEntry from '../components/RehabPrograms.jsx'
 import ExerciseViewToggle from '../components/ExerciseViewToggle.jsx'
 import GymHiddenLine from '../components/GymHiddenLine.jsx'
 import { Button } from '../components/ui.jsx'
@@ -44,10 +44,16 @@ export default function Library() {
   // Your own exercises, counted the way the list below shows them (allExercises puts every
   // custom entry in front of the catalogue; deleting one removes it from customEx outright).
   const ownCount = (S.customEx || []).filter(c => c && c.id).length
-  const inPart = searchExercises(allExercises(S).filter(e => !bp || e.bp === bp), q)
-  // Kind of exercise (strength, stretching, cardio...), the same fallback as equipment below: a
-  // choice the search or body part has narrowed away is ignored for now, never a dead end.
-  const { opts: catOpts, on: catOn, list: base } = byCategory(inPart, cat)
+  const inPart = allExercises(S).filter(e => !bp || e.bp === bp)
+  const matches = searchExercises(inPart, q)
+  const filterByType = type => {
+    const result = byCategory(matches, type)
+    // Keep the quick filter applied when a search or body part has no rehab matches.
+    return type === 'rehab' && !result.on
+      ? { opts: [...result.opts, type], on: type, list: [] }
+      : result
+  }
+  const { on: catOn, list: base } = filterByType(cat)
   const eqFiltered = (profile && !showAll) ? base.filter(e => exAvailable(S, e)) : base
   // What a search found that the gym leaves out, counted under the results.
   const gymHidden = q.trim() ? base.length - eqFiltered.length : 0
@@ -60,11 +66,10 @@ export default function Library() {
   const usage = useMemo(() => (q.trim() ? usageOf(S) : null), [q, S.routines, S.workouts])
   const f = usage ? sortYoursFirst(narrowedList, S, usage) : sortFavouritesFirst(narrowedList, S)
   useRevealActiveChip(bpStrip, bp)
-  // Type and equipment live in the Filters sheet (P7). It works out its own options from the same
-  // search and body part, so a choice it offers is never a dead end either.
+  // The Filters sheet uses the same search, body part and type as the list.
   const sheetOn = (catOn ? 1 : 0) + (eqOn ? 1 : 0)
   const filtersFor = (c, e) => {
-    const by = byCategory(inPart, c)
+    const by = filterByType(c)
     const pool = (profile && !showAll) ? by.list.filter(x => exAvailable(S, x)) : by.list
     const opts = equipmentOf(pool)
     return { catOpts: by.opts, catOn: by.on, eqOpts: opts, eqOn: opts.includes(e) ? e : '' }
@@ -79,7 +84,8 @@ export default function Library() {
   // Worked out a beat behind the typing (useDeferredValue): the list itself never waits for it.
   const qLate = useDeferredValue(q)
   const similar = q.trim() && qLate === q && f.length <= shown
-    ? similarExercises(allExercises(S).filter(e => (!bp || e.bp === bp) && (!profile || showAll || exAvailable(S, e))), q, f, f.length ? 12 : 30)
+    ? similarExercises(inPart.filter(e => (catOn !== 'rehab' || (e.cat === 'rehab' && (!eqOn || e.eq === eqOn)))
+      && (!profile || showAll || exAvailable(S, e))), q, f, f.length ? 12 : 30)
     : []
   const row = e => {
     const best = bestWeightFor(S, e.id)
@@ -105,12 +111,12 @@ export default function Library() {
         <Button size="sm" variant="tinted" icon="figureStrength" onClick={() => nav('/muscles')}>{t('By muscle')}</Button>
         {/* Bodyweight skill chains, easiest to hardest (components/Ladders.jsx). */}
         <Button size="sm" variant="tinted" icon="stairs" onClick={laddersSheet} data-ladders>{t('Ladders')}</Button>
+        <RehabProgramsEntry />
       </div>
       <div className="sub lib-count">{ownCount
         ? tn('{1} animated exercises + 1 of your own', '{1} animated exercises + {0} of your own', ownCount, animatedCount)
         : t('{0} exercises with animations', animatedCount)}</div>
     </div>
-    <ShoulderExercisesEntry />
     <div className="search-row" data-tour="lib-search" style={{ marginBottom: 10 }}><div className={'search' + (narrowed ? ' has-count' : '') + (q ? ' has-clear' : '')}><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
       <input className="input" placeholder={t('Search by name or ID')} value={q} onChange={e => { setQ(e.target.value); setShown(40) }} />
       {narrowed && <span className="search-count" role="status" aria-label={exCount(f.length)}>{fmtNum(f.length)}</span>}
@@ -134,7 +140,9 @@ export default function Library() {
       <button type="button" className={'chip nocap ichip lib-fbtn' + (sheetOn ? ' on' : '')} aria-haspopup="dialog" onClick={openFilters}>
         <Icon name="slider" />{t('Filters')}{sheetOn ? <span className="lib-fn">{sheetOn}</span> : null}
       </button>
-      {catOn && <button type="button" className="chip on ichip" aria-label={t('Clear') + ': ' + t(catOn)} onClick={() => { setCat(''); setShown(40) }}>{t(catOn)}<Icon name="xmark" /></button>}
+      <button type="button" className={'chip' + (catOn === 'rehab' ? ' on ichip' : '')} aria-pressed={catOn === 'rehab'}
+        onClick={() => { setCat(catOn === 'rehab' ? '' : 'rehab'); setShown(40) }}>{t('rehab')}{catOn === 'rehab' && <Icon name="xmark" />}</button>
+      {catOn && catOn !== 'rehab' && <button type="button" className="chip on ichip" aria-label={t('Clear') + ': ' + t(catOn)} onClick={() => { setCat(''); setShown(40) }}>{t(catOn)}<Icon name="xmark" /></button>}
       {eqOn && <button type="button" className="chip on ichip" aria-label={t('Clear') + ': ' + t(eqOn)} onClick={() => { setEq(''); setShown(40) }}>{t(eqOn)}<Icon name="xmark" /></button>}
       {BODYPARTS.map(b => <button key={b} className={'chip' + (bp === b ? ' on ichip' : '')} aria-pressed={bp === b}
         onClick={() => { setBp(bp === b ? '' : b); setShown(40) }}>{t(b)}{bp === b && <Icon name="xmark" />}</button>)}

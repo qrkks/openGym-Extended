@@ -1,0 +1,22 @@
+{
+  "id": "90013",
+  "name": "assisted behind-the-back shoulder internal rotation",
+  "bodyPart": "shoulders",
+  "equipment": "body weight",
+  "target": "front delts",
+  "secondaryMuscles": [
+    "rotator cuff",
+    "shoulders"
+  ],
+  "category": "rehab",
+  "stillOnly": true,
+  "description": "The other hand, or a towel held between both hands, gently guides the working hand across the lower back toward the far side.",
+  "instructions": [
+    "Stand upright with your shoulders relaxed and bend the working elbow.",
+    "Place the working hand behind your waist as far as is comfortable.",
+    "Reach behind with your other hand to assist. If it is easier, hold opposite ends of a towel behind your waist.",
+    "Use the assisting hand to guide the working hand across your lower back toward the other side. Keep your torso facing forward.",
+    "Ease off gradually and guide your hand back to where it started."
+  ],
+  "textSource": "opengym"
+}

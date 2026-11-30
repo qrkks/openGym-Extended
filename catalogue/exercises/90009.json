@@ -1,0 +1,22 @@
+{
+  "id": "90009",
+  "name": "prone one-arm dumbbell scapular retraction and protraction",
+  "bodyPart": "shoulders",
+  "equipment": "dumbbell",
+  "target": "traps",
+  "secondaryMuscles": [
+    "rhomboids",
+    "upper back"
+  ],
+  "category": "rehab",
+  "stillOnly": true,
+  "description": "With the chest supported and the arm hanging straight, draw the shoulder blade inward and then let it return.",
+  "instructions": [
+    "Lie face down on a stable raised surface with the working shoulder near the edge.",
+    "Hold a light dumbbell in the free hand and let the arm hang toward the floor with the elbow straight.",
+    "Glide the working shoulder blade toward the spine so the hanging weight rises slightly.",
+    "Let the shoulder blade glide back with control to lower the weight. Keep the elbow straight and the shoulder away from your ear.",
+    "Repeat with the other arm after changing your position on the support."
+  ],
+  "textSource": "opengym"
+}

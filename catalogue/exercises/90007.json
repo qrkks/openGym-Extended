@@ -1,0 +1,21 @@
+{
+  "id": "90007",
+  "name": "behind-the-back stick-assisted shoulder internal rotation",
+  "bodyPart": "shoulders",
+  "equipment": "body weight",
+  "target": "front delts",
+  "secondaryMuscles": [
+    "rotator cuff"
+  ],
+  "category": "rehab",
+  "stillOnly": true,
+  "description": "Use a light stick behind your back to guide a stretch at the front of one shoulder.",
+  "instructions": [
+    "Stand upright with your feet steady and your chest facing forward.",
+    "Reach both hands behind your hips and grip a light stick near its two ends.",
+    "Let the shoulder you are stretching relax. Use the opposite hand to slide the stick horizontally toward that hand.",
+    "Pause when you feel a mild stretch at the front of the relaxed shoulder, keeping your torso from turning or leaning.",
+    "Ease the stick back and reverse the pull for the other side."
+  ],
+  "textSource": "opengym"
+}

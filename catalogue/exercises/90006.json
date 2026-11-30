@@ -1,0 +1,21 @@
+{
+  "id": "90006",
+  "name": "seated single leg towel curls with toes",
+  "bodyPart": "lower legs",
+  "equipment": "body weight",
+  "target": "calves",
+  "secondaryMuscles": [
+    "feet"
+  ],
+  "category": "rehab",
+  "stillOnly": true,
+  "description": "Gather a towel under your foot by curling your toes while your heel stays supported.",
+  "instructions": [
+    "Sit on a stable chair and spread a small towel flat in front of you.",
+    "Rest the front of one foot on the towel with your heel down.",
+    "Curl your toes to grip the towel and draw the fabric toward your heel.",
+    "Let go, reach your toes forward, and gather another section of the towel.",
+    "Smooth out the towel and switch feet after the set."
+  ],
+  "textSource": "opengym"
+}

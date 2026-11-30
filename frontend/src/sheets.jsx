@@ -107,6 +107,7 @@ import { youtubeSearchUrl } from './lib/youtube.js'
 import { chineseTutorialQuery, tutorialWebUrl, openAndroidTutorialSearch, parseTutorialShare, tutorialProvider, tutorialLinksOf, setTutorialLink } from './lib/exercise-tutorials.js'
 import { platformNow } from './lib/platform-now.js'
 import { openExternal } from './components/CustomMedia.jsx'
+import { rehabGuidesFor } from './lib/rehab-programs.js'
 import { repeatSessionEntries } from './lib/session-repeat.js'
 import { swapActiveExercise } from './lib/active-exercise-swap.js'
 import WarmupConfig from './components/WarmupConfig.jsx'
@@ -1703,6 +1704,7 @@ function ExerciseDetail({ ex, close }) {
   const last = lastEntryFor(st, ex.id)
   const best = bestWeightFor(st, ex.id, currentDbLoad(st, ex.id))
   const nfcOK = useNfcSupported()
+  const rehabGuides = rehabGuidesFor(ex.id)
   // Merge into… is offered for your own exercise, or a catalogue one with something logged or
   // planned to move.
   const canMerge = !ex.missing && (isCustomEx(ex) || (() => { const p = mergePreview(st, ex.id, null); return p.workouts + p.routines > 0 })())
@@ -1737,6 +1739,15 @@ function ExerciseDetail({ ex, close }) {
         or beside it, private to your account (components/OwnExerciseMedia.jsx). */}
     <OwnExerciseMedia ex={ex} />
     {descFor(ex) && <div className="exnote">{descFor(ex)}</div>}
+    {rehabGuides.length > 0 && <section className="sect" aria-label={t('Sources')}>
+      <h4 className="sec">{t('Sources')}</h4>
+      <div className="sect-b">
+        {rehabGuides.map(({ title, url, sourceName }) => <a key={url} className="lrow tap" href={url} target="_blank" rel="noopener noreferrer">
+          <span className="lrow-m"><span className="lrow-t">{t(title)}</span><span className="lrow-s">{sourceName}</span></span>
+          <Icon name="globe" className="lrow-c" />
+        </a>)}
+      </div>
+    </section>}
     {/* One line of text that wraps as a sentence: as a flex row, the last session became a
         separate column beside "Best: 105 kg" once it wrapped (design review 1.4.5). */}
     {best > 0 && <div className="small ex-best"><Icon name="trophy" style={{ fontSize: 14, color: 'var(--gold-ink)' }} />{t('Best:')} <b className="accent" style={{ whiteSpace: 'nowrap' }}>{fmtWeight(best, st.unit)}</b>{last ? <span className="muted">{` · ${t('last')} ${fmtDate(last.d)}: ${last.sets.map(s => setLabel(ex.id, s, last.target, speedUnitOf(st))).join(', ')}`}</span> : ''}</div>}

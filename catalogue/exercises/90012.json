@@ -1,0 +1,22 @@
+{
+  "id": "90012",
+  "name": "supine hands-assisted shoulder raise",
+  "bodyPart": "shoulders",
+  "equipment": "body weight",
+  "target": "front delts",
+  "secondaryMuscles": [
+    "rotator cuff",
+    "shoulders"
+  ],
+  "category": "rehab",
+  "stillOnly": true,
+  "description": "Lying on your back, use your joined hands to guide both arms forward and overhead, with the other arm assisting the working side.",
+  "instructions": [
+    "Lie on your back with your arms in front of your body. Bend your knees if that helps you stay comfortable.",
+    "Join your hands and keep your elbows gently extended.",
+    "Guide both arms up toward the ceiling and then toward the space above your head. Let your other arm provide the help you need.",
+    "Keep your rib cage and torso quiet, and pause within a comfortable range.",
+    "Guide your hands back down together along the same path."
+  ],
+  "textSource": "opengym"
+}

@@ -11,7 +11,8 @@ import { createRoot } from 'react-dom/client'
 import { DEF, useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { setLang } from './lib/i18n.js'
-import { exercisePicker } from './sheets.jsx'
+import { exerciseDetailSheet, exercisePicker } from './sheets.jsx'
+import { EXIDX } from './lib/exercises.js'
 import Library from './views/Library.jsx'
 import Muscles from './views/Muscles.jsx'
 
@@ -73,6 +74,20 @@ describe('exercise list or cards', () => {
       }
     } finally {
       await act(() => setLang('en'))
+    }
+  })
+
+  it('shows the relevant AAOS guides in the catalogue exercise detail', () => {
+    const conditioning = 'https://www.orthoinfo.org/bodypart/shoulder/rotator-cuff-and-shoulder-conditioning-program/'
+    const surgery = 'https://www.orthoinfo.org/bodypart/shoulder/shoulder-surgery-exercise-guide/'
+    for (const [id, expected] of [['90007', [conditioning]], ['90014', [surgery]], ['90011', [conditioning, surgery]], ['90004', []]]) {
+      act(() => exerciseDetailSheet(EXIDX[id]))
+      const detail = renderTop()
+      const region = detail.querySelector('section[aria-label="Sources"]')
+      const links = Array.from(region?.querySelectorAll('a') ?? [], link => link.getAttribute('href'))
+      expect(links).toEqual(expected)
+      if (expected.length) expect(region.textContent).toContain('AAOS · OrthoInfo')
+      else expect(region).toBeNull()
     }
   })
 

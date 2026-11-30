@@ -8816,13 +8816,13 @@
   },
   "1793": {
     "name": "stretching della spalla incrociato",
-    "description": "Tirare un braccio attraverso il petto allunga la parte posteriore della spalla. È un allungamento classico per riscaldamento e defaticamento.",
+    "description": "Porta il braccio davanti al petto e sostienilo con l'altra mano per allungare la parte posteriore della spalla.",
     "instructions": [
-      "Stai in piedi con il busto eretto e porta un braccio disteso attraverso il petto.",
-      "Con l'altra mano afferralo appena sopra il gomito e avvicinalo delicatamente a te.",
-      "Mantieni le spalle rilassate e respira lentamente e regolarmente.",
-      "Mantieni la posizione per 20-30 secondi senza molleggiare.",
-      "Rilascia con delicatezza e ripeti, cambiando lato se l'allungamento è asimmetrico."
+      "Stai in piedi o siediti con il busto eretto e le spalle rilassate.",
+      "Porta un braccio davanti al petto a un'altezza comoda.",
+      "Sostieni la parte alta del braccio appena sopra il gomito con l'altra mano.",
+      "Avvicina piano il braccio e mantieni la posizione senza ruotare il busto o alzare la spalla.",
+      "Allenta la presa gradualmente e cambia lato."
     ]
   },
   "1794": {
@@ -28920,13 +28920,12 @@
   },
   "4343": {
     "name": "estensioni tricipiti a un braccio con manubrio",
-    "description": "Un'estensione sopra la testa eseguita con un manubrio e un solo braccio. Isola i tricipiti e sviluppa la forza delle braccia.",
+    "description": "Estensione sopra la testa con un manubrio a un braccio. Lavora la parte posteriore del braccio muovendo il gomito.",
     "instructions": [
-      "Tieni un manubrio in una mano e portalo sopra la testa.",
-      "Tieni la parte superiore del braccio vicino alla testa, con il gomito rivolto verso l'alto.",
-      "Piega il gomito e abbassa il manubrio dietro la testa.",
-      "Distendi il gomito per riportare il peso verso l'alto.",
-      "Completa le ripetizioni, poi cambia braccio."
+      "Distribuisci il peso su entrambi i piedi e porta un manubrio leggero sopra la testa con una mano.",
+      "Tieni il braccio vicino alla testa e le costole sopra il bacino.",
+      "Piega il gomito e abbassa il peso dietro la testa entro un'ampiezza comoda.",
+      "Raddrizza il gomito senza inarcare la schiena, poi ripeti e cambia braccio."
     ]
   },
   "4344": {
@@ -40615,7 +40614,15 @@
     ]
   },
   "6033": {
-    "name": "ab tuck"
+    "name": "ab tuck",
+    "description": "Sollevamento delle ginocchia su una stazione verticale, con avambracci e schiena in appoggio. Allena addominali e flessori dell’anca.",
+    "instructions": [
+      "Appoggia gli avambracci sui cuscinetti e la schiena allo schienale, lasciando pendere le gambe.",
+      "Contrai gli addominali e mantieni fermo il busto.",
+      "Solleva le ginocchia verso il petto inclinando leggermente il bacino alla fine del movimento.",
+      "Fermati un istante, poi abbassa le gambe con controllo senza oscillare.",
+      "Ripeti il movimento per le ripetizioni previste."
+    ]
   },
   "6034": {
     "name": "stacco da terra da blocchi con bilanciere",
@@ -42375,14 +42382,14 @@
   },
   "6438": {
     "name": "pendolo della spalla a busto piegato",
-    "description": "Un'oscillazione delicata per l'articolazione della spalla. Scioglie e riscalda la spalla senza usare carichi.",
+    "description": "Con una mano in appoggio, lascia pendere l'altro braccio e usa piccoli spostamenti del corpo per farlo oscillare.",
     "instructions": [
-      "Stai accanto a una panca, appoggiaci una mano e inclina il busto in avanti flettendo le anche.",
-      "Lascia pendere l'altro braccio verso il basso, rilassato.",
-      "Fai oscillare delicatamente il braccio in avanti e indietro con un arco ridotto, usando il movimento del corpo.",
-      "Poi fallo oscillare da un lato all'altro e compi piccoli cerchi.",
-      "Mantieni la spalla rilassata e il movimento senza sforzo.",
-      "Dedica lo stesso tempo a entrambi i lati."
+      "Appoggia una mano su un tavolo o un piano stabile e piegati in avanti dalle anche.",
+      "Lascia pendere l'altro braccio, con spalla e gomito rilassati.",
+      "Sposta piano il peso per far oscillare il braccio avanti e indietro.",
+      "Ripeti lateralmente, poi disegna piccoli cerchi nei due sensi.",
+      "Mantieni il movimento leggero senza sollevare attivamente il braccio.",
+      "Torna in posizione eretta prima di cambiare lato."
     ]
   },
   "6439": {
@@ -43271,14 +43278,14 @@
   },
   "6757": {
     "name": "curl bicipiti a un braccio in piedi con manubri",
-    "description": "Un curl in piedi eseguito con un braccio. Sviluppa i bicipiti e permette di concentrarsi separatamente su ciascun braccio.",
+    "description": "Un curl in piedi con un manubrio per la parte anteriore del braccio. Mantieni l'omero fermo piegando il gomito.",
     "instructions": [
-      "Stai in piedi tenendo un manubrio lungo il fianco con il palmo rivolto in avanti.",
-      "Tieni il gomito vicino al fianco.",
-      "Fletti il gomito portando il peso verso la spalla.",
-      "Contrai il bicipite nella posizione più alta.",
-      "Abbassa lentamente il peso fino a distendere il braccio.",
-      "Completa le ripetizioni, poi cambia braccio."
+      "Distribuisci il peso su entrambi i piedi e tieni un manubrio leggero in una mano.",
+      "Parti con il palmo in avanti e il braccio vicino al fianco.",
+      "Piega il gomito per sollevare il peso lungo una traiettoria controllata.",
+      "Tieni il polso stabile, senza inclinarti indietro o portare avanti il gomito.",
+      "Abbassa lentamente il manubrio finché il braccio è quasi disteso.",
+      "Completa la serie e cambia braccio."
     ]
   },
   "6758": {
@@ -46299,24 +46306,24 @@
   },
   "8360": {
     "name": "rotazione interna della spalla in piedi con fascia elastica",
-    "description": "Un esercizio leggero con fascia elastica che rafforza i rotatori interni della spalla, utile per la salute dell'articolazione.",
+    "description": "L'elastico contrasta la rotazione interna della spalla mentre il gomito resta vicino al fianco.",
     "instructions": [
-      "Fissa la fascia all'altezza del gomito e mettiti di lato rispetto al punto di fissaggio.",
-      "Tieni il gomito aderente al fianco con l'avambraccio rivolto in avanti.",
-      "Ruota l'avambraccio davanti all'addome, mantenendo fermo il gomito.",
-      "Torna lentamente alla posizione iniziale.",
-      "Completa le ripetizioni, poi cambia lato."
+      "Fissa un elastico leggero a un ancoraggio stabile all'altezza del gomito.",
+      "Mettiti di lato con il braccio che lavora più vicino all'ancoraggio. Piega il gomito e tienilo vicino al fianco.",
+      "Ruota l'avambraccio verso l'addome senza girare il busto o spostare il gomito in avanti.",
+      "Controlla il ritorno dell'elastico fino alla partenza.",
+      "Girati e cambia braccio dopo la serie."
     ]
   },
   "8361": {
     "name": "rotazione esterna della spalla in piedi con fascia elastica",
-    "description": "Un esercizio con fascia elastica che rafforza i piccoli muscoli della cuffia dei rotatori situati nella parte posteriore della spalla.",
+    "description": "L'elastico contrasta la rotazione esterna della spalla. L'omero rimane vicino al busto durante tutto il movimento.",
     "instructions": [
-      "Fissa la fascia all'altezza del gomito e mettiti di lato rispetto al punto di fissaggio.",
-      "Tieni la maniglia con il gomito aderente al fianco e piegato a 90 gradi.",
-      "Ruota l'avambraccio verso l'esterno, allontanandolo dall'addome, e mantieni fermo il gomito.",
-      "Fai una pausa, poi torna lentamente alla posizione iniziale.",
-      "Completa le ripetizioni, poi cambia lato."
+      "Fissa un elastico leggero a un ancoraggio stabile all'altezza del gomito.",
+      "Mettiti di lato con il braccio che lavora più lontano dall'ancoraggio. Piega il gomito e tienilo vicino al fianco.",
+      "Ruota l'avambraccio verso l'esterno senza girare il busto o allontanare il gomito.",
+      "Riporta piano l'avambraccio alla partenza mentre l'elastico si accorcia.",
+      "Girati e cambia braccio dopo la serie."
     ]
   },
   "8362": {
@@ -46332,13 +46339,13 @@
   },
   "8363": {
     "name": "rotazione esterna della spalla a 90 gradi in piedi con fascia elastica",
-    "description": "Una rotazione con fascia elastica eseguita con il braccio sollevato all'altezza della spalla, per rafforzare la cuffia dei rotatori nelle posizioni sopra la testa.",
+    "description": "Extrarotazione in piedi con elastico e gomito sollevato all'altezza della spalla. L'omero resta fermo durante il movimento.",
     "instructions": [
-      "Fissa la fascia all'altezza della spalla e tieni la maniglia con il gomito sollevato all'altezza della spalla e piegato a 90 gradi.",
-      "Mantieni fermo il braccio.",
-      "Ruota la mano verso l'alto e all'indietro finché l'avambraccio non è rivolto verso il soffitto.",
-      "Torna lentamente alla posizione iniziale.",
-      "Completa tutte le ripetizioni, poi cambia braccio."
+      "Fissa un elastico leggero davanti a te all'altezza delle spalle.",
+      "Solleva lateralmente il braccio e piega il gomito a circa 90 gradi.",
+      "Tieni il gomito all'altezza della spalla e ruota l'avambraccio verso l'alto.",
+      "Fermati prima di inarcare il busto o abbassare il gomito.",
+      "Controlla il ritorno dell'elastico e cambia braccio dopo la serie."
     ]
   },
   "8364": {
@@ -47505,14 +47512,14 @@
   },
   "9181": {
     "name": "mobilizzazione della spalla in rotazione esterna in piedi con bastone",
-    "description": "Usando un bastone per guidare il braccio, ruota la spalla verso l'esterno. Migliora l'ampiezza della rotazione esterna.",
+    "description": "Un bastone leggero consente alla mano opposta di guidare la spalla in extrarotazione, con il braccio vicino al fianco.",
     "instructions": [
-      "Stai in piedi e tieni un bastone con entrambe le mani, i gomiti aderenti ai fianchi e piegati.",
-      "Spingi il bastone con la mano più forte per ruotare verso l'esterno l'altro braccio.",
-      "Mantieni il gomito aderente al fianco.",
-      "Muoviti solo fin dove ti è comodo.",
-      "Ritorna lentamente alla posizione iniziale.",
-      "Cambia lato e ripeti."
+      "Stai in piedi e tieni un bastone leggero orizzontale davanti a te.",
+      "Piega entrambi i gomiti e tieni quello del lato che lavora accanto alle costole.",
+      "Spingi il bastone di lato con l'altra mano per ruotare l'avambraccio verso l'esterno.",
+      "Lascia il busto rivolto in avanti e rilassa la spalla che lavora.",
+      "Fermati quando senti una lieve tensione, poi accompagna il bastone indietro lentamente.",
+      "Inverti il ruolo delle mani per ripetere dall'altro lato."
     ]
   },
   "9184": {
@@ -53024,13 +53031,13 @@
   },
   "11374": {
     "name": "stretching sleepers",
-    "description": "Stretching in posizione laterale che apre la parte posteriore della spalla. Aiuta a mantenere fluida la rotazione interna.",
+    "description": "Sdraiato su un fianco, usa la mano superiore per accompagnare la spalla inferiore in una lieve rotazione interna.",
     "instructions": [
-      "Stenditi su un fianco, porta il braccio appoggiato davanti a te e piega il gomito a 90°.",
-      "Mantieni la spalla allineata e il braccio superiore all'altezza del petto.",
-      "Con la mano libera, spingi delicatamente verso il pavimento l'avambraccio del braccio appoggiato.",
-      "Fermati quando senti un leggero allungamento nella parte posteriore della spalla.",
-      "Mantieni la posizione per 20-30 secondi, poi cambia fianco."
+      "Sdraiati sul lato da allungare su una superficie stabile. Usa un cuscino sottile se ti è comodo.",
+      "Porta il braccio inferiore davanti al petto e piega il gomito a circa 90 gradi.",
+      "Lascia la spalla inferiore in appoggio e guida l'avambraccio verso il piano con l'altra mano.",
+      "Fermati quando senti una lieve tensione dietro la spalla, senza ruotare il busto in avanti.",
+      "Riduci la pressione gradualmente e torna alla posizione iniziale prima di cambiare lato."
     ]
   },
   "11383": {
@@ -53731,6 +53738,71 @@
       "Completa il giro davanti al corpo, mantenendo il movimento fluido.",
       "Tieni il core contratto e i fianchi fermi.",
       "Dopo alcune ripetizioni, inverti la direzione."
+    ]
+  },
+  "90001": {
+    "name": "alzata frontale con manubri a presa neutra da seduto",
+    "description": "Alzata frontale da seduto su panca piana, con un manubrio in ogni mano e i palmi rivolti l'uno verso l'altro. Lavora soprattutto la parte anteriore delle spalle.",
+    "instructions": [
+      "Siediti con il busto eretto su una panca piana e appoggia entrambi i piedi a terra.",
+      "Tieni un manubrio per lato con i palmi verso l'interno e i gomiti leggermente piegati.",
+      "Solleva insieme i manubri in avanti fino all'altezza delle spalle. Mantieni i palmi uno di fronte all'altro e i polsi dritti.",
+      "Tieni fermo il busto e fai una breve pausa senza alzare le spalle.",
+      "Riabbassa piano entrambi i manubri lungo i fianchi."
+    ]
+  },
+  "90002": {
+    "name": "alzata frontale con manubri a presa neutra su panca inclinata",
+    "description": "Alzata frontale con la schiena appoggiata alla panca inclinata e i palmi rivolti l'uno verso l'altro. Lavora soprattutto la parte anteriore delle spalle.",
+    "instructions": [
+      "Regola la panca in posizione inclinata e siediti con la schiena in appoggio e i piedi a terra.",
+      "Tieni un manubrio per lato con i palmi verso l'interno e i gomiti leggermente piegati.",
+      "Solleva entrambe le braccia in avanti fino all'altezza delle spalle o all'ampiezza che trovi comoda.",
+      "Tieni la schiena appoggiata, i polsi dritti e i palmi uno di fronte all'altro.",
+      "Riabbassa piano i manubri senza lasciare oscillare le braccia all'indietro."
+    ]
+  },
+  "90003": {
+    "name": "posizionamento delle scapole da prono",
+    "description": "Una lieve tenuta delle scapole con il busto in appoggio e le braccia lungo i fianchi.",
+    "instructions": [
+      "Sdraiati a pancia in giù su un tappetino con le braccia lungo i fianchi. Se serve, appoggia la fronte su un asciugamano piegato.",
+      "Rilassa il collo e avvicina leggermente le scapole tra loro e verso le anche.",
+      "Lascia petto e braccia in appoggio e respira mentre mantieni la posizione.",
+      "Rilascia la tensione e riporta le spalle a riposo."
+    ]
+  },
+  "90004": {
+    "name": "clamshell inverso a una gamba sul fianco",
+    "description": "Una rotazione dell'anca sul fianco con le ginocchia unite e il piede superiore che si solleva.",
+    "instructions": [
+      "Sdraiati su un fianco con anche, ginocchia e piedi sovrapposti.",
+      "Piega le ginocchia a circa 45 gradi e mantieni le anche leggermente flesse.",
+      "Mantieni le ginocchia a contatto e ruota l'anca superiore per sollevare il piede.",
+      "Mantieni il bacino fermo mentre riabbassi lentamente il piede.",
+      "Completa la serie, poi girati e cambia gamba."
+    ]
+  },
+  "90005": {
+    "name": "raccolta di biglie con le dita di un piede da seduto",
+    "description": "Da seduto, raccogli e sposta piccoli oggetti con un piede per esercitare il controllo delle dita.",
+    "instructions": [
+      "Siediti su una sedia stabile e metti a terra alcune biglie o palline di cotone a portata dei piedi.",
+      "Metti una ciotola bassa accanto agli oggetti e appoggia entrambi i piedi a terra.",
+      "Stringi un oggetto con le dita di un piede e sollevalo dal pavimento.",
+      "Portalo sopra la ciotola e apri le dita per lasciarlo cadere.",
+      "Prosegui con un oggetto alla volta, poi cambia piede."
+    ]
+  },
+  "90006": {
+    "name": "arricciamento dell'asciugamano con le dita di un piede da seduto",
+    "description": "Raccogli il tessuto con le dita del piede mantenendo il tallone in appoggio.",
+    "instructions": [
+      "Siediti su una sedia stabile e stendi un piccolo asciugamano davanti a te.",
+      "Appoggia la parte anteriore di un piede sull'asciugamano lasciando il tallone a terra.",
+      "Piega le dita per afferrare il tessuto e tiralo verso il tallone.",
+      "Lascia il tessuto, allunga di nuovo le dita e afferra un altro tratto.",
+      "Al termine della serie stendi di nuovo l'asciugamano e cambia piede."
     ]
   },
   "0001": {
@@ -57616,12 +57688,12 @@
   "0345": {
     "name": "alzate posteriori a un braccio da sdraiato con manubri",
     "instructions": [
-      "Sdraiati a faccia in giù su una panca piatta con un manubrio in una mano, penzolante verso il pavimento.",
-      "Tieni il braccio teso e solleva il manubrio di lato, lontano dal corpo.",
-      "Fermati un attimo in cima, poi abbassa lentamente il manubrio fino alla posizione di partenza.",
-      "Ripeti per il numero desiderato di ripetizioni, poi passa all'altro braccio."
+      "Sdraiati a pancia in giù su una panca piana stabile, con spazio per lasciar pendere un braccio oltre il bordo.",
+      "Tieni un manubrio leggero con il gomito quasi disteso.",
+      "Solleva lateralmente il braccio, mantenendo il petto in appoggio e la spalla lontana dall'orecchio.",
+      "Abbassa il peso con controllo, completa la serie e cambia braccio."
     ],
-    "description": "Un'alzata laterale posteriore a un braccio, eseguita a pancia in giù su una panca. Fa lavorare i deltoidi posteriori e la parte superiore della schiena."
+    "description": "Alzata laterale a un braccio da prono su un piano rialzato stabile. Un manubrio leggero carica la parte posteriore della spalla e la parte alta della schiena."
   },
   "0346": {
     "name": "estensione tricipiti supinata a un braccio da sdraiato con manubri",
@@ -63187,13 +63259,13 @@
   "0863": {
     "name": "rotazione esterna della spalla da sdraiato con manubri",
     "instructions": [
-      "Sdraiati su un fianco su una panca piatta con il braccio superiore contro il fianco e il gomito piegato di 90 gradi.",
-      "Tieni un manubrio in mano con il palmo rivolto verso il basso.",
-      "Tenendo il braccio superiore contro il fianco, ruota lentamente l'avambraccio verso l'alto il più possibile.",
-      "Fermati un attimo in cima, poi abbassa lentamente l'avambraccio fino alla posizione iniziale.",
-      "Ripeti per il numero desiderato di ripetizioni, poi cambia lato."
+      "Sdraiati sul fianco opposto su una panca stabile o un piano rigido, con la spalla che lavora in alto.",
+      "Impugna un manubrio leggero con la mano superiore e piega il gomito a circa 90 gradi vicino alle costole.",
+      "Parti con l'avambraccio davanti all'addome e ruotalo verso l'alto, lasciando fermo il gomito.",
+      "Fermati prima che il busto ruoti indietro, poi abbassa piano il manubrio.",
+      "Completa la serie e cambia lato."
     ],
-    "description": "Una rotazione su un fianco con un manubrio leggero, ruotando l'avambraccio verso l'alto con il gomito vicino al fianco. Rinforza la cuffia dei rotatori."
+    "description": "Extrarotazione sul fianco con un manubrio leggero. Tenere l'omero aderente al busto concentra il movimento sulla spalla."
   },
   "0864": {
     "name": "rotazione esterna della spalla in piedi con manubri",
@@ -64263,15 +64335,14 @@
   "0988": {
     "name": "remata bassa in piedi a un braccio con fascia elastica",
     "instructions": [
-      "Attaccare la fascia a un punto di ancoraggio stabile all'altezza della vita.",
-      "Stai di fronte al punto di ancoraggio con i piedi alla larghezza delle spalle.",
-      "Tieni la fascia con una mano, con il palmo rivolto verso l'interno, e fai un passo indietro per creare tensione nella fascia.",
-      "Piega leggermente le ginocchia e fai perno in avanti sui fianchi, mantenendo la schiena dritta.",
-      "Tira la fascia verso la vita, stringendo insieme le scapole.",
-      "Fai una pausa per un momento nella parte superiore del movimento, quindi rilascia lentamente la fascia nella posizione iniziale.",
-      "Ripeti per il numero di ripetizioni desiderato, quindi cambia lato."
+      "Fissa un elastico a un ancoraggio stabile all'altezza della vita.",
+      "Afferra l'elastico con una mano e arretra finché è appena teso.",
+      "Tieni le ginocchia morbide e il busto fermo.",
+      "Tira il gomito indietro lungo il fianco, senza alzare la spalla.",
+      "Accompagna il braccio in avanti controllando il ritorno dell'elastico.",
+      "Completa la serie e cambia braccio."
     ],
-    "description": "Una remata bassa in piedi a un braccio con fascia elastica. Allena schiena e bicipiti."
+    "description": "Rematore a un braccio con elastico fissato davanti a te. Tieni il gomito vicino al fianco per lavorare con la parte alta della schiena."
   },
   "0989": {
     "name": "distensione pettorali con torsione a un braccio con fascia elastica",
@@ -64404,5 +64475,137 @@
       "Ripeti per il numero di ripetizioni desiderato, quindi passa alla gamba destra."
     ],
     "description": "Un sollevamento del polpaccio su una gamba con fascia elastica attorno al piede. Allena i polpacci."
+  },
+  "90007": {
+    "name": "stretching in rotazione interna della spalla con bastone dietro la schiena",
+    "description": "Usa un bastone leggero dietro la schiena per allungare la parte anteriore di una spalla.",
+    "instructions": [
+      "Mettiti in piedi con il petto rivolto in avanti e i piedi ben appoggiati.",
+      "Porta entrambe le mani dietro le anche e afferra il bastone vicino alle estremità.",
+      "Rilassa la spalla da allungare. Con l’altra mano, fai scorrere il bastone orizzontalmente verso quel lato.",
+      "Fermati quando avverti una lieve tensione davanti alla spalla, mantenendo il busto diritto e fermo.",
+      "Riporta il bastone al centro e inverti la direzione per cambiare lato."
+    ]
+  },
+  "90008": {
+    "name": "alzata con manubrio a un braccio con pollice in alto e appoggio su panca",
+    "description": "Stabilizza il corpo sulla panca e alza il manubrio con il braccio libero, ruotando il pollice verso l’alto.",
+    "instructions": [
+      "Appoggia una mano e il ginocchio dello stesso lato su una panca stabile. Tieni l’altro piede a terra.",
+      "Inclina il busto senza muoverlo e lascia pendere il braccio libero con un manubrio leggero, con il palmo verso il corpo.",
+      "Solleva il braccio verso l’esterno, ruotando la mano fino a orientare il pollice verso il soffitto.",
+      "Fermati all’altezza della spalla, o prima se l’ampiezza risulta scomoda. Mantieni il busto stabile.",
+      "Abbassa il manubrio con controllo, poi cambia lato."
+    ]
+  },
+  "90009": {
+    "name": "retrazione e protrazione scapolare da prono con manubrio a un braccio",
+    "description": "Con il petto in appoggio e il braccio disteso verso il pavimento, avvicina la scapola alla colonna prima di tornare alla posizione di partenza.",
+    "instructions": [
+      "Sdraiati a pancia in giù su una superficie stabile e rialzata, con la spalla che lavora vicino al bordo.",
+      "Impugna un manubrio leggero e lascia pendere il braccio verso il pavimento con il gomito disteso.",
+      "Fai scorrere la scapola verso la colonna per sollevare appena il manubrio.",
+      "Controlla il ritorno della scapola per abbassare il manubrio. Mantieni il gomito disteso e la spalla lontana dall’orecchio.",
+      "Sistemati sul supporto in modo da poter ripetere con l’altro braccio."
+    ]
+  },
+  "90010": {
+    "name": "rotazione interna ed esterna della spalla da supino con manubrio a un braccio",
+    "description": "Da supino, con il gomito in appoggio, ruota la spalla in entrambe le direzioni con un manubrio leggero.",
+    "instructions": [
+      "Sdraiati sulla schiena su una superficie piana. Tieni un manubrio leggero in una mano.",
+      "Appoggia l’omero di lato. Piega il gomito ad angolo retto e orienta l’avambraccio verso l’alto.",
+      "Lascia il gomito in appoggio e ruota la spalla lentamente, inclinando l’avambraccio verso il lato della testa, poi riporta l’avambraccio in verticale.",
+      "Ruota nel senso opposto, verso i piedi, e torna in verticale. Mantieni fermo il polso senza cambiare l’angolo del gomito.",
+      "Muoviti entro un arco confortevole, quindi cambia braccio."
+    ]
+  },
+  "90011": {
+    "name": "rotazione interna della spalla sul fianco con peso",
+    "description": "In questa variante tieni un manubrio nella mano in basso. Il braccio resta vicino alle costole mentre l'avambraccio ruota verso il busto.",
+    "instructions": [
+      "Sdraiati sul fianco che vuoi esercitare, su un tappetino stabile. Se serve, sostieni la testa con un cuscino.",
+      "Tieni un manubrio leggero nella mano in basso, con il gomito ad angolo retto e il braccio vicino alle costole.",
+      "Parti con l'avambraccio rivolto in avanti vicino al tappetino e il polso dritto.",
+      "Ruota dalla spalla per sollevare l'avambraccio verso il busto. Tieni fermo il gomito e il petto rivolto in avanti.",
+      "Abbassa lentamente il peso lungo lo stesso arco."
+    ]
+  },
+  "90012": {
+    "name": "sollevamento delle braccia assistito da supini a mani unite",
+    "description": "Da supini, usa le mani unite per guidare le braccia in avanti e sopra la testa, lasciando che l'altro braccio aiuti quello in esercizio.",
+    "instructions": [
+      "Sdraiati sulla schiena con le braccia davanti al corpo. Piega le ginocchia se ti aiuta a stare comodo.",
+      "Unisci le mani e mantieni i gomiti distesi senza irrigidirli.",
+      "Guida le braccia verso il soffitto e poi oltre la testa. Lascia che l'altro braccio fornisca l'aiuto necessario.",
+      "Mantieni fermi torace e busto e fai una pausa entro un'ampiezza confortevole.",
+      "Riporta giù le mani insieme lungo lo stesso percorso."
+    ]
+  },
+  "90013": {
+    "name": "rotazione interna assistita della spalla dietro la schiena",
+    "description": "L'altra mano, oppure un asciugamano tenuto tra le due mani, guida delicatamente la mano in esercizio lungo la zona lombare verso il lato opposto.",
+    "instructions": [
+      "Stai in piedi con le spalle rilassate e piega il gomito del lato in esercizio.",
+      "Porta la mano dietro la vita fin dove ti è comodo.",
+      "Aiutati con l'altra mano dietro la schiena. Se è più facile, tieni le estremità di un asciugamano dietro la vita.",
+      "Guida la mano lungo la zona lombare verso il lato opposto e mantieni il busto rivolto in avanti.",
+      "Riduci l'aiuto gradualmente e riporta la mano al punto di partenza."
+    ]
+  },
+  "90014": {
+    "name": "risalita attiva delle dita sulla parete",
+    "description": "Fai avanzare le dita sulla parete a piccoli passi per guidare un braccio verso l'alto mantenendo stabile la postura.",
+    "instructions": [
+      "Stai davanti a una parete o a uno stipite, con spazio per allungare il braccio in avanti.",
+      "Appoggia le punte delle dita della mano in esercizio sulla superficie e tieni il gomito disteso comodamente.",
+      "Fai salire le dita a piccoli passi, lasciando che il braccio segua il movimento.",
+      "Fermati a un'altezza confortevole. Tieni la spalla lontana dall'orecchio e il busto rivolto verso la parete.",
+      "Riporta lentamente giù le dita fino al punto di partenza."
+    ]
+  },
+  "90015": {
+    "name": "elevazione attiva anteriore della spalla sopra la testa in piedi",
+    "description": "Elevazione anteriore di un braccio dalla posizione eretta. Il pollice guida il movimento fino a sopra la testa.",
+    "instructions": [
+      "Stai in piedi con i piedi ben appoggiati e lascia il braccio da esercitare lungo il fianco.",
+      "Guida il movimento con il pollice e solleva il braccio disteso davanti a te.",
+      "Continua sopra la testa mantenendo il busto eretto e le spalle rilassate.",
+      "Fermati brevemente nel punto più alto che riesci a raggiungere con controllo.",
+      "Abbassa lentamente il braccio lungo lo stesso percorso."
+    ]
+  },
+  "90016": {
+    "name": "estensione isometrica bilaterale delle spalle al muro",
+    "description": "Le braccia spingono insieme verso il muro dietro di te. La pressione attiva le spalle mentre le braccia restano ferme.",
+    "instructions": [
+      "Mettiti con la schiena leggermente appoggiata al muro e i piedi stabili a terra.",
+      "Lascia entrambe le braccia distese ai lati con il dorso delle mani contro il muro.",
+      "Spingi gradualmente entrambe le braccia all'indietro contro il muro.",
+      "Mantieni i gomiti distesi e il busto fermo mentre conservi la pressione.",
+      "Riduci lentamente la pressione e rilassa le braccia lungo i fianchi."
+    ]
+  },
+  "90017": {
+    "name": "adduzione isometrica della spalla con cuscino",
+    "description": "Un piccolo cuscino tra la parte alta del braccio e le costole offre resistenza a una pressione verso l'interno.",
+    "instructions": [
+      "Stai in piedi o siediti con il busto eretto e le spalle rilassate.",
+      "Posiziona un piccolo cuscino tra la parte interna del braccio e il lato del torace, vicino all'ascella.",
+      "Comprimi delicatamente il cuscino con il braccio come per avvicinarlo al torace.",
+      "Mantieni brevemente la pressione, con il busto eretto e il respiro regolare.",
+      "Rilassa lentamente il braccio lasciando il cuscino in posizione."
+    ]
+  },
+  "90018": {
+    "name": "abduzione isometrica della spalla contro un appoggio",
+    "description": "Spinta laterale della spalla contro lo schienale di una sedia stabile o di un divano. L'appoggio mantiene il braccio in posizione.",
+    "instructions": [
+      "Mettiti in piedi o siediti con il lato da esercitare accanto allo schienale di una sedia stabile o di un divano.",
+      "Posizionati in modo che la parte esterna del braccio tocchi l'appoggio.",
+      "Spingi delicatamente il braccio verso l'esterno contro l'appoggio restando nella stessa posizione.",
+      "Mantieni brevemente la pressione con le spalle alla stessa altezza, senza inclinarti verso l'appoggio.",
+      "Rilascia lentamente la pressione e rilassa la spalla."
+    ]
   }
 }

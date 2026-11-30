@@ -1,0 +1,22 @@
+{
+  "id": "90018",
+  "name": "supported isometric shoulder abduction",
+  "bodyPart": "shoulders",
+  "equipment": "body weight",
+  "target": "side delts",
+  "secondaryMuscles": [
+    "rotator cuff",
+    "traps"
+  ],
+  "category": "rehab",
+  "stillOnly": true,
+  "description": "An outward shoulder press against the back of a sturdy chair or sofa. The support keeps the upper arm in place.",
+  "instructions": [
+    "Stand or sit with the working side next to the back of a sturdy chair or sofa.",
+    "Position yourself so the outside of your upper arm can rest against the support.",
+    "Press the upper arm gently outward into the support while keeping your position.",
+    "Keep your shoulders level and avoid leaning into the support as you hold the pressure.",
+    "Slowly release the pressure and relax the shoulder."
+  ],
+  "textSource": "opengym"
+}

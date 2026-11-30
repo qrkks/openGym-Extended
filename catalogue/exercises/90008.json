@@ -1,0 +1,23 @@
+{
+  "id": "90008",
+  "name": "bench-supported one-arm thumbs-up dumbbell raise",
+  "bodyPart": "shoulders",
+  "equipment": "dumbbell",
+  "target": "traps",
+  "secondaryMuscles": [
+    "side delts",
+    "rear delts",
+    "rotator cuff"
+  ],
+  "category": "rehab",
+  "stillOnly": true,
+  "description": "Support your body on a bench and raise a dumbbell with the free arm, turning the thumb upward to work the shoulder and upper back.",
+  "instructions": [
+    "Brace one knee and the hand on the same side on a stable bench. Keep your other foot planted.",
+    "With your torso leaned forward and steady, let the free arm hang with a light dumbbell and the palm facing in.",
+    "Raise that arm out and turn the hand so the thumb points toward the ceiling.",
+    "Finish when the arm reaches shoulder level or sooner if needed to stay comfortable. Keep your torso steady.",
+    "Lower the dumbbell under control before changing sides."
+  ],
+  "textSource": "opengym"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "90005",
+  "name": "seated single leg marble pickup with toes",
+  "bodyPart": "lower legs",
+  "equipment": "body weight",
+  "target": "calves",
+  "secondaryMuscles": [
+    "feet"
+  ],
+  "category": "rehab",
+  "stillOnly": true,
+  "description": "Pick up and move small objects with one foot while seated to practice toe control.",
+  "instructions": [
+    "Sit on a stable chair and place a few marbles or cotton balls on the floor within reach.",
+    "Set a shallow bowl next to the objects and put both feet flat on the floor.",
+    "Curl the toes of one foot around a single object and lift it clear of the floor.",
+    "Move the object over the bowl and open your toes to release it.",
+    "Continue one object at a time, then change feet."
+  ],
+  "textSource": "opengym"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "90016",
+  "name": "bilateral wall isometric shoulder extension",
+  "bodyPart": "shoulders",
+  "equipment": "body weight",
+  "target": "rear delts",
+  "secondaryMuscles": [
+    "lats",
+    "triceps"
+  ],
+  "category": "rehab",
+  "stillOnly": true,
+  "description": "An isometric shoulder extension performed with both arms. Pressing backward into a wall creates tension with the arms in place.",
+  "instructions": [
+    "Stand with your back resting lightly against a wall and your feet on the floor.",
+    "Let both arms hang straight beside you with the backs of your hands at the wall.",
+    "Gradually press both arms backward into the wall.",
+    "Keep your elbows straight and your trunk still while you hold the pressure.",
+    "Ease off the pressure and let your arms rest at your sides."
+  ],
+  "textSource": "opengym"
+}

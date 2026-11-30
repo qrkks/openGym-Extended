@@ -1,0 +1,22 @@
+{
+  "id": "90014",
+  "name": "active finger walk up wall",
+  "bodyPart": "shoulders",
+  "equipment": "body weight",
+  "target": "front delts",
+  "secondaryMuscles": [
+    "rotator cuff",
+    "shoulders"
+  ],
+  "category": "rehab",
+  "stillOnly": true,
+  "description": "Take small steps up the wall with your fingertips to guide one arm upward while your posture stays steady.",
+  "instructions": [
+    "Stand facing a wall or door frame with room to reach toward it.",
+    "Place the fingertips of the working hand on the surface. Keep your elbow comfortably extended.",
+    "Move the fingers upward in small steps so the arm follows.",
+    "Pause at a comfortable height. Keep your shoulder away from your ear and your torso facing the wall.",
+    "Walk your fingers down slowly to return to the start."
+  ],
+  "textSource": "opengym"
+}

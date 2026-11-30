@@ -9,13 +9,12 @@
     "core"
   ],
   "category": "strength",
-  "description": "A single-arm overhead extension with a dumbbell. It isolates the triceps and builds arm strength.",
+  "description": "A one-arm overhead dumbbell extension for the back of the upper arm. Only the elbow needs to move.",
   "instructions": [
-    "Hold a dumbbell in one hand and press it overhead.",
-    "Keep your upper arm close to your head with the elbow pointing up.",
-    "Bend the elbow and lower the dumbbell behind your head.",
-    "Extend the elbow to press the weight back up.",
-    "Finish your reps, then switch arms."
+    "Stand evenly on both feet and bring a light dumbbell overhead with one hand.",
+    "Keep your upper arm beside your head and your ribs over your pelvis.",
+    "Bend the elbow to lower the dumbbell behind your head within a comfortable range.",
+    "Straighten the elbow smoothly without arching your back, then repeat and switch arms."
   ],
   "textSource": "opengym"
 }

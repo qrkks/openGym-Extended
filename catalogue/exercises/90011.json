@@ -1,0 +1,23 @@
+{
+  "id": "90011",
+  "name": "weighted side-lying shoulder internal rotation",
+  "bodyPart": "shoulders",
+  "equipment": "dumbbell",
+  "target": "front delts",
+  "secondaryMuscles": [
+    "rotator cuff",
+    "lats",
+    "chest"
+  ],
+  "category": "rehab",
+  "stillOnly": true,
+  "description": "This variation uses a dumbbell in the lower hand. The working upper arm stays beside the ribs while the forearm turns up toward the torso.",
+  "instructions": [
+    "Lie on your working side on a firm mat. Support your head with a pillow if you need one.",
+    "Hold a light dumbbell in the lower hand. Bend that elbow at a right angle and keep the upper arm close to your ribs.",
+    "Begin with the forearm pointed forward close to the mat and the wrist straight.",
+    "Turn at the shoulder to bring the forearm up toward your torso. Keep your elbow in place and your chest facing forward.",
+    "Lower the weight slowly along the same arc."
+  ],
+  "textSource": "opengym"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "90004",
+  "name": "side-lying single leg reverse clamshell",
+  "bodyPart": "upper legs",
+  "equipment": "body weight",
+  "target": "glutes",
+  "secondaryMuscles": [
+    "hip flexors"
+  ],
+  "category": "rehab",
+  "stillOnly": true,
+  "description": "A side-lying hip rotation with the knees together and the top foot lifting away from the lower one.",
+  "instructions": [
+    "Lie on your side and stack your hips, knees, and feet.",
+    "Bend your knees about halfway to a right angle and keep your hips slightly bent.",
+    "Keep the knees touching as you rotate at the top hip and lift the top foot.",
+    "Keep your pelvis stacked as you slowly return the foot to the start.",
+    "Complete the set, then turn over and switch legs."
+  ],
+  "textSource": "opengym"
+}

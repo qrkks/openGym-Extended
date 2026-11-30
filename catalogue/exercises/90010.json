@@ -1,0 +1,25 @@
+{
+  "id": "90010",
+  "name": "supine one-arm dumbbell shoulder internal and external rotation",
+  "bodyPart": "shoulders",
+  "equipment": "dumbbell",
+  "target": "delts",
+  "secondaryMuscles": [
+    "front delts",
+    "rear delts",
+    "rotator cuff",
+    "chest",
+    "upper back"
+  ],
+  "category": "rehab",
+  "stillOnly": true,
+  "description": "Lying on your back with the elbow supported, rotate a light dumbbell through a comfortable arc in both directions.",
+  "instructions": [
+    "Lie on your back on a flat surface. Hold a light dumbbell with one hand.",
+    "Place the upper arm out to the side on the surface. Bend the elbow to a right angle so the forearm starts pointing up.",
+    "Keep the elbow supported and slowly rotate at the shoulder, letting the forearm tip toward the head end and return upright.",
+    "Rotate in the other direction toward the feet and bring the forearm back upright. Keep the elbow angle and wrist steady.",
+    "Use a comfortable arc throughout, then switch arms."
+  ],
+  "textSource": "opengym"
+}

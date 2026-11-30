@@ -111,6 +111,19 @@ const extendedEnglishFallbackKeys = new Set([
   "{0} recovery sessions",
   "No recovery sessions in this period",
   "Workout heatmap (last 12 months)",
+  "Rehab programs",
+  "Shoulder surgery exercises",
+  "Follow your surgical team’s guidance on which exercises to do and when to start.",
+  "Circular shoulder pendulum",
+  "Hands-assisted shoulder raise",
+  "Stick-assisted shoulder external rotation",
+  "Assisted behind-the-back shoulder rotation",
+  "Finger walk up the wall",
+  "Active overhead shoulder raise",
+  "Active shoulder abduction",
+  "Isometric shoulder extension",
+  "Isometric shoulder adduction",
+  "Isometric shoulder abduction",
 ])
 
 if (!files.length) {

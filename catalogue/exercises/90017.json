@@ -1,0 +1,22 @@
+{
+  "id": "90017",
+  "name": "pillow isometric shoulder adduction",
+  "bodyPart": "shoulders",
+  "equipment": "body weight",
+  "target": "pectorals",
+  "secondaryMuscles": [
+    "lats",
+    "rotator cuff"
+  ],
+  "category": "rehab",
+  "stillOnly": true,
+  "description": "A small pillow between your upper arm and ribs provides gentle resistance for a stationary inward shoulder press.",
+  "instructions": [
+    "Stand or sit upright with your shoulders relaxed.",
+    "Tuck a small pillow high between your working upper arm and the side of your rib cage.",
+    "Gently press the inner upper arm into the pillow as if drawing the arm toward your ribs.",
+    "Keep your torso upright and breathe evenly as you hold the squeeze.",
+    "Relax the upper arm gradually while keeping the pillow in place."
+  ],
+  "textSource": "opengym"
+}

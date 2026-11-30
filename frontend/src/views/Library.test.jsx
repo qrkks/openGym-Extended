@@ -194,6 +194,29 @@ describe('Library similar exercises', () => {
     const all = names(host)
     expect(new Set(all).size).toBe(all.length)
   })
+
+  it('keeps the rehab shortcut applied across searches and limits similar results to rehab', () => {
+    const host = render()
+    const rehab = [...host.querySelectorAll('.lib-filters .chip')].find(button => button.textContent.trim() === 'rehab')
+    const bench = EXDB.find(e => e.id === '0025')
+    act(() => rehab.click())
+
+    search(host, bench.id)
+    expect(rehab.getAttribute('aria-pressed')).toBe('true')
+    expect(names(host)).toEqual([])
+
+    search(host, 'shoulder external qwxz')
+    expect(label(host)).toBe('No exact match. These come close:')
+    const rehabNames = new Set(EXDB.filter(e => e.cat === 'rehab').map(e => e.n))
+    const suggested = names(host)
+    expect(suggested.length).toBeGreaterThan(0)
+    expect(suggested.every(name => rehabNames.has(name))).toBe(true)
+
+    act(() => rehab.click())
+    expect(rehab.getAttribute('aria-pressed')).toBe('false')
+    search(host, bench.id)
+    expect(names(host)).toEqual([bench.n])
+  })
 })
 
 describe('Library gym filter while searching', () => {

@@ -16900,5 +16900,53 @@
   },
   "90002": {
     "name": "sittande frontlyft på lutande bänk med hantlar och neutralt grepp"
+  },
+  "90003": {
+    "name": "skulderbladsaktivering i magläge"
+  },
+  "90004": {
+    "name": "omvänd mussla i sidoläge"
+  },
+  "90005": {
+    "name": "sittande plocka upp spelkulor med tårna"
+  },
+  "90006": {
+    "name": "sittande dra in handduk med tårna"
+  },
+  "90007": {
+    "name": "stretch för axelns inåtrotation med hjälp av en pinne bakom ryggen"
+  },
+  "90008": {
+    "name": "bänkstödd enarmslyft med hantel och tummen upp"
+  },
+  "90009": {
+    "name": "skulderbladsdrag och skulderbladsframföring med hantel i magliggande"
+  },
+  "90010": {
+    "name": "inåt- och utåtrotation i axeln med hantel i ryggliggande"
+  },
+  "90011": {
+    "name": "sidoliggande inåtrotation i axeln med hantel"
+  },
+  "90012": {
+    "name": "ryggliggande assisterat armlyft med knäppta händer"
+  },
+  "90013": {
+    "name": "assisterad inåtrotation i axeln bakom ryggen"
+  },
+  "90014": {
+    "name": "aktiv fingergång uppför vägg"
+  },
+  "90015": {
+    "name": "stående aktivt framåtlyft av armen över huvudet"
+  },
+  "90016": {
+    "name": "isometrisk axelextension med båda armarna mot vägg"
+  },
+  "90017": {
+    "name": "isometrisk axeladduktion med kudde"
+  },
+  "90018": {
+    "name": "isometrisk axelabduktion mot stöd"
   }
 }

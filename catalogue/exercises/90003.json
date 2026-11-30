@@ -1,0 +1,22 @@
+{
+  "id": "90003",
+  "name": "prone scapular setting",
+  "bodyPart": "shoulders",
+  "equipment": "body weight",
+  "target": "traps",
+  "secondaryMuscles": [
+    "rhomboids",
+    "upper back"
+  ],
+  "category": "rehab",
+  "hold": true,
+  "stillOnly": true,
+  "description": "A small, two-sided shoulder blade hold with your upper body supported and arms resting by your sides.",
+  "instructions": [
+    "Lie face down on a mat with both arms resting by your sides. Support your forehead with a thin folded towel if needed.",
+    "Relax your neck and gently draw both shoulder blades inward and slightly toward your hips.",
+    "Keep your chest and arms on the mat, and breathe while you hold the position.",
+    "Release the tension and let your shoulders return to their resting position."
+  ],
+  "textSource": "opengym"
+}
