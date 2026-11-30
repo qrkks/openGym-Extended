@@ -4465,8 +4465,7 @@ paths:
                 provider: { type: string, description: "Must be one of the ids GET /api/admin/coach lists." }
                 model:
                   type: string
-                  maxLength: 80
-                  description: For the provider being set (or the current one). Empty string clears it.
+                  description: Model ID for the provider being set (or the current one). The ID can be absent from its model list. Empty string clears it.
                 baseUrl:
                   type: string
                   description: |
@@ -6966,6 +6965,9 @@ components:
             - $ref: '#/components/schemas/CoachProposal'
             - type: 'null'
         cap: { $ref: '#/components/schemas/CoachCap' }
+        model:
+          type: [string, 'null']
+          description: The configured model ID for new Coach requests, or null if the runtime chooses it.
         maxMessageLen:
           type: integer
           minimum: 200

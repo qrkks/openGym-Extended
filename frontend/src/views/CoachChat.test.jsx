@@ -10,13 +10,13 @@ import { todayISO } from '../lib/format.js'
 // The chat is where a plan is imported. These pin that the Import button applies the pending
 // plan through the store, writes the decision into the thread, and leaves today startable.
 const mocks = vi.hoisted(() => {
-  const state = { S: null, pending: null, job: null, community: false, maxMessageLen: 2200, nav: vi.fn(), toast: vi.fn(), openSheet: vi.fn(), refresh: vi.fn() }
+  const state = { S: null, pending: null, job: null, community: false, model: null, coachLocal: null, maxMessageLen: 2200, nav: vi.fn(), toast: vi.fn(), openSheet: vi.fn(), refresh: vi.fn() }
   state.storeSnapshot = () => ({
     S: state.S,
     user: { id: 'u1' },
     ready: true,
     config: { coach: { enabled: true, ...(state.community ? { community: true } : {}) } },
-    coachLocal: null,
+    coachLocal: state.coachLocal,
     update: mut => mut(state.S),
   })
   state.uiSnapshot = () => ({ toast: state.toast, openSheet: state.openSheet })
@@ -35,7 +35,7 @@ vi.mock('../store/useUI.js', () => {
 })
 vi.mock('react-router-dom', () => ({ useNavigate: () => mocks.nav }))
 vi.mock('../lib/coach-api.js', () => ({
-  useCoachStatus: () => ({ pending: mocks.pending, job: mocks.job, cap: null, loading: false, lastError: null, last: null, refresh: mocks.refresh, maxMessageLen: mocks.maxMessageLen }),
+  useCoachStatus: () => ({ pending: mocks.pending, job: mocks.job, cap: null, loading: false, lastError: null, last: null, refresh: mocks.refresh, maxMessageLen: mocks.maxMessageLen, model: mocks.model }),
   resolvePending: vi.fn(() => Promise.resolve({})),
   refinePlan: vi.fn(() => Promise.resolve({})),
   requestReview: vi.fn(() => Promise.resolve({})),
@@ -106,13 +106,36 @@ async function click(el) {
   await act(async () => { el.dispatchEvent(new dom.Event('click', { bubbles: true })) })
 }
 
-beforeEach(() => { vi.clearAllMocks() })
+beforeEach(() => { vi.clearAllMocks(); mocks.model = null; mocks.coachLocal = null })
 afterEach(async () => {
   if (root) { await act(async () => { root.unmount() }); root = null }
   container = null; dom = null
 })
 
 describe('the Coach chat', () => {
+  it('shows the current model in the header and follows status changes while thinking', async () => {
+    mocks.model = 'Qwen/Qwen2.5-7B-Instruct'
+    await mount(null, { id: 'j1', kind: 'ask', startedAt: Date.now() })
+    const header = container.querySelector('.chat-hdr')
+    expect(header.querySelector('.chat-model').textContent).toBe('Model · Qwen/Qwen2.5-7B-Instruct')
+    expect(header.querySelector('.chat-st.live').textContent).toBe('thinking…')
+
+    mocks.model = 'glm-4.7-flash'
+    await act(async () => { root.render(React.createElement(CoachChat)) })
+    expect(header.querySelector('.chat-model bdi').textContent).toBe('glm-4.7-flash')
+  })
+
+  it('shows the saved mobile model while waiting for status and omits the row without an ID', async () => {
+    await mount(null)
+    expect(container.querySelector('.chat-model')).toBeNull()
+    expect(container.querySelector('.chat-hdr .chat-st').textContent).toBe('here when you need it')
+
+    mocks.coachLocal = { mode: 'byok', provider: 'compatible', model: 'glm-5' }
+    await act(async () => { root.render(React.createElement(CoachChat)) })
+    expect(container.querySelector('.chat-model bdi').textContent).toBe('glm-5')
+    expect(container.querySelector('.chat-hdr').textContent).not.toContain('here when you need it')
+  })
+
   it('opens with the questionnaire summary and pitches the plan as a card with routine tabs', async () => {
     await mount({ id: 'p1', kind: 'create', bundle: bundle(everyDay) })
     expect(container.textContent).toContain('Build muscle')

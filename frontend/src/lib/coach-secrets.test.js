@@ -24,6 +24,7 @@ const SecureStorage = new Proxy({}, {
   }
 })
 vi.mock('@aparajita/capacitor-secure-storage', () => ({ SecureStorage }))
+vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: () => true } }))
 
 const secrets = await import('./coach-secrets.js')
 
@@ -44,5 +45,24 @@ describe('coach-secrets against a Capacitor-style plugin proxy', () => {
     await within(secrets.setApiKey('sk-live-2'), 1000)
     expect([...backing.keys()]).toEqual(['coach.apiKey'])
     expect(calls).toEqual(['set'])
+  })
+
+  it('isolates configuration credentials and keeps the migrated slot readable', async () => {
+    await secrets.setApiKey('sk-legacy')
+    await secrets.setApiKey('sk-a', 'preset-a')
+    await secrets.setApiKey('sk-b', 'preset-b')
+    await secrets.clearApiKey('preset-a')
+    expect(await secrets.getApiKey('preset-a')).toBeNull()
+    expect(await secrets.getApiKey('preset-b')).toBe('sk-b')
+    expect(await secrets.getApiKey('legacy')).toBe('sk-legacy')
+  })
+
+  it('reports a failed native write for a saved configuration', async () => {
+    const original = impl.set
+    impl.set = async () => { throw new Error('keychain unavailable') }
+    try {
+      await expect(secrets.setApiKey('sk-a', 'preset-a')).rejects.toThrow('keychain unavailable')
+      expect(await secrets.getApiKey('preset-a')).toBeNull()
+    } finally { impl.set = original }
   })
 })

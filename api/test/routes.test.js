@@ -28,11 +28,17 @@ function harness() {
   return out;
 }
 
-/** A local endpoint speaking the OpenAI list shape, so no test ever reaches the internet. */
-async function mockEndpoint(models = ['llama3', 'gemma']) {
-  const server = http.createServer((req, res) => {
+/** A local OpenAI-compatible endpoint, so no test ever reaches the internet. */
+async function mockEndpoint(models = ['llama3', 'gemma'], onCompletion) {
+  const server = http.createServer(async (req, res) => {
     res.setHeader('content-type', 'application/json');
     if (req.url === '/v1/models') return res.end(JSON.stringify({ data: models.map(id => ({ id })) }));
+    if (req.url === '/v1/chat/completions' && onCompletion) {
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      onCompletion(JSON.parse(Buffer.concat(chunks).toString()));
+      return res.end(JSON.stringify({ choices: [{ finish_reason: 'stop', message: { content: '{"coach_contract":1,"ok":true}' } }] }));
+    }
     res.statusCode = 404; res.end('{}');
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
@@ -116,7 +122,8 @@ test('a key filed for a provider that does not take one, or an unknown provider,
 });
 
 test('the compatible endpoint: base URL is validated, a keyless endpoint counts as connected, and models come from it', async () => {
-  const mock = await mockEndpoint();
+  const requests = [];
+  const mock = await mockEndpoint(undefined, body => requests.push(body));
   const base = mock.base;
   try {
     fresh();
@@ -146,8 +153,19 @@ test('the compatible endpoint: base URL is validated, a keyless endpoint counts 
     assert.equal(r.status, 200);
     assert.deepEqual(r.body.models, ['gemma', 'llama3']);
 
-    r = await call('POST /api/admin/coach/config', { model: 'llama3' });
-    assert.equal(cfg.modelFor(), 'llama3');
+    const customModel = `Vendor/${'custom-deployment-'.repeat(5)}GLM-4.7-Flash:fast`;
+    r = await call('POST /api/admin/coach/config', { model: customModel });
+    assert.equal(r.status, 200);
+    cfg.reset();
+    assert.equal(cfg.modelFor(), customModel);
+    r = await call('GET /api/admin/coach');
+    assert.equal(r.body.models.compatible, customModel);
+    assert.deepEqual(r.body.knownModels, ['gemma', 'llama3']);
+    assert.equal((await call('GET /api/coach/status')).body.model, customModel);
+
+    r = await call('POST /api/admin/coach/test', {});
+    assert.equal(r.body.ok, true, r.body.error);
+    assert.equal(requests[0].model, customModel);
   } finally { mock.close(); }
 });
 
@@ -316,6 +334,7 @@ test('an admin can raise the Coach message length past the old 1000-char default
   await call('POST /api/admin/coach/config', { maxMessageLen: 1800 });
   const status = await call('GET /api/coach/status');
   assert.equal(status.body.maxMessageLen, 1800);
+  assert.equal(status.body.model, null, 'the fixture has no model ID to display');
 });
 
 // The guard in front of every user route answers 503 while the Coach is switched off or has no

@@ -62,7 +62,7 @@ export default function CoachChat() {
   const openSheet = useUI(s => s.openSheet)
   // Before the status poll: it only runs where there is a Coach to ask (see useCoachStatus).
   const gate = useCoachGate()
-  const { job, pending, cap, loading, lastError, last, refresh, maxMessageLen } = useCoachStatus(gate.ok)
+  const { job, pending, cap, loading, lastError, last, refresh, maxMessageLen, model: polledModel } = useCoachStatus(gate.ok)
   const [text, setText] = useState('')
   // The message box opened into a tall editor (components/ChatInput.jsx); closed again on send.
   const [expanded, setExpanded] = useState(false)
@@ -70,6 +70,7 @@ export default function CoachChat() {
   const endRef = useRef(null)
   const prevJob = useRef(null)
   const coachMode = coachLocal?.mode
+  const model = polledModel ?? (!DEMO && coachMode === 'byok' ? coachLocal.model : null)
 
   const ok = gate.ok
   const ready = ok && hasConsent(S) && !!S.coach?.profile
@@ -238,7 +239,8 @@ export default function CoachChat() {
       <div className="chat-av"><Icon name="sparkles" /></div>
       <div className="grow">
         <h1>{t('Coach')}</h1>
-        <div className={'chat-st' + (job ? ' live' : '')}>{status}</div>
+        {model && <div className="chat-st chat-model">{t('Model')} · <bdi>{model}</bdi></div>}
+        {(!model || job || pending) && <div className={'chat-st' + (job ? ' live' : '')}>{status}</div>}
       </div>
       <button className="iconbtn" onClick={menu} aria-label={t('More')}><Icon name="more" /></button>
     </div>

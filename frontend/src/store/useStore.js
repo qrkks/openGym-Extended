@@ -1557,10 +1557,10 @@ export const useStore = create((set, get) => {
     // Never persisted: the code is good for minutes and belongs to this one visit.
     linkCode: null,
     // Mobile build only: how the Coach runs on this phone — { mode: 'off'|'server'|'byok',
-    // provider, model, baseUrl } from lib/coach-device.js. Never the key, never a proposal.
+    // active connection and saved configurations } from lib/coach-device.js. Keys and proposals stay private.
     coachLocal: null,
-    async setCoachLocal(patch) {
-      set({ coachLocal: coachDeviceSettings(await saveCoachDevice(patch)) })
+    async setCoachLocal(patch, options) {
+      set({ coachLocal: coachDeviceSettings(await saveCoachDevice(patch, options)) })
     },
 
     // Mutate a draft of S via producer fn, then persist + schedule sync. Every routine the change

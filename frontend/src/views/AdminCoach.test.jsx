@@ -426,17 +426,18 @@ describe('AdminCoach — model', () => {
   it('with no list loaded the field is free text, seeded from the per-provider model and not the effective default', async () => {
     mocks.routes['/api/admin/coach'] = status({ knownModels: null, models: {}, model: 'claude-sonnet-4' })
     await mount()
-    const field = [...host.querySelectorAll('input.field')][0]
-    // `model` is the provider's default here, not a chosen one — the box must stay empty so
-    // blurring it does not write the default in as an explicit choice.
+    const field = host.querySelector('#adm-coach-model-id')
     expect(field.value).toBe('')
-    await blurWith(field, 'claude-haiku-4')
+    field.value = 'claude-haiku-4'
+    await tap(btn('Save model'))
     expect(sent('/api/admin/coach/config')[0].body).toEqual({ model: 'claude-haiku-4' })
   })
 
-  it('"List models" replaces the free-text box with the provider\'s own list and counts it', async () => {
+  it('"List models" adds the provider dropdown without clearing the manual field', async () => {
     mocks.routes['/api/admin/coach/models'] = { ok: true, models: ['m1', 'm2', 'm3'] }
     await mount()
+    const field = host.querySelector('#adm-coach-model-id')
+    field.value = 'my-model'
     expect(host.querySelector('select.adm-select')).toBeFalsy()
     await tap(btn('List models'))
     expect(sent('/api/admin/coach/models')).toEqual([
@@ -444,6 +445,32 @@ describe('AdminCoach — model', () => {
     ])
     expect(mocks.toast).toHaveBeenCalledWith('3 models')
     expect([...host.querySelector('select.adm-select').options].map(o => o.value)).toEqual(['', 'm1', 'm2', 'm3'])
+    expect(host.querySelector('#adm-coach-model-id').value).toBe('my-model')
+    expect(sent('/api/admin/coach/config')).toHaveLength(0)
+  })
+
+  it('saves a manual ID while listed models are available and keeps it selected after refresh', async () => {
+    const endpoint = '/api/admin/coach'
+    const id = 'glm-4.7-flash'
+    mocks.routes[endpoint] = status({ provider: 'compatible', baseUrl: 'https://models.example.com', knownModels: ['glm-5'], model: null })
+    mocks.routes[`${endpoint}/config`] = ({ model }) => {
+      mocks.routes[endpoint] = { ...mocks.routes[endpoint], model, models: { compatible: model } }
+      return { ok: true }
+    }
+    await mount()
+    host.querySelector('#adm-coach-model-id').value = `  ${id}  `
+    await tap(btn('Save model'))
+    expect(sent(`${endpoint}/config`)).toEqual([{ path: `${endpoint}/config`, method: 'POST', body: { model: id } }])
+    expect(host.querySelector('#adm-coach-model-id').value).toBe(id)
+    expect(host.querySelector('select.adm-select').value).toBe(id)
+
+    mocks.routes[`${endpoint}/models`] = { ok: true, models: ['glm-4.7'] }
+    await tap(btn('Refresh list'))
+    const select = host.querySelector('select.adm-select')
+    expect([...select.options].map(o => o.value)).toEqual(['', id, 'glm-4.7'])
+    expect(select.value).toBe(id)
+    expect(host.querySelector('#adm-coach-model-id').value).toBe(id)
+    expect(sent(`${endpoint}/config`)).toHaveLength(1)
   })
 
   it('a refused list keeps the free-text box and shows the provider\'s reason, never an empty dropdown', async () => {

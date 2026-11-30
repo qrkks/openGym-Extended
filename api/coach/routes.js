@@ -71,9 +71,9 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
 
     'GET /api/coach/status': async (req, res) => {
       const user = guard(req, res); if (!user) return;
-      // The chat composer's maxLength rides on this poll rather than a one-off fetch, so an
-      // admin raising or lowering the limit reaches an open chat within one poll cycle.
-      json(res, 200, { ...jobs.status(user.id), maxMessageLen: cfgStore.load().maxMessageLen });
+      // The chat follows an admin's changes to these settings on the next status poll.
+      const cfg = cfgStore.load();
+      json(res, 200, { ...jobs.status(user.id), maxMessageLen: cfg.maxMessageLen, model: cfgStore.modelFor(cfg) });
     },
 
     'POST /api/coach/plan': async (req, res) => {
@@ -282,7 +282,7 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
       const target = patch.provider || current.provider;
       if (body.model !== undefined) {
         patch.models = { ...current.models };
-        if (body.model) patch.models[target] = String(body.model).slice(0, 80); else delete patch.models[target];
+        if (body.model) patch.models[target] = String(body.model); else delete patch.models[target];
       }
       if (body.baseUrl !== undefined) {
         if (!cfgStore.PROVIDERS[target].baseUrl) return json(res, 400, { error: `${target} has a fixed endpoint` });
@@ -349,8 +349,7 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
       json(res, 200, r);
     },
 
-    /* The models the configured endpoint serves, so the card can offer a list rather than a
-       text field that goes stale with every model release. HTTPS providers only. */
+    /* The models the configured endpoint advertises, alongside the card's manual model ID. */
     'POST /api/admin/coach/models': async (req, res) => {
       if (!requireAdmin(req, res)) return;
       const cfg = cfgStore.load();

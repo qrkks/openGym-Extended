@@ -89,6 +89,7 @@
 .chat-hdr h1{font-size:var(--fs-title3);font-weight:700;letter-spacing:-.02em;margin:0;line-height:1.1}
 .chat-hdr .chat-st{font-size:var(--fs-footnote);color:var(--label-2);margin-top:2px}
 .chat-hdr .chat-st.live{color:var(--acc-ink)}
+.chat-hdr .chat-model{overflow-wrap:anywhere}
 .chat-hdr .grow{flex:1;min-width:0}
 .msgs{display:flex;flex-direction:column;gap:10px}
 .msg{display:flex;flex-direction:column;max-width:88%;animation:msg-in var(--med) var(--ease)}

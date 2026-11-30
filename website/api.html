@@ -6899,8 +6899,8 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
   <div class="prow">
     <span class="p-name">model</span>
-    <span class="p-type">string <span class="p-hint">(&le; 80 chars)</span></span>
-    <span class="p-desc">For the provider being set (or the current one). Empty string clears it.</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">Model ID for the provider being set (or the current one). The ID can be absent from its model list. Empty string clears it.</span>
   </div>
   <div class="prow">
     <span class="p-name">baseUrl</span>
@@ -9446,6 +9446,11 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-name">cap</span>
     <span class="p-type"><a href="#schema-CoachCap">CoachCap</a></span>
     <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">model</span>
+    <span class="p-type">string | null</span>
+    <span class="p-desc">The configured model ID for new Coach requests, or null if the runtime chooses it.</span>
   </div>
   <div class="prow">
     <span class="p-name">maxMessageLen</span>

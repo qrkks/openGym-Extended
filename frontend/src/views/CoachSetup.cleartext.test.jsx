@@ -91,9 +91,9 @@ describe('CoachSetup and an http:// endpoint', () => {
     expect(mocks.localModels).toHaveBeenCalledTimes(1)
     expect(mocks.localModels.mock.calls[0][0]).toMatchObject({ provider: 'compatible', baseUrl: 'https://ollama.example.com' })
 
-    type(input, 'HTTP://ollama.example.com:11434')
     const select = page.querySelector('select')
     act(() => { select.value = 'llama3'; select.dispatchEvent(new Event('change', { bubbles: true })) })
+    type(input, 'HTTP://ollama.example.com:11434')
     await act(async () => { byText(page, 'button', 'Save and use the Coach').click() })
     expect(mocks.setCoachLocal).not.toHaveBeenCalled()
     expect(mocks.toast).toHaveBeenLastCalledWith(expect.stringMatching(REFUSAL))

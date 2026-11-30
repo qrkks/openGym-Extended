@@ -34,6 +34,10 @@ const italianOnlyKeys = [
 // The Extended UI ships translated in Simplified and Traditional Chinese. Other packs
 // can fall back to the English source for these keys while their translations are added.
 const extendedEnglishFallbackKeys = new Set([
+  "Saved configurations",
+  "New configuration",
+  "Use configuration",
+  "Save as new",
   "Strength training",
   "Gym days",
   "Home training days",

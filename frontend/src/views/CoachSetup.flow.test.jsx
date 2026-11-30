@@ -5,7 +5,7 @@
 // Two answers, and everything hard about them lives in the refusals: a server with no Coach on
 // it, a phone with no key, a base URL that is not one, an endpoint that does not answer, and
 // the two failures on "Save" that issue #42 was about — the settings write and the secure-store
-// write, which the screen deliberately does in that order.
+// write. A failed save must leave the previously saved configuration usable.
 //
 // coach-local.js is mocked here only so the DYNAMIC import inside prepare()/turnOff() resolves
 // without a network stack. providers.js, categories.js and coach.js are the real ones, so the
@@ -19,13 +19,14 @@ import { localModels, localForget } from '../lib/coach-local.js'
 import { CATEGORY_TEXT } from '../lib/coach.js'
 import { HTTP_PROVIDERS } from '../../../api/coach/core/providers.js'
 import { DATA_CATEGORIES } from '../../../api/coach/core/categories.js'
+import { coachPresets } from '../lib/coach-device.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 const mocks = vi.hoisted(() => {
   const state = {
     mobile: true, user: null, config: null, coachLocal: null,
-    nav: vi.fn(), toast: vi.fn(), openSheet: vi.fn(), setCoachLocal: vi.fn(), refreshConfig: vi.fn(),
+    nav: vi.fn(), toast: vi.fn(), openSheet: vi.fn(), confirmSheet: vi.fn(), setCoachLocal: vi.fn(), refreshConfig: vi.fn(),
   }
   state.snapshot = () => ({
     user: state.user, config: state.config, coachLocal: state.coachLocal,
@@ -58,6 +59,7 @@ vi.mock('../lib/coach-local.js', () => ({
   localForget: vi.fn(() => Promise.resolve({ ok: true })),
 }))
 vi.mock('./MobileOnboarding.jsx', () => ({ ConnectSheet: () => <div className="connect-sheet" /> }))
+vi.mock('../sheets.jsx', () => ({ confirmSheet: (...args) => mocks.confirmSheet(...args) }))
 
 let host, root
 beforeEach(() => {
@@ -66,7 +68,13 @@ beforeEach(() => {
   mocks.config = { coach: { enabled: true } }
   mocks.coachLocal = null
   mocks.nav.mockReset(); mocks.toast.mockReset(); mocks.openSheet.mockReset()
-  mocks.setCoachLocal.mockReset().mockResolvedValue(undefined)
+  mocks.confirmSheet.mockReset()
+  mocks.setCoachLocal.mockReset().mockImplementation(async update => {
+    const presets = coachPresets(mocks.coachLocal)
+    const current = { ...mocks.coachLocal, presets, activePresetId: mocks.coachLocal?.activePresetId ?? presets[0]?.id ?? null }
+    const next = { ...current, ...(typeof update === 'function' ? update(current) : update) }
+    mocks.coachLocal = next
+  })
   mocks.refreshConfig.mockReset()
   vi.mocked(getApiKey).mockReset().mockResolvedValue(null)
   vi.mocked(setApiKey).mockReset().mockResolvedValue(undefined)
@@ -86,6 +94,8 @@ const btn = text => all('.btn').find(b => b.textContent.trim() === text)
 // A provider is a big card (its title) or, for the less common ones, a chip.
 const chip = label => all('.cs-card').find(b => b.querySelector('.cs-card-t')?.textContent === label) || all('.chip').find(b => b.textContent.trim() === label)
 const field = type => all('input').find(i => (i.getAttribute('type') || 'text') === type)
+const modelField = () => host.querySelector('input[aria-label="Model"]')
+const nameField = () => host.querySelector('input[aria-label="Name (optional)"]')
 const click = el => { expect(el).toBeTruthy(); return act(() => el.click()) }
 const typeIn = (el, value) => act(() => {
   Object.getOwnPropertyDescriptor(el.constructor.prototype, 'value').set.call(el, value)
@@ -177,6 +187,19 @@ describe('CoachSetup — bringing your own key', () => {
     expect(mocks.toast).toHaveBeenCalledWith(expect.stringMatching(/OpenRouter key/))
   })
 
+  it('uses an sk- key with the explicitly selected compatible endpoint', async () => {
+    await mount(); await openByok()
+    await click(chip('OpenAI-compatible endpoint'))
+    const baseUrl = 'https://api.siliconflow.cn/v1'
+    const key = 'sk-' + 'a'.repeat(48)
+    typeIn(field('text'), baseUrl)
+    typeIn(field('password'), key)
+    expect(chip('OpenAI-compatible endpoint').classList.contains('on')).toBe(true)
+    expect(localModels).not.toHaveBeenCalled()
+    await click(btn('Test it')); await settle()
+    expect(localModels).toHaveBeenCalledExactlyOnceWith({ provider: 'compatible', baseUrl }, key)
+  })
+
   it('OpenRouter offers its sign-in and a link to make a key', async () => {
     await mount(); await openByok()
     await click(chip('OpenRouter'))
@@ -214,6 +237,7 @@ describe('CoachSetup — bringing your own key', () => {
   })
 
   it('a key already in the phone’s store counts — the field says so and stays optional', async () => {
+    mocks.coachLocal = { mode: 'byok', provider: 'anthropic', model: 'claude-opus-5' }
     vi.mocked(getApiKey).mockResolvedValue('sk-saved')
     await mount(); await settle(); await openByok()
     expect(field('password').getAttribute('placeholder')).toContain('(saved)')
@@ -222,6 +246,7 @@ describe('CoachSetup — bringing your own key', () => {
   })
 
   it('a typed key wins over the saved one and is never read back out of storage', async () => {
+    mocks.coachLocal = { mode: 'byok', provider: 'anthropic', model: 'claude-opus-5' }
     vi.mocked(getApiKey).mockResolvedValue('sk-saved')
     await mount(); await settle(); await openByok()
     typeIn(field('password'), '  sk-typed  ')
@@ -300,6 +325,23 @@ describe('CoachSetup — listing the models', () => {
     expect(host.querySelector('select option').textContent).toBe('(claude-opus-5)')
   })
 
+  it('keeps a saved model selected when fetching and refreshing a list that omits it', async () => {
+    const id = 'glm-4.7-flash'
+    mocks.coachLocal = { mode: 'byok', provider: 'compatible', baseUrl: 'https://models.example.com', model: id }
+    vi.mocked(localModels)
+      .mockResolvedValueOnce({ ok: true, models: ['glm-5', 'glm-4.7'] })
+      .mockResolvedValueOnce({ ok: true, models: ['glm-5'] })
+    await mount(); await openByok()
+    expect(modelField().value).toBe(id)
+    await click(btn('Test it')); await settle()
+    expect(host.querySelector('select').value).toBe(id)
+    await click(btn('Test it')); await settle()
+    const select = host.querySelector('select')
+    expect([...select.options].map(o => o.value)).toEqual(['', id, 'glm-5'])
+    expect(select.value).toBe(id)
+    expect(modelField().value).toBe(id)
+  })
+
   it('an endpoint that will not answer clears the progress and says why', async () => {
     vi.mocked(localModels).mockResolvedValue({ ok: false, error: 'connection refused' })
     await withKey()
@@ -336,8 +378,10 @@ describe('CoachSetup — listing the models', () => {
     expect(btn('Save and use the Coach')).toBeUndefined()
 
     vi.mocked(localModels).mockResolvedValue({ ok: true, models: [HTTP_PROVIDERS.gemini.defaultModel] })
+    expect(field('password').value).toBe('')
+    typeIn(field('password'), 'gemini-typed')
     await click(btn('Test it')); await settle()
-    expect(localModels).toHaveBeenLastCalledWith({ provider: 'gemini', baseUrl: null }, 'sk-1')
+    expect(localModels).toHaveBeenLastCalledWith({ provider: 'gemini', baseUrl: null }, 'gemini-typed')
     expect(host.querySelector('select').value).toBe(HTTP_PROVIDERS.gemini.defaultModel)
   })
 })
@@ -352,11 +396,13 @@ describe('CoachSetup — saving', () => {
     await click(btn('Test it')); await settle()
   }
 
-  it('writes the mode, the provider and the chosen model, then stores the key and leaves', async () => {
+  it('stores the key in its own slot and activates the saved configuration', async () => {
     await listed(null, ['claude-opus-5'])
     await click(btn('Save and use the Coach')); await settle()
-    expect(mocks.setCoachLocal).toHaveBeenCalledWith({ mode: 'byok', provider: 'anthropic', model: 'claude-opus-5', baseUrl: null })
-    expect(setApiKey).toHaveBeenCalledWith('sk-1')
+    const [preset] = mocks.coachLocal.presets
+    expect(mocks.coachLocal).toMatchObject({ mode: 'byok', activePresetId: preset.id })
+    expect(preset).toMatchObject({ provider: 'anthropic', model: 'claude-opus-5', baseUrl: null })
+    expect(setApiKey).toHaveBeenCalledWith('sk-1', preset.credentialId)
     expect(mocks.toast).toHaveBeenCalledWith('The Coach is on')
     expect(mocks.nav).toHaveBeenCalledWith('/coach')
   })
@@ -364,14 +410,50 @@ describe('CoachSetup — saving', () => {
   it('normalises the endpoint it saves for a compatible provider, and saves the model you pick', async () => {
     await listed('compatible', ['qwen3-27b', 'llama-3.3'], { key: null, baseUrl: 'https://ollama.lan:11434//' })
     pickModel('llama-3.3')
+    expect(modelField().value).toBe('llama-3.3')
     await click(btn('Save and use the Coach')); await settle()
-    expect(mocks.setCoachLocal).toHaveBeenCalledWith({
-      mode: 'byok', provider: 'compatible', model: 'llama-3.3', baseUrl: 'https://ollama.lan:11434'
+    expect(mocks.coachLocal.presets[0]).toMatchObject({
+      provider: 'compatible', model: 'llama-3.3', baseUrl: 'https://ollama.lan:11434'
     })
     expect(setApiKey).not.toHaveBeenCalled()
   })
 
+  it('saves a manually entered model alongside listed models', async () => {
+    await listed('compatible', ['glm-5'], { key: null, baseUrl: 'https://models.example.com' })
+    typeIn(modelField(), '  Vendor/GLM-4.7-Flash:fast  ')
+    expect(host.querySelector('select').value).toBe('Vendor/GLM-4.7-Flash:fast')
+    await click(btn('Save and use the Coach')); await settle()
+    expect(mocks.coachLocal.presets[0]).toMatchObject({
+      provider: 'compatible', model: 'Vendor/GLM-4.7-Flash:fast', baseUrl: 'https://models.example.com'
+    })
+    expect(mocks.nav).toHaveBeenCalledWith('/coach')
+  })
+
+  it('saves a manual model even if listing fails', async () => {
+    await mount(); await openByok()
+    await click(chip('OpenAI-compatible endpoint'))
+    typeIn(field('text'), 'https://models.example.com')
+    vi.mocked(localModels).mockResolvedValue({ ok: false, error: 'models route unavailable' })
+    await click(btn('Test it')); await settle()
+    expect(host.querySelector('select')).toBeNull()
+    typeIn(modelField(), 'glm-4.7-flash')
+    await click(btn('Save and use the Coach')); await settle()
+    expect(mocks.coachLocal.presets[0]).toMatchObject({
+      provider: 'compatible', model: 'glm-4.7-flash', baseUrl: 'https://models.example.com'
+    })
+  })
+
+  it('still requires a key for a provider that needs one when saving manually', async () => {
+    await mount(); await openByok()
+    typeIn(modelField(), 'custom-model')
+    await click(btn('Save and use the Coach')); await settle()
+    expect(mocks.toast).toHaveBeenCalledWith('Enter your API key')
+    expect(localModels).not.toHaveBeenCalled()
+    expect(mocks.setCoachLocal).not.toHaveBeenCalled()
+  })
+
   it('does not touch the secure store when the key field was left alone', async () => {
+    mocks.coachLocal = { mode: 'byok', provider: 'anthropic', model: 'claude-opus-5' }
     vi.mocked(getApiKey).mockResolvedValue('sk-saved')
     await mount(); await settle(); await openByok()
     vi.mocked(localModels).mockResolvedValue({ ok: true, models: ['claude-opus-5'] })
@@ -416,21 +498,22 @@ describe('CoachSetup — saving', () => {
   })
 
   // Issue #42: both of these used to leave the button greyed out for ever with no explanation.
-  it('a settings write that fails says so, keeps you here and never stores the key', async () => {
+  it('a settings write that fails removes the unpublished key and keeps you here', async () => {
     await listed(null, ['claude-opus-5'])
     mocks.setCoachLocal.mockRejectedValueOnce(new Error('could not write the settings file'))
     await click(btn('Save and use the Coach')); await settle()
     expect(mocks.toast).toHaveBeenCalledWith('could not write the settings file')
-    expect(setApiKey).not.toHaveBeenCalled()
+    expect(clearApiKey).toHaveBeenCalledWith(vi.mocked(setApiKey).mock.calls[0][1])
+    expect(mocks.coachLocal).toBeNull()
     expect(mocks.nav).not.toHaveBeenCalled()
     expect(btn('Save and use the Coach').disabled).toBe(false)
   })
 
-  it('a secure-store write that fails says so — but the mode is already on, by design', async () => {
+  it('a secure-store write that fails never activates the configuration', async () => {
     await listed(null, ['claude-opus-5'])
     vi.mocked(setApiKey).mockRejectedValueOnce(new Error('secure storage timed out'))
     await click(btn('Save and use the Coach')); await settle()
-    expect(mocks.setCoachLocal).toHaveBeenCalledWith(expect.objectContaining({ mode: 'byok' }))
+    expect(mocks.setCoachLocal).not.toHaveBeenCalled()
     expect(mocks.toast).toHaveBeenCalledWith('secure storage timed out')
     expect(mocks.nav).not.toHaveBeenCalled()
     expect(btn('Save and use the Coach').disabled).toBe(false)
@@ -451,14 +534,15 @@ describe('CoachSetup — turning it off', () => {
     expect(rowTitled('Turn the Coach off on this phone')).toBeTruthy()
   })
 
-  it('forgets the key, the mode and everything the pipeline was holding', async () => {
+  it('turns off the Coach and clears pending work while keeping the saved configuration', async () => {
     mocks.coachLocal = { mode: 'byok', provider: 'openai', model: 'gpt-5.6' }
     await mount()
     expect(host.textContent).toContain('Runs on this phone with your own API key')
 
     await click(rowTitled('Turn the Coach off on this phone')); await settle()
-    expect(clearApiKey).toHaveBeenCalledTimes(1)
-    expect(mocks.setCoachLocal).toHaveBeenCalledWith({ mode: 'off' })
+    expect(clearApiKey).not.toHaveBeenCalled()
+    expect(mocks.coachLocal.presets).toEqual([expect.objectContaining({ provider: 'openai', model: 'gpt-5.6' })])
+    expect(mocks.setCoachLocal).toHaveBeenCalledWith({ mode: 'off' }, { strict: true })
     expect(localForget).toHaveBeenCalledTimes(1)
     expect(mocks.toast).toHaveBeenCalledWith('The Coach is off')
     expect(mocks.nav).not.toHaveBeenCalled()                          // you stay on the screen
@@ -469,5 +553,85 @@ describe('CoachSetup — turning it off', () => {
     await mount(); await openByok()
     expect(chip('OpenAI API').classList.contains('on')).toBe(true)
     expect(field('password').getAttribute('placeholder')).toBe('sk-…')
+  })
+})
+
+describe('CoachSetup — saved configurations', () => {
+  const flash = { id: 'flash', name: 'Flash', provider: 'compatible', baseUrl: 'https://models.example.com/v1',
+    model: 'glm-4.7-flash', credentialId: 'flash-key' }
+  const glm = { ...flash, id: 'glm', name: 'GLM-5', model: 'glm-5', credentialId: 'glm-key' }
+  beforeEach(() => {
+    mocks.coachLocal = { mode: 'byok', activePresetId: flash.id, presets: [flash] }
+    vi.mocked(getApiKey).mockImplementation(async id => ({ 'flash-key': 'flash-secret', 'glm-key': 'glm-secret' })[id] || null)
+  })
+
+  it('copies a saved model into a new named configuration with a separate copy of the credential', async () => {
+    await mount(); await openByok()
+    typeIn(modelField(), 'glm-5')
+    typeIn(nameField(), 'GLM-5')
+    await click(btn('Save as new')); await settle()
+    const [original, copy] = mocks.coachLocal.presets
+    expect(original).toEqual(flash)
+    expect(copy).toMatchObject({ name: 'GLM-5', model: 'glm-5', baseUrl: flash.baseUrl, provider: 'compatible' })
+    expect(copy.credentialId).not.toBe(flash.credentialId)
+    expect(setApiKey).toHaveBeenCalledWith('flash-secret', copy.credentialId)
+    expect(mocks.coachLocal.activePresetId).toBe(copy.id)
+    expect(clearApiKey).not.toHaveBeenCalled()
+  })
+
+  it('switches to another saved configuration without replacing either one', async () => {
+    mocks.coachLocal.presets = [flash, glm]
+    await mount(); await openByok()
+    await click(rowTitled('GLM-5')); await settle()
+    expect(modelField().value).toBe('glm-5')
+    expect(field('password').value).toBe('')
+    expect(field('password').placeholder).toContain('(saved)')
+    await click(btn('Use configuration')); await settle()
+    expect(mocks.coachLocal).toMatchObject({ activePresetId: glm.id, presets: [flash, glm] })
+    expect(setApiKey).not.toHaveBeenCalled()
+  })
+
+  it('updates only the configuration being edited and replaces only its credential', async () => {
+    mocks.coachLocal.presets = [flash, glm]
+    await mount(); await openByok()
+    typeIn(nameField(), 'Flash (new key)')
+    typeIn(field('password'), 'replacement-secret')
+    await click(btn('Save and use the Coach')); await settle()
+    const [edited, other] = mocks.coachLocal.presets
+    expect(edited).toMatchObject({ id: flash.id, name: 'Flash (new key)', model: flash.model })
+    expect(other).toEqual(glm)
+    expect(edited.credentialId).not.toBe(flash.credentialId)
+    expect(setApiKey).toHaveBeenCalledExactlyOnceWith('replacement-secret', edited.credentialId)
+    expect(clearApiKey).toHaveBeenCalledExactlyOnceWith(flash.credentialId)
+  })
+
+  it('does not use a saved key for another endpoint, even on the same host', async () => {
+    await mount(); await openByok()
+    typeIn(field('text'), 'https://models.example.com/another/v1')
+    expect(field('password').placeholder).not.toContain('(saved)')
+    await click(btn('Test it')); await settle()
+    expect(localModels).toHaveBeenCalledWith({ provider: 'compatible', baseUrl: 'https://models.example.com/another/v1' }, null)
+    await click(btn('Save as new')); await settle()
+    expect(mocks.coachLocal.presets).toEqual([flash, expect.objectContaining({ credentialId: null })])
+    expect(setApiKey).not.toHaveBeenCalled()
+  })
+
+  it('starts a blank configuration without retaining a saved password', async () => {
+    await mount(); await openByok()
+    await click(rowTitled('New configuration')); await settle()
+    expect(modelField().value).toBe('')
+    expect(nameField().value).toBe('')
+    expect(field('password').placeholder).not.toContain('(saved)')
+    expect(mocks.coachLocal.presets).toEqual([flash])
+  })
+
+  it('removing the active configuration leaves the other one saved and pauses the Coach', async () => {
+    mocks.coachLocal.presets = [flash, glm]
+    await mount(); await openByok()
+    await click(rowTitled('Remove')); await settle()
+    const dialog = mocks.confirmSheet.mock.calls[0][0]
+    await act(async () => { await dialog.onConfirm() })
+    expect(mocks.coachLocal).toMatchObject({ mode: 'off', activePresetId: null, presets: [glm] })
+    expect(clearApiKey).toHaveBeenCalledExactlyOnceWith(flash.credentialId)
   })
 })

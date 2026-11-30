@@ -20,16 +20,20 @@ const memory = new Map()
 let pluginPromise = null
 function plugin() {
   if (!pluginPromise) {
-    pluginPromise = import('@aparajita/capacitor-secure-storage')
-      .then(m => ({ store: m && m.SecureStorage && typeof m.SecureStorage.get === 'function' ? m.SecureStorage : null }))
-      .catch(() => ({ store: null }))
+    pluginPromise = import('@capacitor/core').then(async ({ Capacitor }) => {
+      if (!Capacitor?.isNativePlatform()) return { store: null }
+      try {
+        const { SecureStorage } = await import('@aparajita/capacitor-secure-storage')
+        return { store: typeof SecureStorage?.get === 'function' ? SecureStorage : null, native: true }
+      } catch { return { store: null, native: true } }
+    }).catch(() => ({ store: null }))
   }
   return pluginPromise
 }
 
 // A native call that never answers must not hang the setup screen behind a greyed-out button
 // (issue #42: "Save and use the Coach" stayed disabled forever on one Android 16 phone). After
-// this long the platform store is treated as unavailable and the process-local map takes over.
+// this long the call fails. Callers can either report that a write failed or use the memory fallback.
 const NATIVE_TIMEOUT_MS = 4000
 export const withTimeout = (promise, ms = NATIVE_TIMEOUT_MS) => new Promise((resolve, reject) => {
   const tm = setTimeout(() => reject(new Error('secure storage timed out')), ms)
@@ -45,13 +49,14 @@ export async function secureGet(key) {
   }
   return memory.get(key) || null
 }
-export async function secureSet(key, value) {
+export async function secureSet(key, value, { strict = false } = {}) {
   const v = String(value || '').trim()
   if (!v) return secureRemove(key)
-  const { store: p } = await plugin()
+  const { store: p, native } = await plugin()
   if (p) {
-    try { await withTimeout(p.set(key, v)); memory.delete(key); return } catch { /* fall through */ }
+    try { await withTimeout(p.set(key, v)); memory.delete(key); return } catch (e) { if (strict) throw e }
   }
+  if (strict && native) throw new Error('secure storage unavailable')
   memory.set(key, v)
 }
 export async function secureRemove(key) {
@@ -60,6 +65,7 @@ export async function secureRemove(key) {
   memory.delete(key)
 }
 
-export const getApiKey = () => secureGet(KEY)
-export const setApiKey = value => secureSet(KEY, value)
-export const clearApiKey = () => secureRemove(KEY)
+const coachKey = id => !id || id === 'legacy' ? KEY : `${KEY}.${id}`
+export const getApiKey = id => secureGet(coachKey(id))
+export const setApiKey = (value, id) => secureSet(coachKey(id), value, { strict: !!id })
+export const clearApiKey = id => secureRemove(coachKey(id))

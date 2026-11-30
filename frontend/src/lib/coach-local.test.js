@@ -12,8 +12,9 @@ vi.mock('./mobile.js', () => ({
   readJsonFile: async () => device.data,
   writeJsonFile: async (_n, d) => { device.data = JSON.parse(JSON.stringify(d)) }
 }))
-const secret = { key: 'sk-test-1' }
-vi.mock('./coach-secrets.js', () => ({ getApiKey: async () => secret.key, setApiKey: async v => { secret.key = v }, clearApiKey: async () => { secret.key = null } }))
+const secret = { key: 'sk-test-1', presets: new Map() }
+vi.mock('./coach-secrets.js', () => ({ getApiKey: async id => id && id !== 'legacy' ? secret.presets.get(id) : secret.key,
+  setApiKey: async v => { secret.key = v }, clearApiKey: async () => { secret.key = null } }))
 const wire = { calls: [], answer: null }
 vi.mock('./capacitor-fetch.js', () => ({
   nativeFetch: async (url, init) => {
@@ -24,7 +25,7 @@ vi.mock('./capacitor-fetch.js', () => ({
 }))
 
 const local = await import('./coach-local.js')
-const { _resetCoachDevice, loadCoachDevice, saveCoachDevice, COACH_LIMITS } = await import('./coach-device.js')
+const { _resetCoachDevice, loadCoachDevice, saveCoachDevice, rememberCoachModel, COACH_LIMITS } = await import('./coach-device.js')
 const { applyChangeSet, markStale, planHash } = await import('./coach.js')
 const { todayISO } = await import('./format.js')
 const { EXERCISES } = await import('../../../api/coach/core/library-data.js')
@@ -55,6 +56,7 @@ describe('the Coach on a phone with its own key', () => {
   beforeEach(async () => {
     _resetCoachDevice(); local._resetLocal()
     device.data = { mode: 'byok', provider: 'openai', model: 'gpt-t', baseUrl: null }
+    secret.presets.clear()
     wire.calls = []; wire.answer = chat(JSON.stringify(review)); secret.key = 'sk-test-1'
   })
 
@@ -79,6 +81,41 @@ describe('the Coach on a phone with its own key', () => {
     applyChangeSet(S, marked, ['c1'])
     expect(S.routines[0].ex[0].sets).toBe(4)
     expect(S.coach.snapshots).toHaveLength(1)
+  })
+
+  it('reloads two configurations and sends requests with only the selected model and key', async () => {
+    const model = 'Vendor/GLM-4.7-Flash:fast'
+    const legacy = (await loadCoachDevice()).presets[0]
+    const flash = { id: 'flash', name: 'Flash', provider: 'compatible', model, baseUrl: 'https://models.example.com/v1', credentialId: 'flash-credential' }
+    secret.presets.set(flash.credentialId, 'flash-secret')
+    await saveCoachDevice({ presets: [legacy, flash], activePresetId: flash.id })
+    _resetCoachDevice()
+    expect((await loadCoachDevice()).model).toBe(model)
+    expect((await local.localStatus()).model).toBe(model)
+    await local.localReview(state(), 'shoulder')
+    expect((await settle()).pending?.kind).toBe('review')
+    expect(wire.calls[0].url).toBe('https://models.example.com/v1/chat/completions')
+    expect(wire.calls[0].body.model).toBe(model)
+    expect(wire.calls[0].init.headers.authorization).toBe('Bearer flash-secret')
+    expect(JSON.stringify(device.data)).not.toContain('flash-secret')
+
+    await saveCoachDevice({ activePresetId: legacy.id, pending: null })
+    expect((await local.localStatus()).model).toBe('gpt-t')
+    await local.localReview(state(), 'shoulder')
+    expect((await settle()).pending?.kind).toBe('review')
+    expect(wire.calls.at(-1).body.model).toBe('gpt-t')
+    expect(wire.calls.at(-1).init.headers.authorization).toBe('Bearer sk-test-1')
+  })
+
+  it('remembers a substitute model on the configuration that started the job after a switch', async () => {
+    const before = await loadCoachDevice()
+    const [legacy] = before.presets
+    const other = { ...legacy, id: 'other', model: 'other-model', credentialId: 'other-key' }
+    await saveCoachDevice({ presets: [legacy, other], activePresetId: other.id })
+    const saved = await saveCoachDevice(current => rememberCoachModel(current, before, 'substitute'))
+    expect(saved.presets).toEqual([{ ...legacy, model: 'substitute' }, other])
+    expect(saved.model).toBe(other.model)
+    expect(await saveCoachDevice(current => rememberCoachModel(current, before, 'late-result'))).toBe(saved)
   })
 
   it('spends the single repair round when the first answer is unusable, then gives up', async () => {

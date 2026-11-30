@@ -15,8 +15,9 @@ import { readJsonFile, writeJsonFile } from './mobile.js'
 const FILE = 'opengym-coach.json'
 
 export const COACH_MODES = ['off', 'server', 'byok']
+export const LEGACY_COACH_PRESET = 'legacy'
 
-const DEFAULTS = { mode: 'off', provider: null, model: null, baseUrl: null, handle: null, daily: null, pending: null, reviewedAt: null, limits: null, compat: null }
+const DEFAULTS = { mode: 'off', presets: [], activePresetId: null, handle: null, daily: null, pending: null, reviewedAt: null, limits: null, compat: null }
 
 /* The three dials the BYOK setup screen's "Advanced" exposes, with the same ranges the server's
    admin card clamps to (api/coach/config.js). That file is node-only — it reads ./data and
@@ -41,26 +42,57 @@ export const coachLimits = d => {
   return out
 }
 
+// The old single connection keeps its secure-storage slot. No key has to be read or moved
+// to upgrade it, even if the app is launched with the Coach turned off.
+export function coachPresets(d) {
+  if (Array.isArray(d?.presets)) return d.presets
+  if (!d?.provider) return []
+  return [{ id: LEGACY_COACH_PRESET, name: '', provider: d.provider, model: d.model || null,
+    baseUrl: d.baseUrl || null, credentialId: LEGACY_COACH_PRESET }]
+}
+
+function withActivePreset(d) {
+  const preset = d.presets.find(p => p.id === d.activePresetId)
+  return { ...d, activePresetId: preset?.id ?? null, provider: preset?.provider ?? null, model: preset?.model ?? null,
+    baseUrl: preset?.baseUrl ?? null, credentialId: preset?.credentialId ?? null }
+}
+
 let cache = null
+let queue = Promise.resolve()
 export async function loadCoachDevice() {
   if (cache) return cache
   const saved = await readJsonFile(FILE)
-  cache = { ...DEFAULTS, ...(saved && typeof saved === 'object' ? saved : {}) }
+  const presets = coachPresets(saved)
+  cache ||= withActivePreset({ ...DEFAULTS, ...saved, presets,
+    activePresetId: Array.isArray(saved?.presets) ? saved.activePresetId : presets[0]?.id })
   if (!COACH_MODES.includes(cache.mode)) cache.mode = 'off'
   return cache
 }
-export async function saveCoachDevice(patch) {
-  const cur = await loadCoachDevice()
-  const next = { ...cur, ...patch }
-  // A hand-edited file (or a caller that skipped a clamp) must not leave an out-of-range dial
-  // behind: the stored object is always the clamped one, merged with whatever was there before.
-  if (patch && patch.limits) next.limits = coachLimits({ limits: { ...coachLimits(cur), ...patch.limits } })
-  cache = next
-  await writeJsonFile(FILE, next)
-  return next
+export function saveCoachDevice(update, { strict = false } = {}) {
+  const saved = queue.then(async () => {
+    const cur = await loadCoachDevice()
+    const patch = typeof update === 'function' ? update(cur) : update
+    if (!patch) return cur
+    const next = withActivePreset({ ...cur, ...patch })
+    if (patch.limits) next.limits = coachLimits({ limits: { ...coachLimits(cur), ...patch.limits } })
+    const { provider, model, baseUrl, credentialId, ...stored } = next
+    await writeJsonFile(FILE, stored, { strict })
+    cache = next
+    return next
+  })
+  queue = saved.catch(() => {})
+  return saved
 }
 /** The part of it a UI may show: never the pending proposal, never the handle. */
-export const coachDeviceSettings = d => d ? { mode: d.mode, provider: d.provider, model: d.model, baseUrl: d.baseUrl, limits: coachLimits(d) } : null
+export const coachDeviceSettings = d => d ? { mode: d.mode, provider: d.provider, model: d.model, baseUrl: d.baseUrl,
+  activePresetId: d.activePresetId, presets: d.presets, limits: coachLimits(d) } : null
+
+export function rememberCoachModel(d, original, model) {
+  const preset = d.presets.find(p => p.id === original.activePresetId)
+  if (!preset || preset.provider !== original.provider || preset.baseUrl !== original.baseUrl ||
+      preset.model !== original.model || preset.credentialId !== original.credentialId) return null
+  return { presets: d.presets.map(p => p === preset ? { ...p, model } : p) }
+}
 
 // Test seam.
 export function _resetCoachDevice() { cache = null }
