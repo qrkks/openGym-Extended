@@ -33,7 +33,7 @@ beforeEach(() => {
   document.body.appendChild(host)
   root = createRoot(host)
 })
-afterEach(() => { act(() => root.unmount()); host.remove() })
+afterEach(() => { act(() => root.unmount()); host.remove(); vi.useRealTimers() })
 
 // Every weekday points at a routine and the weigh-in is off: today is always planned, and the
 // weigh-in sheet's own way through to the Start screen never opens.
@@ -48,22 +48,30 @@ const mount = () => act(() => root.render(<Home />))
 const door = () => [...host.querySelectorAll('button')].find(b => b.textContent.includes('Choose a different workout'))
 
 describe('sports on Home', () => {
-  it('breaks down all saved sessions by sport, excluding future or cleared records', () => {
+  it('shows weekly and total counts by sport using the configured week start', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 10, 30, 12))
     const today = todayISO()
     setS({
+      weekStart: 1,
       activities: {
         ride: { d: today, sport: 'ride', min: 30 },
         boxing: { d: today, sport: 'fight', min: 25 },
-        sparring: { d: '2020-01-01', sport: 'fight', min: 40, title: 'Sparring' },
-        swim: { d: '2099-12-31', sport: 'swim', min: 15 },
+        sparring: { d: '2026-11-29', sport: 'fight', min: 40, title: 'Sparring' },
+        hike: { d: '2020-01-01', sport: 'hike', min: 15 },
+        swim: { d: '2026-12-01', sport: 'swim', min: 15 },
         removed: { _ts: 1 },
       },
     })
     mount()
     const rows = [...host.querySelectorAll('.home-sport-counts div')]
     expect(rows.map(row => [row.querySelector('dt').textContent, row.querySelector('dd').textContent]))
-      .toEqual([['Boxing & martial arts', '2'], ['Ride', '1']])
-    expect(host.textContent).toContain('3 sport sessions total')
+      .toEqual([['Boxing & martial arts', 'This week 1 · 2 total'], ['Ride', 'This week 1 · 1 total'], ['Hike', 'This week 0 · 1 total']])
+    expect(host.textContent).toContain('2 sport sessions this week · 4 sport sessions total')
+
+    act(() => useStore.setState(({ S }) => ({ S: { ...S, weekStart: 0 } })))
+    expect(host.querySelector('.home-sport-counts dd').textContent).toBe('This week 2 · 2 total')
+    expect(host.textContent).toContain('3 sport sessions this week · 4 sport sessions total')
   })
 
   it('opens options from a planned sport and shows the count after recording it', () => {
@@ -85,7 +93,7 @@ describe('sports on Home', () => {
     const done = host.querySelector('.home-sport-rows button')
     expect(done.textContent).toContain('Done')
     expect(host.textContent).toContain('1 sport session total')
-    expect(host.querySelector('.home-sport-counts').textContent).toBe('Boxing & martial arts1')
+    expect(host.querySelector('.home-sport-counts dd').textContent).toBe('This week 1 · 1 total')
     expect(host.textContent).toContain('Sport streak: 1 week')
     act(() => done.click())
     expect(dayOverrideSheet).toHaveBeenLastCalledWith(today)

@@ -6,7 +6,7 @@ import { effectiveRoutines, nextTrainingDay, lastBW } from '../lib/history.js'
 import { streakInfo } from '../lib/streak.js'
 import { StreakFlame, StreakMeta, StreakParty } from '../components/Streak.jsx'
 import { StreakRuleWelcome } from '../components/StreakRule.jsx'
-import { fmtNum, fmtDate, todayISO, weekStartOf, exCount, DAYN } from '../lib/format.js'
+import { fmtNum, fmtDate, todayISO, weekKey, weekStartOf, exCount, DAYN } from '../lib/format.js'
 import { t, tn, dateLocale } from '../lib/i18n.js'
 import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, starterPlanSheet, bwDeltaColor, weighInsSheet, startScheduledWorkout, plannedActivityOptionsSheet } from '../sheets.jsx'
 import { startOrPreview, startPickerSheet } from '../components/StartSheets.jsx'
@@ -97,9 +97,17 @@ export default function Home() {
 
   const ws = weekStartOf(S)
   const sport = useMemo(() => sportProgress(activities, todayKey, ws), [activities, todayKey, ws])
-  const sportsByCount = useMemo(() => activityTotals(
-    { activities: S.activities }, activities.at(-1)?.d ?? todayKey, todayKey,
-  ).sports.sort((a, b) => b.n - a.n), [S.activities, activities, todayKey])
+  const sportsByCount = useMemo(() => {
+    const weekStart = weekKey(todayKey, ws)
+    const weeklyCounts = new Map()
+    for (const { d, sport } of activities) {
+      if (d < weekStart || d > todayKey) continue
+      weeklyCounts.set(sport, (weeklyCounts.get(sport) ?? 0) + 1)
+    }
+    const totals = activityTotals({ activities: S.activities }, activities.at(-1)?.d ?? todayKey, todayKey)
+    return totals.sports.sort((a, b) => b.n - a.n)
+      .map(({ sport, n }) => ({ sport, n, weekly: weeklyCounts.get(sport) ?? 0 }))
+  }, [S.activities, activities, todayKey, ws])
   // The last session logged for today, if any — what the row below reports instead of asking
   // you to start the one you already did. Last wins, so a second session names itself. Only once
   // today's plan is covered, though: a freestyle session on a planned day, or the rotation's
@@ -365,8 +373,9 @@ export default function Home() {
         open={{ onClick: () => nav('/stats?focus=sport-statistics') }}
         action={<Icon name="chevronRight" className="chev" />} />
       {sportsByCount.length > 0 && <dl className="home-sport-counts card-head-indent">
-        {sportsByCount.map(({ sport, n }) => <div key={sport}>
-          <dt>{t(SPORT_LABEL[sport])}</dt><dd>{fmtNum(n)}</dd>
+        {sportsByCount.map(({ sport, n, weekly }) => <div key={sport}>
+          <dt>{t(SPORT_LABEL[sport])}</dt>
+          <dd>{t('This week')} {fmtNum(weekly)} · {t('{0} total', fmtNum(n))}</dd>
         </div>)}
       </dl>}
       {on('motivation') && <div className="small muted card-head-indent">
