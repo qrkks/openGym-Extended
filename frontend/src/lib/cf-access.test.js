@@ -5,6 +5,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('./mobile.js', () => ({ MOBILE: true, loadRemoteFile: async () => null, saveRemoteFile: async () => {} }))
+// The storage wrapper checks Capacitor directly before reading the native store.
+vi.mock('@capacitor/core', async importOriginal => {
+  const core = await importOriginal()
+  return { ...core, Capacitor: { ...core.Capacitor, isNativePlatform: () => true } }
+})
 const backing = new Map()
 vi.mock('@aparajita/capacitor-secure-storage', () => ({
   SecureStorage: {
