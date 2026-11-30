@@ -28,6 +28,8 @@ import { betterWeight, isCustomEx, EXIDX } from './exercises.js'
 import { exerciseMuscleSnapshot } from './muscles.js'
 import { exerciseAliases, normalizeAliases } from './exercise-aliases.js'
 import { NOTE_MAX } from './history.js'
+import { tutorialLinksOf, setTutorialLink } from './exercise-tutorials.js'
+import { uid } from './format.js'
 
 const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v)
 const list = v => (Array.isArray(v) ? v : [])
@@ -36,7 +38,7 @@ const clone = v => (v === undefined ? v : JSON.parse(JSON.stringify(v)))
 // Per-exercise settings maps: the target keeps its own, the source's moves only where it has none.
 const MOVE_MAPS = ['barWeights', 'loadKind', 'dbLoad', 'stackWeights', 'exUnit']
 // What an Undo puts back whole.
-const RESTORE = ['routines', 'programmes', 'customEx', 'exWeights', 'exNotes', 'exAliases', 'exShownName', 'favEx', 'balanceOverrides', ...MOVE_MAPS]
+const RESTORE = ['routines', 'programmes', 'customEx', 'exWeights', 'exNotes', 'exAliases', 'exShownName', 'exTutorialLinks', 'favEx', 'balanceOverrides', ...MOVE_MAPS]
 
 /** Where `id` went, following merges of merges; `id` itself when it was never merged. */
 export function mergedInto(S, id) {
@@ -220,6 +222,17 @@ export function mergeExercise(S, fromId, toId, { now = Date.now(), names = [] } 
       if (isMap(v) && v.id === fromId) { m[k] = { ...v, id: toId, _ts: now }; touched = true } else m[k] = v
     }
     if (touched) S.balanceOverrides = m
+  }
+  const targetLinks = tutorialLinksOf(S, toEx)
+  const targetUrls = new Set(targetLinks.map(link => link.url))
+  for (const link of tutorialLinksOf(S, fromEx)) {
+    if (targetUrls.has(link.url)) {
+      if (link.id !== null) setTutorialLink(S, fromEx, link.id, null)
+      continue
+    }
+    const id = link.id ?? (isCustomEx(toEx) && !targetLinks.some(other => other.id === null) ? null : uid())
+    setTutorialLink(S, toEx, id, link)
+    targetUrls.add(link.url)
   }
   // The source itself: a custom exercise goes (its picture to an own target that has none).
   if (list(S.customEx).some(c => c?.id === fromId)) {

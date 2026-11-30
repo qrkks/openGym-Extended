@@ -2,7 +2,7 @@ import { tempoSheet } from './components/Tempo.jsx'
 import { useCircuit } from './store/useCircuit.js'
 import { CircuitResults } from './components/CircuitCard.jsx'
 import { normalizeTempo, repSec } from './lib/tempo.js'
-import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useStore } from './store/useStore.js'
 import { exView, exUnitPin, exUnitOf, exUnitTag, withExUnit, profileUnit, viewTarget, storedTarget, storedBar, viewEntry, viewRow, shownWeight } from './lib/ex-unit.js'
 import { useUI } from './store/useUI.js'
@@ -26,6 +26,7 @@ import { nav, closeThenNav, navToWorkout } from './lib/nav.js'
 import { buildStarterPlan, starterPlanDays, starterPlanOptions, AWAY_PLANS } from './lib/starter.js'
 import OwnExerciseMedia from './components/OwnExerciseMedia.jsx'
 import Media, { Thumb } from './components/Media.jsx'
+import ExerciseTutorialButton from './components/ExerciseTutorialButton.jsx'
 import CustomMediaField from './components/CustomMediaField.jsx'
 import WorkoutMediaSection, { workoutMediaCount } from './components/WorkoutMedia.jsx'
 import { FormVideosSection } from './components/SetVideo.jsx'
@@ -103,7 +104,7 @@ import { entryTimes } from './lib/exercise-time.js'
 import { saveSessionAsRoutine, routineFromSession, routineAdditions, addToRoutine } from './lib/session-routines.js'
 import { shareRoutineSheet } from './components/RoutineShare.jsx'
 import { youtubeSearchUrl } from './lib/youtube.js'
-import { chineseTutorialQuery, tutorialWebUrl, openAndroidTutorialSearch } from './lib/exercise-tutorials.js'
+import { chineseTutorialQuery, tutorialWebUrl, openAndroidTutorialSearch, parseTutorialShare, tutorialProvider, tutorialLinksOf, setTutorialLink } from './lib/exercise-tutorials.js'
 import { platformNow } from './lib/platform-now.js'
 import { openExternal } from './components/CustomMedia.jsx'
 import { repeatSessionEntries } from './lib/session-repeat.js'
@@ -262,7 +263,84 @@ export function menuSheet(opts) {
   ui().openSheet(close => <MenuSheet {...opts} close={close} />)
 }
 
+function ExerciseTutorialLinkEditor({ ex, saved, close }) {
+  const id = useId()
+  const field = useRef(null)
+  const onFocus = useSheetKeyboard(field, true, { reveal: true })
+  const [draft, setDraft] = useState(saved?.url || '')
+  const [title, setTitle] = useState(saved?.title || '')
+  const preserveTitle = useRef(!!saved?.title)
+  const [error, setError] = useState('')
+  const update = useStore(s => s.update)
+
+  const changeLink = (value, suggestedTitle) => {
+    setDraft(value)
+    setError('')
+    if (!preserveTitle.current) setTitle(suggestedTitle)
+  }
+
+  const commit = link => {
+    const key = saved ? saved.id : uid()
+    update(s => setTutorialLink(s, ex, key, link))
+    close()
+  }
+  const showError = message => {
+    setError(message)
+    field.current?.focus()
+  }
+
+  return <form onSubmit={e => {
+    e.preventDefault()
+    const url = parseTutorialShare(draft)?.url
+    if (!url) return showError(t('Paste a valid video link.'))
+    if (tutorialLinksOf(S(), ex).some(link => link.id !== saved?.id && link.url === url)) {
+      return showError(t('This tutorial link is already saved.'))
+    }
+    commit({ url, title })
+  }}>
+    <h3>{saved ? t('Edit tutorial link') : t('Add tutorial link')}</h3>
+    <label className="small muted" htmlFor={id}>{t('Tutorial link')}</label>
+    <TextField id={id} ref={field} type="text" inputMode="url" dir="ltr"
+      autoCapitalize="off" autoCorrect="off" spellCheck={false} value={draft} onFocus={onFocus}
+      aria-invalid={!!error || undefined} aria-describedby={error ? id + '-error' : undefined}
+      onPaste={e => {
+        const share = parseTutorialShare(e.clipboardData.getData('text/plain'))
+        if (!share) return
+        e.preventDefault()
+        changeLink(share.url, share.title)
+      }}
+      onChange={e => {
+        const value = e.target.value
+        changeLink(value, parseTutorialShare(value)?.title || '')
+      }} />
+    {error && <div id={id + '-error'} className="small" role="alert" style={{ color: 'var(--red)' }}>
+      {error}
+    </div>}
+    <label className="small muted" htmlFor={id + '-title'} style={{ display: 'block', marginTop: 10 }}>{t('Tutorial title (optional)')}</label>
+    <TextField id={id + '-title'} type="text" maxLength={100} value={title} onFocus={onFocus}
+      onChange={e => { preserveTitle.current = true; setTitle(e.target.value) }} />
+    <Button type="submit" variant="primary" style={{ marginTop: 14 }}>{t('Save')}</Button>
+    {saved && <Button type="button" variant="ghost" icon="trash" style={{ marginTop: 6 }} onClick={() => commit(null)}>{t('Remove')}</Button>}
+  </form>
+}
+
+function tutorialLinkItem(link) {
+  const host = new URL(link.url).hostname
+  const provider = tutorialProvider(host)
+  const platform = provider === 'bilibili' ? t('Bilibili') : provider === 'douyin' ? t('Douyin') : host
+  return { label: link.title || platform, sub: link.title ? platform : <bdi dir="ltr" style={{ overflowWrap: 'anywhere' }}>{link.url}</bdi> }
+}
+
+function EditExerciseTutorials({ ex, close }) {
+  const links = tutorialLinksOf(useStore(s => s.S), ex)
+  return <MenuSheet close={close} title={t('Manage tutorial links')} items={links.map(link => ({
+    ...tutorialLinkItem(link), icon: 'pencil', chevron: true,
+    onClick: () => ui().openSheet(close => <ExerciseTutorialLinkEditor ex={ex} saved={link} close={close} />),
+  }))} />
+}
+
 function ExerciseTutorialMenu({ ex, youtubeUrl, close }) {
+  const links = tutorialLinksOf(useStore(s => s.S), ex)
   const [names, setNames] = useState(null)
   useEffect(() => {
     let active = true
@@ -284,10 +362,21 @@ function ExerciseTutorialMenu({ ex, youtubeUrl, close }) {
     openAndroidTutorialSearch(provider, query).then(opened => { if (!opened) openWeb() })
   }
 
-  return <MenuSheet close={close} title={t('Search for exercise tutorials')} items={[
-    { icon: 'play', label: t('Bilibili'), disabled: names === null, onClick: () => open('bilibili') },
-    { icon: 'play', label: t('Douyin'), disabled: names === null, onClick: () => open('douyin') },
-    { icon: 'play', label: 'YouTube', onClick: () => openExternal(youtubeUrl) },
+  return <MenuSheet close={close} title={t('Video tutorials')} sections={[
+    { title: t('Saved tutorials'), items: links.map(link => ({
+      ...tutorialLinkItem(link), icon: 'play', onClick: () => openExternal(link.url),
+    })) },
+    { items: [
+      { icon: 'link', label: t('Add tutorial link'),
+        onClick: () => ui().openSheet(close => <ExerciseTutorialLinkEditor ex={ex} close={close} />) },
+      !!links.length && { icon: 'pencil', label: t('Manage tutorial links'), chevron: true,
+        onClick: () => ui().openSheet(close => <EditExerciseTutorials ex={ex} close={close} />) },
+    ] },
+    { title: t('Search for exercise tutorials'), items: [
+      { icon: 'play', label: t('Bilibili'), disabled: names === null, onClick: () => open('bilibili') },
+      { icon: 'play', label: t('Douyin'), disabled: names === null, onClick: () => open('douyin') },
+      { icon: 'play', label: 'YouTube', onClick: () => openExternal(youtubeUrl) },
+    ] },
   ]} />
 }
 
@@ -1682,7 +1771,7 @@ function ExerciseDetail({ ex, close }) {
     {!isCardio(ex) && !isAssisted(ex) && <OneRM ex={ex} />}
     {instrFor(ex).length > 0 &&<><h4 className="sec">{t('How to')}{getLang() !== 'en' && !instrTranslated(ex) && <span className="dim" style={{ textTransform: 'none', letterSpacing: 0 }}> · {t('instructions in English')}</span>}</h4><ol className="steps-list">{instrFor(ex).map((s, i) => <li key={i}>{s}</li>)}</ol></>}
     {youtubeSearchUrl(ex) && <Button variant="ghost" icon="play" style={{ marginTop: 6 }}
-      onClick={() => exerciseTutorialSheet(ex)}>{t('Search for exercise tutorials')}</Button>}
+      onClick={() => exerciseTutorialSheet(ex)}>{t('Video tutorials')}</Button>}
     {/* The community library: where a copy came from, and tips from people on this server. */}
     <CommunityBits ex={ex} />
     {/* The catalogue is community-edited (catalogue/README.md): a wrong muscle, a clumsy step or a
@@ -1946,6 +2035,7 @@ function CustomExForm({ existing, prefill, onDone, close }) {
       c.aliases = normalizeAliases(aliases)
       if (kit.length) c.kit = kit; else delete c.kit
       if (!keepMedia) { if (ref) c.media = ref; else delete c.media }
+      if (cleanUrl(c.url) !== link) delete c.tutorialTitle
       if (link) c.url = link; else delete c.url
     }
     if (existing) update(s => { const c = (s.customEx || []).find(x => x.id === id); if (c) {
@@ -2851,6 +2941,7 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
           <FavButton id={ex.id} />
         </div>}
     <Media ex={ex} notes={c.notes} />
+    <ExerciseTutorialButton ex={ex} />
     {/* The same tags the exercise detail sheet shows, secondaries included: choosing what goes
         into a plan is exactly when "what else does this hit" matters, and until now that was
         only visible from the Exercises tab, after the fact. Custom exercises and the newer

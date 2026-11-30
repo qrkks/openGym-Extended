@@ -266,7 +266,7 @@ export default function FocusView({
         { title: t('Exercise'), items: [
           onProgressionSettings && { icon: 'slider', label: t('Exercise settings'), sub: t('Sets, reps, rest, progression'), onClick: onProgressionSettings },
           mode === 'reps' && { icon: 'plate', label: t('Plate loading'), onClick: () => barWeightSheet(entry.id, { ...(entry.target || {}), id: entry.id }) },
-          youtubeSearchUrl(ex) && { icon: 'play', label: t('Search for exercise tutorials'), chevron: true, onClick: () => exerciseTutorialSheet(ex) },
+          youtubeSearchUrl(ex) && { icon: 'play', label: t('Video tutorials'), chevron: true, onClick: () => exerciseTutorialSheet(ex) },
         ] },
         { title: t('Order and supersets'), items: [
           onPairPrev && { icon: 'link', label: t('Make superset with previous'), onClick: onPairPrev },

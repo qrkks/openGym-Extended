@@ -620,7 +620,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
           onProgressionSettings && { icon: 'slider', label: t('Exercise settings'), sub: guidance ? t(guidance.policyLabel) : t('Sets, reps, rest, progression'), onClick: onProgressionSettings },
           plateLoading && { icon: 'plate', label: t('Plate loading'), sub: loadSummary, onClick: () => barWeightSheet(entry.id, cfg) },
           { icon: 'info', label: t('How to do it'), onClick: () => exerciseDetailSheet(ex) },
-          youtubeSearchUrl(ex) && { icon: 'play', label: t('Search for exercise tutorials'), chevron: true, onClick: () => exerciseTutorialSheet(ex) },
+          youtubeSearchUrl(ex) && { icon: 'play', label: t('Video tutorials'), chevron: true, onClick: () => exerciseTutorialSheet(ex) },
           routineUpdate && { icon: 'clipboard', label: t('Update routine'), sub: routineUpdate.sub, onClick: routineUpdate.run },
         ] },
         { title: t('Order and supersets'), items: [

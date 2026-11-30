@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { mergeExercise, undoMerge, mergePreview, mergeBlocked, mergedInto, mergedAway, applyExerciseMerges } from './exercise-merge.js'
 import { mergeStates, stampChange } from './sync-merge.js'
 import { allExercises, EXIDX, registerCustom } from './exercises.js'
+import { tutorialLinksOf } from './exercise-tutorials.js'
 
 const BENCH = '0025'   // barbell bench press (catalogue)
 const SQUAT = '0043'   // barbell squat (catalogue)
@@ -44,6 +45,11 @@ describe('merging an exercise into another (#656)', () => {
 
   test('all history, plans and settings move to the target, and the custom source is gone', () => {
     const S = state()
+    S.customEx[0].url = 'https://b23.tv/bench'
+    S.exTutorialLinks = {
+      setup: { exId: CUSTOM, url: 'https://v.douyin.com/setup/', title: 'Setup' },
+      depth: { exId: BENCH, url: 'https://b23.tv/depth', title: 'Depth' },
+    }
     registerCustom(S.customEx)
     mergeExercise(S, CUSTOM, BENCH, { now: 1000 })
     const ids = S.workouts.flatMap(w => w.entries.map(e => e.id))
@@ -64,6 +70,9 @@ describe('merging an exercise into another (#656)', () => {
     expect(S.favEx).toEqual([BENCH, SQUAT])
     expect(S.barWeights).toEqual({ [BENCH]: 20 })
     expect(S.exUnit[BENCH]).toMatchObject({ unit: 'lb' })
+    expect(tutorialLinksOf(S, EXIDX[BENCH]).map(link => link.url)).toEqual([
+      'https://v.douyin.com/setup/', 'https://b23.tv/depth', 'https://b23.tv/bench',
+    ])
     expect(S.balanceOverrides['tpl:bench'].id).toBe(BENCH)
     expect(S.customEx).toEqual([])
     expect(S.exMerged[CUSTOM]).toEqual({ into: BENCH, _ts: 1000 })

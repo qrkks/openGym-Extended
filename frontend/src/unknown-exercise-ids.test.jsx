@@ -12,9 +12,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEF, useStore, restoredStateFor } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { EXIDX, exOr } from './lib/exercises.js'
+import { parseTutorialShare, tutorialLinksOf } from './lib/exercise-tutorials.js'
 import { mergeStates } from './lib/sync-merge.js'
 import { todayISO } from './lib/format.js'
-import { beginWorkout, exerciseDetailSheet, exerciseHistorySheet, workoutDetailSheet, finishWorkout } from './sheets.jsx'
+import { beginWorkout, exerciseDetailSheet, exerciseHistorySheet, exerciseTutorialSheet, workoutDetailSheet, finishWorkout } from './sheets.jsx'
 import Home from './views/Home.jsx'
 import Plan from './views/Plan.jsx'
 import RoutineEdit from './views/RoutineEdit.jsx'
@@ -100,6 +101,17 @@ beforeEach(() => {
 afterEach(() => { act(() => { mounted.splice(0).forEach(root => root.unmount()) }) })
 
 describe('exercise tutorial menu', () => {
+  it.each([
+    ['【【深蹲教学】站姿-哔哩哔哩】https://b23.tv/demo', 'https://b23.tv/demo', '【深蹲教学】站姿'],
+    ['看看【教练的作品】站姿 C# 入门 #健身#深蹲 https://v.douyin.com/demo/ 11/28', 'https://v.douyin.com/demo/', '站姿 C# 入门'],
+    ['看看【教练的作品】#健身 https://v.douyin.com/demo/', 'https://v.douyin.com/demo/', ''],
+    ['分享 【某人的评论】 https://b23.tv/demo', 'https://b23.tv/demo', ''],
+    ['【深蹲教学】 https://notbilibili.com/demo', 'https://notbilibili.com/demo', ''],
+    ['https://v.douyin.com/demo/', 'https://v.douyin.com/demo/', ''],
+  ])('extracts only recognized share titles from %s', (text, url, title) => {
+    expect(parseTutorialShare(text)).toEqual({ url, title })
+  })
+
   it.each(['Bilibili', 'Douyin', 'YouTube'])('opens the %s results with the platform-specific exercise name', async provider => {
     seed()
     const open = vi.spyOn(window, 'open').mockImplementation(() => null)
@@ -107,7 +119,7 @@ describe('exercise tutorial menu', () => {
       const ex = exOr(SQUAT)
       exerciseDetailSheet(ex)
       const detail = mountTopSheet()
-      act(() => [...detail.querySelectorAll('button')].find(b => b.textContent === 'Search for exercise tutorials').click())
+      act(() => [...detail.querySelectorAll('button')].find(b => b.textContent === 'Video tutorials').click())
       const menu = mountTopSheet()
       const choice = [...menu.querySelectorAll('.menu-item')].find(row => row.textContent === provider)
       const { default: names } = await act(async () => await import('./exercise-names/zh.js'))
@@ -126,6 +138,128 @@ describe('exercise tutorial menu', () => {
         expect(target.searchParams.get('search_query')).toBe(ex.n + ' form')
       }
       expect(open).toHaveBeenCalledOnce()
+    } finally {
+      open.mockRestore()
+    }
+  })
+
+  it('opens the same tutorial menu from the routine editor’s exercise picker', async () => {
+    const saved = 'https://b23.tv/example'
+    seed('cards', { exTutorialLinks: { [SQUAT]: saved } })
+    const before = clone(useStore.getState().S.routines)
+    const routine = render(<Routes><Route path="/plan/r/:id" element={<RoutineEdit />} /></Routes>, '/plan/r/r1')
+    act(() => routine.querySelector('[data-tour="routine-add"]').click())
+    const picker = mountTopSheet()
+    const search = picker.querySelector('.picker-search input')
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(search, SQUAT)
+      search.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    act(() => picker.querySelector('.item-open').click())
+    const config = mountTopSheet()
+    const configId = useUI.getState().sheets.at(-1).id
+    act(() => config.querySelector('.exercise-tutorial-button').click())
+    const menu = mountTopSheet()
+    await act(async () => await import('./exercise-names/zh.js'))
+    const rows = [...menu.querySelectorAll('.menu-item')]
+    expect(rows.find(row => row.textContent === 'Douyin').getAttribute('aria-disabled')).toBeNull()
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+    try {
+      act(() => rows.find(row => row.querySelector('.ss')?.textContent === saved).click())
+      expect(open).toHaveBeenCalledWith(saved, '_blank', 'noopener,noreferrer')
+      expect(useUI.getState().sheets.at(-1).id).toBe(configId)
+      expect(useStore.getState().S.routines).toEqual(before)
+    } finally {
+      open.mockRestore()
+    }
+  })
+
+  it('keeps existing links and lets this exercise save, open, edit and remove individual tutorials', async () => {
+    const legacy = 'https://www.bilibili.com/video/BV1legacy/'
+    seed('cards', { exTutorialLinks: { [SQUAT]: legacy } })
+    const ex = exOr(SQUAT)
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+    const showMenu = async () => {
+      exerciseTutorialSheet(ex)
+      const menu = mountTopSheet()
+      await act(async () => await import('./exercise-names/zh.js'))
+      return menu
+    }
+    const menuItem = (menu, label) => [...menu.querySelectorAll('.menu-item')]
+      .find(row => row.querySelector('.tt').textContent === label)
+    const click = (host, label) => act(() => [...host.querySelectorAll('button')].find(b => b.textContent === label).click())
+    const type = (host, value, selector = 'input[inputmode="url"]') => act(() => {
+      const input = host.querySelector(selector)
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value)
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    const paste = (host, value) => act(() => {
+      const event = new Event('paste', { bubbles: true, cancelable: true })
+      Object.defineProperty(event, 'clipboardData', { value: { getData: key => key === 'text/plain' ? value : '' } })
+      host.querySelector('input[inputmode="url"]').dispatchEvent(event)
+    })
+    const titleField = host => host.querySelector('input[maxlength="100"]')
+    const editFrom = (menu, label) => {
+      act(() => menuItem(menu, 'Manage tutorial links').click())
+      const management = mountTopSheet()
+      act(() => menuItem(management, label).click())
+      return mountTopSheet()
+    }
+    const douyin = 'https://v.douyin.com/example/'
+    const bilibili = 'https://b23.tv/example'
+    try {
+      let menu = await showMenu()
+      act(() => menuItem(menu, 'Add tutorial link').click())
+      let editor = mountTopSheet()
+      type(editor, 'javascript:alert(1)')
+      click(editor, 'Save')
+      expect(editor.querySelector('[role="alert"]').textContent).toContain('Paste a valid video link.')
+
+      paste(editor, `7.77 复制打开抖音，看看【教练的作品】深蹲站姿怎么选 #健身 ${douyin} 11/28`)
+      expect(titleField(editor).value).toBe('深蹲站姿怎么选')
+      expect(editor.querySelector('input[inputmode="url"]').value).toBe(douyin)
+      type(editor, 'Setup', 'input[maxlength="100"]')
+      paste(editor, `复制打开抖音，看看【教练的作品】站姿教学 ${douyin}`)
+      expect(titleField(editor).value).toBe('Setup')
+      click(editor, 'Save')
+
+      menu = await showMenu()
+      act(() => menuItem(menu, 'Add tutorial link').click())
+      editor = mountTopSheet()
+      type(editor, douyin)
+      expect(titleField(editor).value).toBe('')
+      click(editor, 'Save')
+      expect(editor.querySelector('[role="alert"]').textContent).toBe('This tutorial link is already saved.')
+      paste(editor, `【Depth-哔哩哔哩】\n${bilibili}`)
+      expect(titleField(editor).value).toBe('Depth')
+      click(editor, 'Save')
+
+      const disk = JSON.parse(localStorage.getItem('gym_state_v1'))
+      expect(tutorialLinksOf(disk, ex).map(link => link.url)).toEqual([legacy, douyin, bilibili])
+      expect(tutorialLinksOf(disk, exOr('0025'))).toEqual([])
+      act(() => useStore.setState({ S: disk }))
+
+      menu = await showMenu()
+      expect(menuItem(menu, 'Setup').querySelector('.ss').textContent).toBe('Douyin')
+      act(() => menuItem(menu, 'Setup').click())
+      expect(open).toHaveBeenLastCalledWith(douyin, '_blank', 'noopener,noreferrer')
+
+      menu = await showMenu()
+      expect(menuItem(menu, 'Depth').querySelector('.ss').textContent).toBe('Bilibili')
+      act(() => menuItem(menu, 'Depth').click())
+      expect(open).toHaveBeenLastCalledWith(bilibili, '_blank', 'noopener,noreferrer')
+
+      menu = await showMenu()
+      editor = editFrom(menu, 'Setup')
+      expect(editor.querySelector('input[inputmode="url"]').value).toBe(douyin)
+      type(editor, 'Stance', 'input[maxlength="100"]')
+      click(editor, 'Save')
+      menu = await showMenu()
+      click(editFrom(menu, 'Depth'), 'Remove')
+      menu = await showMenu()
+      expect(menuItem(menu, 'Depth')).toBeUndefined()
+      expect(menuItem(menu, 'Stance')).toBeDefined()
+      expect(menuItem(menu, 'Bilibili').querySelector('.ss').textContent).toBe(legacy)
     } finally {
       open.mockRestore()
     }
@@ -185,9 +319,9 @@ describe('exercise ids this build does not know', () => {
   it('offers tutorial search for known exercises only', () => {
     seed()
     exerciseDetailSheet(exOr(UNK))
-    expect(mountTopSheet().textContent).not.toContain('Search for exercise tutorials')
+    expect(mountTopSheet().textContent).not.toContain('Video tutorials')
     exerciseDetailSheet(exOr(SQUAT))
-    expect(mountTopSheet().textContent).toContain('Search for exercise tutorials')
+    expect(mountTopSheet().textContent).toContain('Video tutorials')
   })
 
   it('Stats draws it, and its exercise picker leaves out the id it has no name for', () => {

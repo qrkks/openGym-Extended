@@ -171,6 +171,7 @@ export const DEF = {
   // every time you do the movement ("seat 4, pin 7"). Distinct from a routine's `note`, which
   // belongs to one exercise in one plan, and from a session note, which belongs to one day.
   exNotes: {}, exAliases: {}, exShownName: {},
+  exTutorialLinks: {},
   // Favourite exercise ids (issue #6) — sorted to the top of the picker/Library. Personal, so
   // it syncs with the profile but is never part of a shared plan bundle (lib/favourites.js).
   favEx: [],
@@ -388,6 +389,7 @@ function loadState() {
 // so a profile created from such a copy takes it at once, like one holding a workout.
 const hasData = st => !!((st.workouts || []).length || (st.routines || []).length || (st.bodyweight || []).length ||
   (st.customEx || []).length || (st.measurements || []).length || Object.values(st.exAliases || {}).some(v => Array.isArray(v) && v.length) ||
+  Object.values(st.exTutorialLinks || {}).some(v => v?.url || (typeof v === 'string' && v)) ||
   Object.values(st.activities || {}).some(readActivity) || Object.values(st.sportPlan || {}).some(v => v?.on === true) ||
   Object.values(st.scheduledWorkouts || {}).some(v => v?.id) || Object.values(st.datedActivityPlan || {}).some(v => v?.on === true) ||
   Object.values(st.recoverySessions || {}).some(readRecovery))

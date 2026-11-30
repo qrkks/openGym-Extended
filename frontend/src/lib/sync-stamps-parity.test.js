@@ -54,6 +54,21 @@ describe('a removal and an add-back with the same stamp', () => {
 describe('what the server stamps holds in the merge', () => {
   const T = 1_800_000_000_000
   const change = (prev, wall, mut) => { const n = clone(prev); mut(n); n._ts = stampChange(prev, n, wall); return n }
+
+  it('merges independent additions and a legacy removal for the same exercise', () => {
+    const setup = { exId: '0043', url: 'https://v.douyin.com/squat/', title: 'Setup' }
+    const depth = { exId: '0043', url: 'https://b23.tv/depth', title: 'Depth' }
+    const base = change({ _ts: T }, T + 100, state => { state.exTutorialLinks = { '0043': 'https://b23.tv/legacy' } })
+    const phone = change(base, T + 400, state => { state.exTutorialLinks.setup = setup })
+    const server = clone(base)
+    delete server.exTutorialLinks['0043']
+    server.exTutorialLinks.depth = depth
+    S.stampPut(base, server, { overRead: true, now: T + 300 })
+    expect(server.edited['exTutorialLinks.0043']).toBe(T + 300)
+    expect(server.edited['exTutorialLinks.depth']).toBe(T + 300)
+    expect(mergeStates(phone, server).exTutorialLinks).toEqual({ setup, depth })
+    expect(mergeStates(server, phone).exTutorialLinks).toEqual({ setup, depth })
+  })
   const doc0 = () => ({ _ts: T, restSec: 90, queue: { label: 'US W1' }, edited: { queue: T },
     routines: [{ id: 'r1', name: 'A', ex: [], _ts: T }, { id: 'r2', name: 'B', ex: [], _ts: T }],
     workouts: [{ id: 'w1', d: '2026-10-01', start: T - 2e6, end: T - 1e6 }], favEx: [] })
