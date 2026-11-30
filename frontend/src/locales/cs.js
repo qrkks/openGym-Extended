@@ -5869,4 +5869,16 @@ export default {
   "Preview on": "Náhled na",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "kratší",
+  "Shoulder and rotator cuff exercises": "Cviky pro rameno a rotátorovou manžetu",
+  "Passive shoulder internal rotation": "Pasivní vnitřní rotace ramene",
+  "Trapezius strengthening": "Posilování trapézového svalu",
+  "Prone scapular setting": "Stabilizace lopatek vleže na břiše",
+  "Prone scapular retraction and protraction": "Pohyb lopatky k páteři a od ní vleže na břiše",
+  "Supine shoulder internal and external rotation": "Vnitřní a vnější rotace ramene vleže na zádech",
+  "Weighted side-lying shoulder internal rotation": "Vnitřní rotace ramene vleže na boku se zátěží",
+  "Bodyweight version in the library": "V knihovně je varianta bez zátěže",
+  "Not in the exercise library": "Není v knihovně cviků",
+  "Choose exercises with your doctor or physical therapist.": "Cviky vyberte se svým lékařem nebo fyzioterapeutem.",
+  "Stretching and mobility": "Protažení a mobilita",
+  "Strengthening": "Posilování",
 }

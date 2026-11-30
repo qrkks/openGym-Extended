@@ -5958,4 +5958,16 @@ export default {
   "Preview on": "المعاينة على",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "أقصر قليلًا",
+  "Shoulder and rotator cuff exercises": "تمارين الكتف والكفة المدورة",
+  "Passive shoulder internal rotation": "الدوران الداخلي السلبي للكتف",
+  "Trapezius strengthening": "تقوية العضلة شبه المنحرفة",
+  "Prone scapular setting": "تثبيت لوح الكتف في وضع الانبطاح",
+  "Prone scapular retraction and protraction": "سحب لوح الكتف للخلف ودفعه للأمام في وضع الانبطاح",
+  "Supine shoulder internal and external rotation": "الدوران الداخلي والخارجي للكتف في وضع الاستلقاء",
+  "Weighted side-lying shoulder internal rotation": "الدوران الداخلي للكتف على الجانب مع وزن",
+  "Bodyweight version in the library": "تتوفر نسخة بوزن الجسم في المكتبة",
+  "Not in the exercise library": "غير موجود في مكتبة التمارين",
+  "Choose exercises with your doctor or physical therapist.": "اختر التمارين مع طبيبك أو اختصاصي العلاج الطبيعي.",
+  "Stretching and mobility": "الإطالة والحركة",
+  "Strengthening": "التقوية",
 }

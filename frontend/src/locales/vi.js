@@ -5869,4 +5869,16 @@ export default {
   "Preview on": "Xem trước trên",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "ngắn hơn",
+  "Shoulder and rotator cuff exercises": "Bài tập cho vai và chóp xoay",
+  "Passive shoulder internal rotation": "Xoay trong vai thụ động",
+  "Trapezius strengthening": "Tăng cường cơ thang",
+  "Prone scapular setting": "Ổn định xương bả vai khi nằm sấp",
+  "Prone scapular retraction and protraction": "Kéo xương bả vai ra sau và đẩy về trước khi nằm sấp",
+  "Supine shoulder internal and external rotation": "Xoay trong và xoay ngoài vai khi nằm ngửa",
+  "Weighted side-lying shoulder internal rotation": "Xoay trong vai với tạ khi nằm nghiêng",
+  "Bodyweight version in the library": "Thư viện có phiên bản không dùng tạ",
+  "Not in the exercise library": "Không có trong thư viện bài tập",
+  "Choose exercises with your doctor or physical therapist.": "Hãy chọn bài tập cùng bác sĩ hoặc chuyên viên vật lý trị liệu.",
+  "Stretching and mobility": "Giãn cơ và vận động khớp",
+  "Strengthening": "Tăng cường sức mạnh",
 };

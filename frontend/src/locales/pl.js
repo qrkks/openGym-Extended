@@ -5909,4 +5909,16 @@ export default {
   "Preview on": "Podgląd na",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "trochę krócej",
+  "Shoulder and rotator cuff exercises": "Ćwiczenia barku i stożka rotatorów",
+  "Passive shoulder internal rotation": "Bierna rotacja wewnętrzna barku",
+  "Trapezius strengthening": "Wzmacnianie mięśnia czworobocznego",
+  "Prone scapular setting": "Stabilizacja łopatek w leżeniu na brzuchu",
+  "Prone scapular retraction and protraction": "Cofanie i wysuwanie łopatki w leżeniu na brzuchu",
+  "Supine shoulder internal and external rotation": "Rotacja wewnętrzna i zewnętrzna barku w leżeniu na plecach",
+  "Weighted side-lying shoulder internal rotation": "Rotacja wewnętrzna barku w leżeniu bokiem z obciążeniem",
+  "Bodyweight version in the library": "W bibliotece jest wersja bez obciążenia",
+  "Not in the exercise library": "Brak w bibliotece ćwiczeń",
+  "Choose exercises with your doctor or physical therapist.": "Wybierz ćwiczenia z lekarzem lub fizjoterapeutą.",
+  "Stretching and mobility": "Rozciąganie i mobilność",
+  "Strengthening": "Wzmacnianie",
 }

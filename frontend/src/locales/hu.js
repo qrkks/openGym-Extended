@@ -5906,4 +5906,16 @@ export default {
   "Preview on": "Előnézet itt",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "kicsit rövidebben",
+  "Shoulder and rotator cuff exercises": "Váll- és rotátorköpeny-gyakorlatok",
+  "Passive shoulder internal rotation": "Passzív vállberotáció",
+  "Trapezius strengthening": "A csuklyásizom erősítése",
+  "Prone scapular setting": "Lapockastabilizálás hason fekve",
+  "Prone scapular retraction and protraction": "A lapocka közelítése és távolítása hason fekve",
+  "Supine shoulder internal and external rotation": "A váll be- és kirotációja háton fekve",
+  "Weighted side-lying shoulder internal rotation": "Vállberotáció oldalfekvésben, súllyal",
+  "Bodyweight version in the library": "Súly nélküli változat elérhető a gyakorlatok között",
+  "Not in the exercise library": "Nincs a gyakorlatok között",
+  "Choose exercises with your doctor or physical therapist.": "Válaszd ki a gyakorlatokat orvosoddal vagy gyógytornászoddal.",
+  "Stretching and mobility": "Nyújtás és mobilitás",
+  "Strengthening": "Erősítés",
 }

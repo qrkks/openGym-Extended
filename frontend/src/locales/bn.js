@@ -5982,4 +5982,16 @@ export default {
   "Preview on": "প্রিভিউ দেখুন",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "একটু কম সময়",
+  "Shoulder and rotator cuff exercises": "কাঁধ ও রোটেটর কাফের ব্যায়াম",
+  "Passive shoulder internal rotation": "কাঁধের প্যাসিভ ভেতরের ঘূর্ণন",
+  "Trapezius strengthening": "ট্র্যাপিজিয়াস পেশি শক্তিশালীকরণ",
+  "Prone scapular setting": "উপুড় হয়ে কাঁধের ফলক স্থির রাখা",
+  "Prone scapular retraction and protraction": "উপুড় হয়ে কাঁধের ফলক পেছনে ও সামনে নেওয়া",
+  "Supine shoulder internal and external rotation": "চিত হয়ে কাঁধ ভেতরে ও বাইরে ঘোরানো",
+  "Weighted side-lying shoulder internal rotation": "কাত হয়ে ওজনসহ কাঁধ ভেতরে ঘোরানো",
+  "Bodyweight version in the library": "লাইব্রেরিতে ওজন ছাড়া সংস্করণ আছে",
+  "Not in the exercise library": "ব্যায়ামের লাইব্রেরিতে নেই",
+  "Choose exercises with your doctor or physical therapist.": "ডাক্তার বা ফিজিওথেরাপিস্টের সঙ্গে ব্যায়াম বেছে নিন।",
+  "Stretching and mobility": "স্ট্রেচিং ও চলনশীলতা",
+  "Strengthening": "শক্তিশালীকরণ",
 }

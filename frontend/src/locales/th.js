@@ -5914,4 +5914,16 @@ export default {
   "Preview on": "ดูตัวอย่างบน",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "สั้นลงหน่อย",
+  "Shoulder and rotator cuff exercises": "ท่าบริหารไหล่และกล้ามเนื้อรอบข้อไหล่",
+  "Passive shoulder internal rotation": "การหมุนไหล่เข้าด้านในแบบช่วยขยับ",
+  "Trapezius strengthening": "การเสริมความแข็งแรงของกล้ามเนื้อทราพีเซียส",
+  "Prone scapular setting": "การตรึงสะบักในท่านอนคว่ำ",
+  "Prone scapular retraction and protraction": "การดึงสะบักเข้าและดันออกในท่านอนคว่ำ",
+  "Supine shoulder internal and external rotation": "การหมุนไหล่เข้าและออกในท่านอนหงาย",
+  "Weighted side-lying shoulder internal rotation": "การหมุนไหล่เข้าด้านในพร้อมน้ำหนักในท่านอนตะแคง",
+  "Bodyweight version in the library": "มีแบบไม่ใช้น้ำหนักในคลังท่า",
+  "Not in the exercise library": "ไม่มีในคลังท่าบริหาร",
+  "Choose exercises with your doctor or physical therapist.": "เลือกท่าบริหารร่วมกับแพทย์หรือนักกายภาพบำบัด",
+  "Stretching and mobility": "การยืดและการเคลื่อนไหว",
+  "Strengthening": "การเสริมความแข็งแรง",
 }

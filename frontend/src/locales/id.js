@@ -5868,4 +5868,16 @@ export default {
   "Preview on": "Pratinjau di",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "sedikit lebih singkat",
+  "Shoulder and rotator cuff exercises": "Latihan bahu dan rotator cuff",
+  "Passive shoulder internal rotation": "Rotasi internal bahu pasif",
+  "Trapezius strengthening": "Penguatan otot trapezius",
+  "Prone scapular setting": "Stabilisasi tulang belikat dalam posisi tengkurap",
+  "Prone scapular retraction and protraction": "Retraksi dan protraksi tulang belikat dalam posisi tengkurap",
+  "Supine shoulder internal and external rotation": "Rotasi internal dan eksternal bahu dalam posisi telentang",
+  "Weighted side-lying shoulder internal rotation": "Rotasi internal bahu dengan beban dalam posisi miring",
+  "Bodyweight version in the library": "Versi tanpa beban tersedia di pustaka",
+  "Not in the exercise library": "Tidak ada di pustaka latihan",
+  "Choose exercises with your doctor or physical therapist.": "Pilih latihan bersama dokter atau fisioterapis Anda.",
+  "Stretching and mobility": "Peregangan dan mobilitas",
+  "Strengthening": "Penguatan",
 };

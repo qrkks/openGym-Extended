@@ -5869,4 +5869,16 @@ export default {
   "Preview on": "پیش‌نمایش روی",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "کمی کوتاه‌تر",
+  "Shoulder and rotator cuff exercises": "تمرین‌های شانه و روتاتور کاف",
+  "Passive shoulder internal rotation": "چرخش داخلی غیرفعال شانه",
+  "Trapezius strengthening": "تقویت عضله ذوزنقه‌ای",
+  "Prone scapular setting": "ثابت نگه داشتن تیغه‌های شانه در حالت دمر",
+  "Prone scapular retraction and protraction": "عقب و جلو بردن تیغه شانه در حالت دمر",
+  "Supine shoulder internal and external rotation": "چرخش داخلی و خارجی شانه در حالت طاق‌باز",
+  "Weighted side-lying shoulder internal rotation": "چرخش داخلی شانه با وزنه در حالت خوابیده به پهلو",
+  "Bodyweight version in the library": "نسخه بدون وزنه در کتابخانه موجود است",
+  "Not in the exercise library": "در کتابخانه تمرین‌ها نیست",
+  "Choose exercises with your doctor or physical therapist.": "تمرین‌ها را با پزشک یا فیزیوتراپیست خود انتخاب کنید.",
+  "Stretching and mobility": "کشش و دامنه حرکتی",
+  "Strengthening": "تقویت",
 }

@@ -5906,4 +5906,16 @@ export default {
   "Preview on": "Попередній перегляд на",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "трохи коротше",
+  "Shoulder and rotator cuff exercises": "Вправи для плеча й ротаторної манжети",
+  "Passive shoulder internal rotation": "Пасивна внутрішня ротація плеча",
+  "Trapezius strengthening": "Зміцнення трапецієподібного м’яза",
+  "Prone scapular setting": "Стабілізація лопаток лежачи на животі",
+  "Prone scapular retraction and protraction": "Зведення й розведення лопаток лежачи на животі",
+  "Supine shoulder internal and external rotation": "Внутрішня й зовнішня ротація плеча лежачи на спині",
+  "Weighted side-lying shoulder internal rotation": "Внутрішня ротація плеча з обтяженням лежачи на боці",
+  "Bodyweight version in the library": "У бібліотеці є варіант без обтяження",
+  "Not in the exercise library": "Немає в бібліотеці вправ",
+  "Choose exercises with your doctor or physical therapist.": "Виберіть вправи разом з лікарем або фізіотерапевтом.",
+  "Stretching and mobility": "Розтягування й рухливість",
+  "Strengthening": "Зміцнення",
 }

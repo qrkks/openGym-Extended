@@ -5905,4 +5905,16 @@ export default {
   "Preview on": "Peržiūra",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "šiek tiek trumpiau",
+  "Shoulder and rotator cuff exercises": "Peties ir rotatorių manžetės pratimai",
+  "Passive shoulder internal rotation": "Pasyvus vidinis peties sukimas",
+  "Trapezius strengthening": "Trapecinio raumens stiprinimas",
+  "Prone scapular setting": "Menčių stabilizavimas gulint ant pilvo",
+  "Prone scapular retraction and protraction": "Mentės pritraukimas ir atitraukimas gulint ant pilvo",
+  "Supine shoulder internal and external rotation": "Vidinis ir išorinis peties sukimas gulint ant nugaros",
+  "Weighted side-lying shoulder internal rotation": "Vidinis peties sukimas gulint ant šono su svarmeniu",
+  "Bodyweight version in the library": "Bibliotekoje yra variantas be svarmens",
+  "Not in the exercise library": "Nėra pratimų bibliotekoje",
+  "Choose exercises with your doctor or physical therapist.": "Pratimus pasirinkite su gydytoju arba kineziterapeutu.",
+  "Stretching and mobility": "Tempimas ir judrumas",
+  "Strengthening": "Stiprinimas",
 }

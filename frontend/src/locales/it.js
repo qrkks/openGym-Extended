@@ -5913,4 +5913,16 @@ export default {
   "Preview on": "Anteprima su",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "un po’ più corto",
+  "Shoulder and rotator cuff exercises": "Esercizi per la spalla e la cuffia dei rotatori",
+  "Passive shoulder internal rotation": "Rotazione interna passiva della spalla",
+  "Trapezius strengthening": "Rinforzo del trapezio",
+  "Prone scapular setting": "Stabilizzazione delle scapole in posizione prona",
+  "Prone scapular retraction and protraction": "Retrazione e protrazione della scapola in posizione prona",
+  "Supine shoulder internal and external rotation": "Rotazione interna ed esterna della spalla in posizione supina",
+  "Weighted side-lying shoulder internal rotation": "Rotazione interna della spalla sul fianco con peso",
+  "Bodyweight version in the library": "Nella raccolta è disponibile la variante senza peso",
+  "Not in the exercise library": "Assente dalla raccolta degli esercizi",
+  "Choose exercises with your doctor or physical therapist.": "Scegli gli esercizi con il medico o il fisioterapista.",
+  "Stretching and mobility": "Stretching e mobilità",
+  "Strengthening": "Rinforzo",
 }

@@ -5976,4 +5976,16 @@ export default {
   "Preview on": "預覽位置",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "縮短一點",
+  "Shoulder and rotator cuff exercises": "肩袖與肩部訓練",
+  "Passive shoulder internal rotation": "被動肩內旋伸展",
+  "Trapezius strengthening": "斜方肌強化",
+  "Prone scapular setting": "俯臥肩胛骨固定",
+  "Prone scapular retraction and protraction": "俯臥肩胛後縮與前伸",
+  "Supine shoulder internal and external rotation": "仰臥肩內旋與外旋",
+  "Weighted side-lying shoulder internal rotation": "負重側臥肩內旋",
+  "Bodyweight version in the library": "動作庫有徒手版本",
+  "Not in the exercise library": "動作庫尚未收錄",
+  "Choose exercises with your doctor or physical therapist.": "請與醫師或物理治療師一起選擇動作。",
+  "Stretching and mobility": "伸展與活動度",
+  "Strengthening": "肌力訓練",
 }

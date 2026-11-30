@@ -5923,4 +5923,16 @@ export default {
   "Preview on": "Vorschau auf",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "etwas kürzer",
+  "Shoulder and rotator cuff exercises": "Übungen für Schulter und Rotatorenmanschette",
+  "Passive shoulder internal rotation": "Passive Schulterinnenrotation",
+  "Trapezius strengthening": "Kräftigung des Trapezmuskels",
+  "Prone scapular setting": "Schulterblattstabilisierung in Bauchlage",
+  "Prone scapular retraction and protraction": "Vor- und Zurückführen des Schulterblatts in Bauchlage",
+  "Supine shoulder internal and external rotation": "Schulterinnen- und -außenrotation in Rückenlage",
+  "Weighted side-lying shoulder internal rotation": "Schulterinnenrotation in Seitenlage mit Gewicht",
+  "Bodyweight version in the library": "Variante ohne Gewicht in der Bibliothek",
+  "Not in the exercise library": "Nicht in der Übungsbibliothek",
+  "Choose exercises with your doctor or physical therapist.": "Wähle die Übungen gemeinsam mit deinem Arzt oder deiner Physiotherapeutin bzw. deinem Physiotherapeuten aus.",
+  "Stretching and mobility": "Dehnung und Mobilität",
+  "Strengthening": "Kräftigung",
 }

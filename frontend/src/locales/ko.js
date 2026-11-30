@@ -5903,4 +5903,16 @@ export default {
   "Preview on": "미리 볼 화면",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "조금 짧게",
+  "Shoulder and rotator cuff exercises": "어깨와 회전근개 운동",
+  "Passive shoulder internal rotation": "수동 어깨 내회전",
+  "Trapezius strengthening": "승모근 강화",
+  "Prone scapular setting": "엎드려 견갑골 고정하기",
+  "Prone scapular retraction and protraction": "엎드려 견갑골 모으기와 벌리기",
+  "Supine shoulder internal and external rotation": "바로 누워 어깨 내회전과 외회전",
+  "Weighted side-lying shoulder internal rotation": "옆으로 누워 중량을 들고 어깨 내회전",
+  "Bodyweight version in the library": "라이브러리에 중량 없는 버전이 있습니다",
+  "Not in the exercise library": "운동 라이브러리에 없음",
+  "Choose exercises with your doctor or physical therapist.": "의사 또는 물리치료사와 상의해 운동을 선택하세요.",
+  "Stretching and mobility": "스트레칭과 가동성",
+  "Strengthening": "근력 강화",
 }

@@ -4332,6 +4332,18 @@ export const PT_BR_OVERRIDES = {
   "iOS ends it after 8 hours, and a swipe removes it. It comes back with your next set.": "O iOS encerra depois de 8 horas, e um deslize remove. Volta com sua próxima série.",
   "Android Settings, Apps, openGym, Notifications.": "Configurações do Android, Apps, openGym, Notificações.",
   "Follows the main page. Switch this on to pick the details and buttons for this type yourself.": "Segue a página principal. Ative isto para escolher você mesmo os detalhes e os botões deste tipo.",
+  "Shoulder and rotator cuff exercises": "Exercícios para o ombro e o manguito rotador",
+  "Passive shoulder internal rotation": "Rotação interna passiva do ombro",
+  "Trapezius strengthening": "Fortalecimento do trapézio",
+  "Prone scapular setting": "Estabilização das escápulas de bruços",
+  "Prone scapular retraction and protraction": "Retração e protração escapular de bruços",
+  "Supine shoulder internal and external rotation": "Rotação interna e externa do ombro deitado de costas",
+  "Weighted side-lying shoulder internal rotation": "Rotação interna do ombro deitado de lado com peso",
+  "Bodyweight version in the library": "Há uma versão sem peso na biblioteca",
+  "Not in the exercise library": "Não está na biblioteca de exercícios",
+  "Choose exercises with your doctor or physical therapist.": "Escolha os exercícios com seu médico ou fisioterapeuta.",
+  "Stretching and mobility": "Alongamento e mobilidade",
+  "Strengthening": "Fortalecimento",
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES }

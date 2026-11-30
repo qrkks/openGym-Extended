@@ -5903,4 +5903,16 @@ export default {
   "Preview on": "Pré-visualizar em",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "um pouco mais curto",
+  "Shoulder and rotator cuff exercises": "Exercícios para o ombro e a coifa dos rotadores",
+  "Passive shoulder internal rotation": "Rotação interna passiva do ombro",
+  "Trapezius strengthening": "Fortalecimento do trapézio",
+  "Prone scapular setting": "Estabilização das omoplatas de barriga para baixo",
+  "Prone scapular retraction and protraction": "Retração e protração da omoplata de barriga para baixo",
+  "Supine shoulder internal and external rotation": "Rotação interna e externa do ombro de costas",
+  "Weighted side-lying shoulder internal rotation": "Rotação interna do ombro de lado com peso",
+  "Bodyweight version in the library": "Há uma versão sem peso na biblioteca",
+  "Not in the exercise library": "Não consta da biblioteca de exercícios",
+  "Choose exercises with your doctor or physical therapist.": "Escolhe os exercícios com o teu médico ou fisioterapeuta.",
+  "Stretching and mobility": "Alongamentos e mobilidade",
+  "Strengthening": "Fortalecimento",
 }
