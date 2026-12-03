@@ -4,7 +4,7 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { join, relative, sep } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -12,18 +12,6 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true
 const st = vi.hoisted(() => ({ S: {}, loaded: 0, xmas: 0, tour: false }))
 vi.mock('../store/useStore.js', () => ({ useStore: Object.assign(sel => sel({ S: st.S }), { getState: () => ({ S: st.S }) }) }))
 vi.mock('../lib/tour.js', () => ({ useTourRunning: () => st.tour }))
-vi.mock('../seasonal/halloween.jsx', () => {
-  st.loaded++
-  return { Layer: () => <i className="layer" />, Deco: ({ spot }) => <i className={'deco-' + spot} /> }
-})
-vi.mock('../seasonal/christmas.jsx', () => {
-  st.xmas++
-  return {
-    Layer: ({ hidden, workout }) => <i className={'xlayer' + (hidden ? ' hidden' : '') + (workout ? ' workout' : '')} />,
-    Deco: ({ spot }) => <i className={'xdeco-' + spot} />,
-    open: what => { st.opened = what; return true },
-  }
-})
 
 const SRC = join(__dirname, '..')
 const files = (dir, out = []) => {
@@ -38,7 +26,7 @@ const files = (dir, out = []) => {
 describe('no theme code in the main bundle', () => {
   it.each(['halloween', 'christmas'])('only components/Seasonal.jsx names a theme module, and only through import() (%s)', id => {
     const re = new RegExp('seasonal/' + id + '|seasonal/advent-doors')
-    const naming = files(SRC).filter(f => !f.includes(join('src', 'seasonal') + '/')).filter(f => re.test(readFileSync(f, 'utf8')))
+    const naming = files(SRC).filter(f => !relative(SRC, f).startsWith('seasonal' + sep)).filter(f => re.test(readFileSync(f, 'utf8')))
     expect(naming.map(f => relative(SRC, f))).toEqual([join('components', 'Seasonal.jsx')])
     const text = readFileSync(join(SRC, 'components', 'Seasonal.jsx'), 'utf8')
     expect(text).not.toMatch(new RegExp('^\\s*import[^(]*seasonal/' + id, 'm'))
@@ -54,6 +42,23 @@ describe('no theme code in the main bundle', () => {
 describe('fetched only while a theme shows', () => {
   let host, root
   beforeEach(() => {
+    // Start each test with an empty lazy-component cache and fresh theme modules.
+    vi.resetModules()
+    st.loaded = 0
+    st.xmas = 0
+    st.opened = undefined
+    vi.doMock('../seasonal/halloween.jsx', () => {
+      st.loaded++
+      return { Layer: () => <i className="layer" />, Deco: ({ spot }) => <i className={'deco-' + spot} /> }
+    })
+    vi.doMock('../seasonal/christmas.jsx', () => {
+      st.xmas++
+      return {
+        Layer: ({ hidden, workout }) => <i className={'xlayer' + (hidden ? ' hidden' : '') + (workout ? ' workout' : '')} />,
+        Deco: ({ spot }) => <i className={'xdeco-' + spot} />,
+        open: what => { st.opened = what; return true },
+      }
+    })
     vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 9, 25, 12))
     host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
   })
