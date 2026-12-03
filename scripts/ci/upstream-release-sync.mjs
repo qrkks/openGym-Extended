@@ -22,14 +22,27 @@ function api(method, path, body) {
   }))
 }
 
-async function readUpstream(path) {
-  const response = await fetch(`https://api.github.com/repos/${upstream}/${path}`, {
-    headers: { Accept: 'application/vnd.github+json' },
-    redirect: 'error',
+async function latestStableTag() {
+  // Resolve GitHub's latest full release link without the shared unauthenticated API quota.
+  const github = 'https://github.com'
+  const releasesPath = `/${upstream}/releases`
+  const response = await fetch(`${github}${releasesPath}/latest`, {
+    method: 'HEAD',
+    redirect: 'manual',
     signal: AbortSignal.timeout(30000),
   })
-  if (!response.ok) throw new Error(`Upstream ${path} returned GitHub HTTP ${response.status}.`)
-  return response.json()
+  const location = response.headers.get('location')
+  if (response.status !== 302 || !location) {
+    throw new Error(`The latest upstream release link returned GitHub HTTP ${response.status}.`)
+  }
+  const release = new URL(location, github)
+  const prefix = `${releasesPath}/tag/`
+  const tag = release.pathname.slice(prefix.length)
+  if (release.origin !== github || !release.pathname.startsWith(prefix) ||
+      !/^v?\d+\.\d+\.\d+$/.test(tag)) {
+    throw new Error('The latest upstream release does not have a stable version tag.')
+  }
+  return tag
 }
 
 function prsFor(branch) {
@@ -73,24 +86,26 @@ async function sync() {
     throw new Error('Publishing requires the Extended main workflow and its GitHub App token.')
   }
 
-  const release = await readUpstream('releases/latest')
-  const tag = release.tag_name
-  if (release.draft || release.prerelease || !/^v?\d+\.\d+\.\d+$/.test(tag)) {
-    throw new Error('The latest upstream release does not have a stable version tag.')
-  }
-
+  const tag = await latestStableTag()
   const branch = `automation/upstream-${tag}`
   const [previous] = prsFor(branch)
   if (previous) return `An upgrade PR for ${tag} already exists: ${previous.html_url}`
 
-  const { sha } = await readUpstream(`commits/${tag}`)
+  const tagRef = `refs/tags/${tag}`
+  const peeledTagRef = `${tagRef}^{}`
+  const advertisedTags = git('ls-remote', '--exit-code', upstreamUrl, tagRef, peeledTagRef)
+  const tagRefs = new Map(advertisedTags.split(/\r?\n/).map(line => {
+    const [object, ref] = line.split('\t')
+    return [ref, object]
+  }))
+  const sha = tagRefs.get(peeledTagRef) ?? tagRefs.get(tagRef)
   const { object: head } = api('GET', `repos/${target}/git/ref/heads/${base}`)
   if (!commitId.test(sha) || !commitId.test(head.sha)) {
     throw new Error('GitHub returned an unexpected commit ID.')
   }
 
   git('fetch', '--quiet', '--no-tags', targetUrl, `refs/heads/${base}`)
-  git('fetch', '--quiet', '--no-tags', upstreamUrl, `refs/tags/${tag}`)
+  git('fetch', '--quiet', '--no-tags', upstreamUrl, tagRef)
   if (git('rev-parse', 'FETCH_HEAD^{commit}') !== sha) {
     throw new Error(`The fetched tag ${tag} does not match the GitHub release commit.`)
   }
