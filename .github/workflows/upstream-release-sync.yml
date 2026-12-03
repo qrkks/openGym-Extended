@@ -1,0 +1,49 @@
+name: Sync upstream OpenGym release
+
+on:
+  schedule:
+    - cron: '17 2,14 * * *' # 10:17 and 22:17 China Standard Time.
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Compare the latest release without creating a branch or PR
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstream-release-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'qrkks/openGym-Extended' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Restrict this environment to the main branch when configuring the App secret.
+    environment: upstream-sync
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - name: Get a token scoped to Extended
+        if: github.event_name != 'workflow_dispatch' || !inputs.dry-run
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.SYNC_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SYNC_APP_PRIVATE_KEY }}
+          owner: qrkks
+          repositories: openGym-Extended
+          permission-contents: write
+          permission-pull-requests: write
+          permission-workflows: write
+      - name: Compare the upstream release and propose a sync
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
+        run: node scripts/ci/upstream-release-sync.mjs
