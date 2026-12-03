@@ -19,6 +19,7 @@ const httpError = status => Object.assign(new Error('HTTP ' + status), { status 
 beforeEach(() => {
   localStorage.clear()
   api.mockReset()
+  toast.mockClear()
   useStore.setState({ S: clone(DEF), user: null, ready: false })
 })
 
@@ -379,8 +380,8 @@ describe('a save this device refuses', () => {
   }
 
   it('keeps the change, marks it owed to the server, and says so once', async () => {
-    toast.mockClear()
-    useStore.setState({ S: clone(DEF), user: { id: 'user-1' }, ready: true })
+    useStore.getState().setUser({ id: 'user-1' })
+    useStore.setState({ ready: true })
     api.mockResolvedValue({})
     const undo = refusingStorage()
     try {
@@ -403,6 +404,10 @@ describe('a save this device refuses', () => {
     try {
       useStore.getState().update(s => { s.restSec = 150 }, false)
       await vi.waitFor(() => expect(toast).toHaveBeenCalledTimes(2))
-    } finally { undo2() }
+    } finally {
+      undo2()
+      // A successful write clears the store's unsaved-copy flag before the next test.
+      useStore.getState().update(s => { s.restSec = 90 }, false)
+    }
   })
 })

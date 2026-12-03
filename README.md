@@ -8,19 +8,29 @@ openGym Extended is an independently maintained edition of
 
 ## What's in Extended
 
-- **One calendar for training, sports, and recovery.** Switch between week and month on Home.
-  The calendar also works with rotation-based training and shows both planned and logged sessions.
-- **One-off plans.** Pick a date for a strength workout with several exercises, a sport, or a
-  recovery session. The plan applies to that date. Sports can also be scheduled by weekday.
-- **Freestyle workout backfill.** Open a past date to log a workout with the exercises and
-  sets you did, without creating a reusable routine.
-- **Separate statistics for each kind of session.** Open the month's strength, sport, or recovery
-  records from Stats. Filter sports by activity to see trends and weekly streaks, or review
-  recovery counts, time, and days by type and date range.
+Extended builds on the original app's strength routines, workout logging, and self-hosting.
+
+- **One calendar for strength, sports, and recovery.** See planned and logged sessions on Home by
+  week or month, including workouts from a rotation. Plan a one-off session for a specific date,
+  schedule sports by weekday, or log a freestyle workout directly from a past date.
+- **Sport and recovery statistics.** See weekly and all-time counts for each sport on Home. In
+  Stats, open monthly records by session type, review trends and streaks by sport, or filter
+  recovery sessions by type and date range.
+- **Gym and home tracking.** Mark where you did a strength workout, see the location on the
+  calendar, and count how many days you trained at each location this month.
+- **Saved exercise tutorials.** Keep several video links per exercise and open them from exercise
+  details or directly from a workout card.
+- **Shoulder exercise guides.** Browse exercises from the AAOS shoulder conditioning and shoulder
+  surgery guides in the exercise library and add selected exercises to a routine.
+- **AI Coach model settings.** Enter a custom model ID. On mobile, save multiple configurations
+  with your own API keys and switch between them in Coach chat.
+
+For the official iPhone, iPad, and Apple Watch apps or direct workout sync with Wear OS or Garmin,
+see the [original openGym mobile builds](#phone-app).
 
 ## Install on Android
 
-Download the signed APK from the [latest Extended release](https://github.com/qrkks/openGym-Extended/releases/latest).
+Download the signed APK with these features from the [latest Extended release](https://github.com/qrkks/openGym-Extended/releases/latest).
 If you installed OpenGym Personal or Extended from the
 [previous repository](https://github.com/qrkks/openGym/releases), manually install the next APK
 over your existing app to keep your records.
@@ -149,7 +159,7 @@ if you want to try it before installing anything.
   sign-in can be switched on per instance; new devices pair with a one-time code or QR.
 - Two devices editing at once merge field by field instead of overwriting each other (see
   [sync](#how-sync-works)).
-- Import from FitNotes, Strong, Hevy (CSV or API key) and Apple Health weight exports. Export
+- Import from FitNotes, Strong, Hevy (CSV or API key), Anneal and Apple Health weight exports. Export
   everything as one JSON file, or your workouts and body data as a spreadsheet (CSV).
 - Share a plan as a small file or print it as a PDF.
 - Optional admin dashboard with invite-only signup and an activity log.
