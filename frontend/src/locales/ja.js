@@ -1,5 +1,23 @@
 // Japanese UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // Extended sport statistics and shoulder exercise guides.
+  "Sport Statistics": "スポーツ統計",
+  "All sports": "すべてのスポーツ",
+  "Training days": "トレーニング日数",
+  "Monthly": "月別",
+  "No sport activities in this period": "この期間のスポーツ記録はありません",
+  "Shoulder and rotator cuff exercises": "肩と腱板のエクササイズ",
+  "Passive shoulder internal rotation": "肩関節の他動内旋",
+  "Trapezius strengthening": "僧帽筋の強化",
+  "Prone scapular setting": "腹臥位での肩甲骨の位置調整",
+  "Prone scapular retraction and protraction": "腹臥位での肩甲骨の内転と外転",
+  "Supine shoulder internal and external rotation": "仰臥位での肩関節の内旋・外旋",
+  "Weighted side-lying shoulder internal rotation": "横向きでの負荷付き肩関節内旋",
+  "Bodyweight version in the library": "自重で行う種目がエクササイズ一覧にあります",
+  "Not in the exercise library": "エクササイズ一覧にありません",
+  "Choose exercises with your doctor or physical therapist.": "医師または理学療法士と相談してエクササイズを選んでください。",
+  "Stretching and mobility": "ストレッチと可動域トレーニング",
+  "Strengthening": "筋力強化",
   // --- What's new after an update, and the update nudge ---
   "New in {0}": "{0}の新機能",
   "Shake your phone in December and the snow goes wild, like a snow globe.": "12月にスマホを振ると、スノードームのように雪が舞い上がります。",
