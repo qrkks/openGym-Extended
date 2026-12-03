@@ -13,6 +13,7 @@ export default {
   'Could not load': 'Impossibile caricare', 'Users': 'Utenti', 'Training now': 'Allenamento in corso', 'Active 7 days': 'Attivi da 7 giorni', 'Disabled': 'Disabilitati', 'No users yet.': 'Nessun utente.',
   'Try again': 'Riprova', 'AI Coach': 'Coach AI', 'ready': 'pronto', 'not ready': 'non pronto', 'Set up the Coach': 'Configura il Coach',
   'Provider': 'Provider', 'Endpoint': 'Endpoint', 'Credential': 'Credenziale', 'Model': 'Modello', 'Test': 'Test', 'Advanced': 'Avanzate', 'Activity': 'Attività', 'Limits': 'Limiti',
+  'Model ID': 'ID modello', 'Save model': 'Salva modello',
   'Recent jobs': 'Processi recenti', 'Last failure': 'Ultimo errore', 'Jobs today': 'Processi oggi', 'Last success': 'Ultimo successo', 'Plan': 'Piano', 'Review': 'Revisione', 'scheduled': 'programmato', 'No jobs yet.': 'Nessun processo.',
   'Test the Coach': 'Testa il Coach', 'Passed': 'Superato', 'Failed': 'Fallito', 'Asking the provider…': 'Richiesta al provider…', 'Runtime': 'Runtime', 'missing': 'mancante', 'connected': 'connesso', 'not needed': 'non necessario', 'optional, none saved': 'facoltativo, nessuno salvato', "can't be read": 'impossibile leggere', 'needed': 'necessario',
   'Save token': 'Salva token', 'Save key': 'Salva chiave', 'Remove': 'Rimuovi', 'Replace key': 'Sostituisci chiave', 'Add Claude Code token': 'Aggiungi token Claude Code', 'Add API key': 'Aggiungi chiave API', 'Add API key (optional)': 'Aggiungi chiave API (facoltativa)', 'List models': 'Elenca modelli', 'Refresh list': 'Aggiorna elenco', 'Default': 'Predefinito',

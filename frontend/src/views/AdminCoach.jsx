@@ -312,7 +312,7 @@ export default function AdminCoach() {
           ? adminT('Which model the provider should use. "List models" asks the provider for its current list, so nothing here goes stale.')
           : adminT('Optional. Leave it empty to use the runtime’s own default.')}</div>
         {!!models?.length && <div className="adm-field">
-          <label htmlFor="adm-coach-model-list">Model</label>
+          <label htmlFor="adm-coach-model-list">{adminT('Model')}</label>
           <select id="adm-coach-model-list" className="adm-select" value={chosenModel} disabled={busy} onChange={e => patch({ model: e.target.value })}>
             <option value="">{meta.defaultModel ? adminT('Default ({0})', meta.defaultModel) : adminT('Pick a model…')}</option>
             {chosenModel && !models.includes(chosenModel) && <option value={chosenModel}>{chosenModel} ({adminT('not in the list')})</option>}
@@ -325,12 +325,12 @@ export default function AdminCoach() {
           const model = new FormData(e.currentTarget).get('model').trim()
           if (model !== chosenModel) patch({ model })
         }}>
-          <label htmlFor="adm-coach-model-id">Model ID</label>
+          <label htmlFor="adm-coach-model-id">{adminT('Model ID')}</label>
           <TextField id="adm-coach-model-id" name="model" key={`${d.provider}:${chosenModel}`} defaultValue={chosenModel} disabled={busy}
-            placeholder={meta.defaultModel ? `Default: ${meta.defaultModel}` : needsEndpoint ? 'e.g. qwen2.5:3b' : '(runtime default)'}
+            placeholder={meta.defaultModel ? adminT('Default: {0}', meta.defaultModel) : needsEndpoint ? adminT('e.g. qwen2.5:3b, or press "List models"') : adminT('(runtime default)')}
             autoCapitalize="none" autoCorrect="off" spellCheck={false}
             onBlur={lists ? undefined : e => e.target.value !== chosenModel && patch({ model: e.target.value })} />
-          {lists && <div className="adm-actions"><Button type="submit" size="sm" disabled={busy}>Save model</Button></div>}
+          {lists && <div className="adm-actions"><Button type="submit" size="sm" disabled={busy}>{adminT('Save model')}</Button></div>}
         </form>
         {lists && <div className="adm-actions">
           <Button size="sm" variant="tinted" icon="reset" disabled={busy} onClick={loadModels}>{models ? adminT("Refresh list") : adminT("List models")}</Button>

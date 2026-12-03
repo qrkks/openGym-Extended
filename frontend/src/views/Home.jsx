@@ -385,7 +385,8 @@ export default function Home() {
     </div>
       // Motivation off: no streak card, but the weekly sets line it carried keeps a card of its own.
       : S.homeMuscleSets === true && <div className="card wsets-solo"><WeeklySetsHomeLine S={S} onOpen={() => nav('/stats?section=lifts')} /></div> },
-      { id: 'sport', node: <div className="card tap-host">
+    ]} />
+    <div className="card tap-host">
       <CardHead icon="figureRun" title={t('Sport')}
         sub={<>{tn('{0} sport session this week', '{0} sport sessions this week', sport.weekly)}{' · '}{tn('{0} sport session total', '{0} sport sessions total', sport.total)}</>}
         open={{ onClick: () => nav('/stats?focus=sport-statistics') }}
@@ -399,8 +400,7 @@ export default function Home() {
       {on('motivation') && <div className="small muted card-head-indent">
         {tn('Sport streak: {0} week', 'Sport streak: {0} weeks', sport.current)}
       </div>}
-      </div> },
-    ]} />
+    </div>
     <CustomizeLink page="home" />
   </div>
 }
