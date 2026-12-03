@@ -3758,7 +3758,7 @@ describe('mark all sets done while logging a past workout', () => {
     expect(mocks.S.active.entries.every(e => e.sets.every(s => s.done))).toBe(true)
     expect(mocks.startRest).not.toHaveBeenCalled()
     // Extended leaves the ticked session open for review until the user saves it.
-    expect(host.querySelector('[data-tour="finish"]').textContent).toBe('Finish and save')
+    expect(mocks.workoutCompleteSheet).not.toHaveBeenCalled()
     // The toast puts the sets back the way they were.
     const [, opts] = mocks.toast.mock.calls.at(-1)
     await act(async () => { opts.onAction() })
