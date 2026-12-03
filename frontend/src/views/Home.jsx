@@ -1,5 +1,6 @@
 import TrainerNotice from '../components/TrainerNotice.jsx'
-import { useMemo, useState } from 'react'
+import { lookOnStart } from '../components/WhatsNew.jsx'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { effectiveRoutines, nextTrainingDay, lastBW } from '../lib/history.js'
@@ -8,7 +9,7 @@ import { StreakFlame, StreakMeta, StreakParty } from '../components/Streak.jsx'
 import { StreakRuleWelcome } from '../components/StreakRule.jsx'
 import { fmtNum, fmtDate, todayISO, weekKey, weekStartOf, exCount, DAYN } from '../lib/format.js'
 import { t, tn, dateLocale } from '../lib/i18n.js'
-import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, starterPlanSheet, bwDeltaColor, weighInsSheet, startScheduledWorkout, plannedActivityOptionsSheet } from '../sheets.jsx'
+import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, starterPlanSheet, bwDeltaColor, weighInsSheet, startScheduledWorkout, plannedActivityOptionsSheet, workoutDetailSheet } from '../sheets.jsx'
 import { startOrPreview, startPickerSheet } from '../components/StartSheets.jsx'
 import { daySessionsStatus } from '../lib/day-sessions.js'
 import { deriveSessionName } from '../lib/session-merge.js'
@@ -45,6 +46,7 @@ import RecoveryHint from '../components/RecoveryHint.jsx'
 import { FastingLine } from '../components/SisterApps.jsx'
 import { ChallengesCard } from '../components/Challenges.jsx'
 import { isOn } from '../lib/modules.js'
+import { Arranged, CustomizeLink } from '../components/PageLayout.jsx'
 
 function HomeWorkoutRow({ onOpen, action, tour, className = '', children }) {
   return <div className={'today-row tap-host' + (className ? ' ' + className : '')}>
@@ -61,6 +63,10 @@ export default function Home() {
   const user = useStore(s => s.user)
   // The banner switched off and the sync stuck: a dot on the gear (Settings → Show connection status).
   const trouble = useConnectionTrouble()
+  // Once per app start: What's new after an update, or that a newer APK is out (components/WhatsNew.jsx).
+  // Only once the profile is in: before that an upgrade looks like a fresh install and its notes are lost.
+  const ready = useStore(s => s.ready)
+  useEffect(() => { if (ready) lookOnStart(useStore.getState().S, () => nav('/settings/about')) }, [ready])
 
   const today = new Date()
   const todayKey = todayISO()
@@ -87,7 +93,7 @@ export default function Home() {
   const routine = todayRoutines[0] || null
   const todayName = todayRoutines.map(r => r.name).join(' + ')
   // A fulfilled pin (a coach session pinned to today and since done) reads as no override.
-  const todayOvr = S.dayPlan[todayKey] !== undefined && pinState(S, S.dayPlan[todayKey]) !== 'done'
+  const todayOvr = S.dayPlan[todayKey] !== undefined && pinState(S, S.dayPlan[todayKey], todayKey, todayKey) !== 'done'
   // An open editor on a saved workout (lib/session-edit.js) holds S.active too, but it is not a
   // session in progress: the row takes you back to it as an edit, the way the tab bar does.
   const editingSaved = !!S.active?.editingWorkoutId
@@ -143,7 +149,8 @@ export default function Home() {
   const on = id => isOn(S, id)
   const bwPoints = S.bodyweight.slice(-30).map(b => ({ t: weighInAt(b), y: b.w, d: b.d }))
 
-  const startToday = () => startOrPreview(todayRoutines.map(r => r.id))
+  const startToday = () => startOrPreview(effectiveRoutines(useStore.getState().S, todayISO()).map(r => r.id))
+  const openWorkout = w => workoutDetailSheet(w, selectedIsToday && todayRoutines.length ? { again: startToday } : {})
   // A chip on the coach week's progress row starts that one routine, in any order. A session
   // already in progress wins, as on the today row — starting another would overwrite it.
   const progChip = programmeChip(S)
@@ -152,10 +159,15 @@ export default function Home() {
   // its own Start and its own Done. Only while nothing runs; a running one is the row above.
   const apartSessions = selectedIsToday && !S.active ? daySessionsStatus(S, todayKey).filter(x => x.routines.length) : []
   const splitDay = apartSessions.length > 1
+  // Two or more sessions done today (#1538): each gets its row, in the order you did them, and
+  // opens its own workout. The row used to name only the last one, so the first looked lost.
+  const doneRows = !S.active && !splitDay && doneToday && loggedToday.length > 1
+    ? [...loggedToday].sort((a, b) => (a.start || 0) - (b.start || 0)) : null
   const showRegularRow = S.active || routine || doneToday || !scheduled
   const datedSessions = !selectedIsToday && !dayWorkouts.length ? daySessionsStatus(S, selectedDay).filter(x => x.routines.length) : []
   const displayedWorkouts = new Set([scheduledDone])
   if (splitDay) apartSessions.forEach(session => displayedWorkouts.add(session.done))
+  else if (doneRows) doneRows.forEach(w => displayedWorkouts.add(w))
   else if (selectedIsToday && !S.active) displayedWorkouts.add(doneToday)
   const otherWorkouts = dayWorkouts.filter(w => !displayedWorkouts.has(w))
 
@@ -178,7 +190,7 @@ export default function Home() {
         </button>
         {selectedIsToday && (splitDay ? apartSessions.map((x, i) => {
           const name = deriveSessionName(x.routines.map(r => r.name))
-          return <HomeWorkoutRow key={x.ids.join('+')} className="today-split" tour={i ? undefined : 'today'} onOpen={openDayMenu}
+          return <HomeWorkoutRow key={x.ids.join('+')} className="today-split" tour={i ? undefined : 'today'} onOpen={x.done ? () => openWorkout(x.done) : openDayMenu}
             action={x.done ? <span className="tag home-day-done">{t('Done')}</span>
               : <span className="row home-day-start"><MiniBodyMap routines={x.routines} body={S.body} />
                 <button type="button" className="tag acc home-day-action" aria-label={t('Start {0}', name)} onClick={() => startOrPreview(x.ids)}>{t('Start')}</button>
@@ -192,7 +204,16 @@ export default function Home() {
               {x.done && <span className="ss">{workoutTimeParts(x.done).join(' · ')}</span>}
             </span>
           </HomeWorkoutRow>
-        }) : showRegularRow && <HomeWorkoutRow tour="today" onOpen={openDayMenu}
+        }) : doneRows ? doneRows.map((w, i) => <HomeWorkoutRow key={w.id ?? w.start} className="today-split"
+          tour={i ? undefined : 'today'} onOpen={() => openWorkout(w)}
+          action={<span className="tag home-day-done">{t('Done')}</span>}>
+          <span className="lrow-i"><Icon name="checkCircle" /></span>
+          <span className="grow">
+            <span className="lbl2">{t('{0} of {1}', String(i + 1), String(doneRows.length))}</span>
+            <span className="ttl">{w.name ? t('{0} (done)', w.name) : t('Workout done')}</span>
+            <span className="ss">{workoutTimeParts(w).join(' · ')}</span>
+          </span>
+        </HomeWorkoutRow>) : showRegularRow && <HomeWorkoutRow tour="today" onOpen={doneToday && !S.active ? () => openWorkout(doneToday) : openDayMenu}
           action={S.active ? <button type="button" className="tag home-day-action home-day-resume" onClick={() => nav('/workout')}>{editingSaved ? t('Edit') : t('Resume')}</button>
             : doneToday ? <span className="tag home-day-done">{t('Done')}</span>
             : routine ? <span className="row home-day-start"><MiniBodyMap routines={todayRoutines} body={S.body} />
@@ -215,7 +236,7 @@ export default function Home() {
         {(otherWorkouts.length > 0 || datedSessions.length > 0) && <div className="home-day-rows">
           {otherWorkouts.map(w => <Row key={w.id ?? w.start}
             icon="dumbbell" title={w.name || t('Workout done')} subtitle={[...workoutTimeParts(w), t(WORKOUT_LOCATION_LABELS[workoutLocationOf(w)])].join(' · ')}
-            value={t('Done')} onClick={openDayMenu} />)}
+            value={t('Done')} onClick={selectedIsToday ? () => openWorkout(w) : openDayMenu} />)}
           {datedSessions.map(session => <Row key={session.ids.join('+')} icon={glyphOf(session.routines[0].emoji)}
             title={deriveSessionName(session.routines.map(r => r.name))} value={t('Planned')} onClick={openDayMenu} />)}
         </div>}
@@ -272,32 +293,11 @@ export default function Home() {
       <SeasonDeco spot="home-hero" />
     </div>
 
-    {/* Monday: Your week; the 1st: Your month (lib/recap.js). Off in Settings → Look & Home. */}
-    <RecapHomeCard S={S} />
-
     {/* Christmas (lib/seasonal.js): the advent calendar's card, 1 to 24 December, from the theme's chunk. */}
     <SeasonDeco spot="home-advent" />
 
     {/* December and January: the year in openGym is ready (lib/wrapped.js homeCardYear). */}
     {on('motivation') && <WrappedHomeCard S={S} />}
-
-    {/* What has rested and what is still recovering, kindly (lib/recovery-hint.js). */}
-    {on('health') && <RecoveryHint S={S} />}
-
-    {/* A deload week now or next, or a lighter week suggested (lib/deload-cycle.js). */}
-    <DeloadCard S={S} />
-
-    {/* This month's three challenges and how far you are (lib/challenges.js). */}
-    <ChallengesCard S={S} />
-
-    {/* Jump to the gym check-in cards (QR membership codes). Shown here as a quick tap on
-        arrival at the gym; folds away per user via the "Gym check-in" switch in Settings. */}
-    {on('checkin') && (
-      <div className="card tap-host checkin-card">
-        <CardHead icon="qr" tint="var(--blue)" eyebrow={t('At the gym')} title={t('Check in')} open={{ onClick: () => nav('/checkin') }}
-          action={<Icon name="chevronRight" className="chev" />} />
-      </div>
-    )}
 
     {!S.routines.length && !S.active && (
       <div className="card">
@@ -311,7 +311,28 @@ export default function Home() {
         (components/StreakRule.jsx). */}
     {on('motivation') && S.streakRuleAsk === true && !S.streakRule && <StreakRuleWelcome />}
 
-    {on('body') && S.showWeightCard !== false && <div className="card">
+    {/* The streak opens its calendar from its text (CardHead open); the weekly-sets line and the
+        party banner are buttons of their own beside it, not inside a card that is a button. */}
+    {/* The cards below the plan are yours to arrange: Customize at the end of the page
+        (components/PageLayout.jsx). Each keeps its own rule for when it has something to say. */}
+    <Arranged page="home" S={S} items={[
+      // Monday: Your week; the 1st: Your month (lib/recap.js). Off in Settings → Look & Home.
+      { id: 'recap', node: <RecapHomeCard S={S} /> },
+      // What has rested and what is still recovering, kindly (lib/recovery-hint.js).
+      { id: 'recovery', node: on('health') && <RecoveryHint S={S} /> },
+      // A deload week now or next, or a lighter week suggested (lib/deload-cycle.js).
+      { id: 'deload', node: <DeloadCard S={S} /> },
+      // This month's three challenges and how far you are (lib/challenges.js).
+      { id: 'challenges', node: <ChallengesCard S={S} /> },
+      // Jump to the gym check-in cards (QR membership codes). Shown here as a quick tap on
+      // arrival at the gym; folds away per user via the "Gym check-in" switch in Settings.
+      { id: 'checkin', node: on('checkin') && (
+        <div className="card tap-host checkin-card">
+          <CardHead icon="qr" tint="var(--blue)" eyebrow={t('At the gym')} title={t('Check in')} open={{ onClick: () => nav('/checkin') }}
+            action={<Icon name="chevronRight" className="chev" />} />
+        </div>
+      ) },
+      { id: 'bodyweight', node: on('body') && <div className="card">
       {/* one trailing action, Log; the goal lives with the goal line and the weigh-ins below (P2) */}
       <CardHead icon="scale" tint="var(--teal)" title={t('Body weight')} className="bw-head"
         action={<Button size="sm" icon="plus" onClick={() => bwSheet()}>{t('Log')}</Button>} />
@@ -333,7 +354,7 @@ export default function Home() {
             <span>{t('Goal')} {fmtNum(S.targetW)} {S.unit} · {Math.abs(S.targetW - bw.w) < 0.05 ? t('reached!') : t(S.targetW > bw.w ? '{0} to gain' : '{0} to lose', fmtNum(Math.abs(S.targetW - bw.w)) + ' ' + S.unit)}</span>
           </div>
         )}
-        <div className="chart" style={{ marginTop: 8 }}><LineChart points={bwPoints} h={130} unit={S.unit} goal={S.targetW} /></div>
+        <div className="chart" style={{ marginTop: 8 }}><LineChart points={bwPoints} h={130} unit={S.unit} goal={S.targetW} ariaLabel={t('Body weight')} /></div>
         {/* the weekly rate and, with one set, how it sits in its corridor (#759) */}
         <WeightRate S={S} />
         {/* every weigh-in, week by week with its average (Discord 'Weight') */}
@@ -347,11 +368,8 @@ export default function Home() {
           : t("No weigh-ins yet. Log your weight to start the curve (we also ask before every workout).")}</div>
         <Button size="sm" variant="ghost" icon="target" className="bw-goal" style={{ marginTop: 6, ...(S.targetW ? { color: 'var(--gold-ink)' } : {}) }} onClick={goalSheet}>{S.targetW ? fmtNum(S.targetW) : t('Goal')}</Button>
       </>}
-    </div>}
-
-    {/* The streak opens its calendar from its text (CardHead open); the weekly-sets line and the
-        party banner are buttons of their own beside it, not inside a card that is a button. */}
-    {on('motivation') ? <div className="card tap-host streak-card">
+    </div> },
+      { id: 'streak', node: on('motivation') ? <div className="card tap-host streak-card">
       <SeasonDeco spot="home-streak" />
       {/* in season, a Santa hat on the flame (components/Seasonal.jsx) */}
       <CardHead className="streak-head" glyph={<span className="streak-flame-wrap"><StreakFlame lit={streak.current > 0} /><SeasonDeco spot="streak-flame" /></span>}
@@ -366,8 +384,8 @@ export default function Home() {
       {S.homeMuscleSets === true && <WeeklySetsHomeLine S={S} onOpen={() => nav('/stats?section=lifts')} />}
     </div>
       // Motivation off: no streak card, but the weekly sets line it carried keeps a card of its own.
-      : S.homeMuscleSets === true && <div className="card wsets-solo"><WeeklySetsHomeLine S={S} onOpen={() => nav('/stats?section=lifts')} /></div>}
-    <div className="card tap-host">
+      : S.homeMuscleSets === true && <div className="card wsets-solo"><WeeklySetsHomeLine S={S} onOpen={() => nav('/stats?section=lifts')} /></div> },
+      { id: 'sport', node: <div className="card tap-host">
       <CardHead icon="figureRun" title={t('Sport')}
         sub={<>{tn('{0} sport session this week', '{0} sport sessions this week', sport.weekly)}{' · '}{tn('{0} sport session total', '{0} sport sessions total', sport.total)}</>}
         open={{ onClick: () => nav('/stats?focus=sport-statistics') }}
@@ -381,6 +399,8 @@ export default function Home() {
       {on('motivation') && <div className="small muted card-head-indent">
         {tn('Sport streak: {0} week', 'Sport streak: {0} weeks', sport.current)}
       </div>}
-    </div>
+      </div> },
+    ]} />
+    <CustomizeLink page="home" />
   </div>
 }
