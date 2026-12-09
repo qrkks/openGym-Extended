@@ -8,7 +8,7 @@ The rule is to keep upstream-facing files small and explicit: upstream files sho
 
 | Upstream path | Current responsibility | Extended boundary |
 | --- | --- | --- |
-| `frontend/src/sheets.jsx` | Hosts the core day-override sheet, calendar, and workout-start lifecycle. | Delegates day-assignment, day-note, dated-activity, and scheduled-workout sheet content to `frontend/src/extended/sheets/ActivityPlanning.jsx`; delegates optional sport/recovery rows to `frontend/src/extended/sheets/DayOverrideActivities.jsx`. |
+| `frontend/src/sheets.jsx` | Hosts the core day-override sheet, calendar, and workout-start lifecycle. | Keeps day notes and strength assignment. Delegates sport assignment, dated activities, and the scheduled-workout editor to `frontend/src/extended/sheets/ActivityPlanning.jsx`; delegates optional sport/recovery rows to `frontend/src/extended/sheets/DayOverrideActivities.jsx`. |
 | `frontend/src/views/Home.jsx` | Hosts the Home page and core workout actions. | Uses the Extended Home calendar and sport/recovery planning/statistics helpers under `frontend/src/extended/`. |
 | `frontend/src/views/Plan.jsx` | Hosts strength routines and the weekly schedule. | Reads sport weekday assignments from `frontend/src/extended/lib/sport-plan.js`. |
 | `frontend/src/views/Stats.jsx` | Hosts core training statistics. | Embeds Extended sport and recovery statistics and their date-period helper from `frontend/src/extended/`. |

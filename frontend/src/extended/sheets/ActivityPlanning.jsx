@@ -1,16 +1,12 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useStore } from '../../store/useStore.js'
 import { useUI } from '../../store/useUI.js'
-import { withDayApart } from '../../lib/day-sessions.js'
-import { fmtDate, exerciseNameText, exCount, todayISO, uid, DAYN } from '../../lib/format.js'
-import { pickedExerciseConfig, exLine, NOTE_MAX } from '../../lib/history.js'
+import { fmtDate, exerciseNameText, todayISO, uid } from '../../lib/format.js'
+import { pickedExerciseConfig, exLine } from '../../lib/history.js'
 import { t, exerciseNameFor } from '../../lib/i18n.js'
 import { speedUnitOf } from '../../lib/speed.js'
 import { exView, viewTarget } from '../../lib/ex-unit.js'
 import { exOr } from '../../lib/exercises.js'
-import { glyphOf } from '../../lib/glyphs.js'
-import { useSheetKeyboard, tappable } from '../../lib/use-sheet-keyboard.js'
-import { DAY_NOTE_TAGS, DAY_NOTE_LABEL, DAY_NOTE_ICON, dayNoteOf, withDayNote } from '../../lib/day-notes.js'
 import { SPORTS, SPORT_ICON, SPORT_LABEL } from '../../lib/activities.js'
 import { RECOVERY_KINDS, RECOVERY_ICON, RECOVERY_LABEL } from '../../lib/recovery-sessions.js'
 import { sportsOnWeekday, withPlannedSport } from '../lib/sport-plan.js'
@@ -18,7 +14,7 @@ import { datedActivitiesOn, withDatedActivity } from '../lib/dated-activity-plan
 import { scheduledWorkoutOf, completedScheduledWorkout, withScheduledWorkout } from '../lib/scheduled-workouts.js'
 import { workoutLocationOf, WORKOUT_LOCATION_LABELS, isKnownWorkoutLocation } from '../../lib/workout-location.js'
 import { WorkoutLocationField } from '../../components/WorkoutLocation.jsx'
-import { Button, Row, Segmented, TextField } from '../../components/ui.jsx'
+import { Button, Row, TextField } from '../../components/ui.jsx'
 import Icon from '../../components/Icon.jsx'
 
 const S = () => useStore.getState().S
@@ -129,78 +125,13 @@ export function ScheduledWorkout({ iso, close, openExerciseConfig, openExerciseP
   </>
 }
 
-export function DayNote({ iso, close }) {
-  const noteRef = useRef(null)
-  const onNoteFocus = useSheetKeyboard(noteRef)
+export function DayAssignSports({ day }) {
   const st = useStore(s => s.S)
-  const had = dayNoteOf(st, iso)
-  const [tag, setTag] = useState(had?.tag || null)
-  const [text, setText] = useState(had?.text || '')
-  const write = v => {
-    update(s => { s.dayNotes = withDayNote(s.dayNotes, iso, v) })
-    close()
-  }
-  const save = () => {
-    const clean = text.trim().slice(0, NOTE_MAX)
-    if (!tag && !clean && !had) { close(); return }
-    write({ tag, text: clean })
-    toast(tag || clean ? t('Noted. See you next session!') : t('Note removed'))
-  }
-  const remove = () => { write(null); toast(t('Note removed')) }
-  return <>
-    <h3>{fmtDate(iso, true)}</h3>
-    <div className="muted small" style={{ marginBottom: 12 }}>{t('Life happens. Leave yourself a note, and the missed-day nudge lets this one go.')}</div>
-    <div className="chips" style={{ margin: '0 0 12px' }}>
-      {DAY_NOTE_TAGS.map(k => <button key={k} className={'chip nocap ichip' + (tag === k ? ' on' : '')} aria-pressed={tag === k}
-        onClick={() => setTag(tag === k ? null : k)}><Icon name={DAY_NOTE_ICON[k]} />{t(DAY_NOTE_LABEL[k])}</button>)}
-    </div>
-    <textarea ref={noteRef} className="input" rows={3} maxLength={NOTE_MAX} value={text}
-      placeholder={t('Anything else? (optional)')}
-      onFocus={onNoteFocus} onChange={e => setText(e.target.value)} />
-    <div style={{ height: 18 }} />
-    <Button variant="primary" onClick={save}>{t('Save')}</Button>
-    {had && <><div style={{ height: 10 }} /><Button variant="ghost" icon="trash" onClick={remove}>{t('Remove note')}</Button></>}
-  </>
-}
-
-export function DayAssign({ day, close }) {
-  const st = useStore(s => s.S)
-  const cur = [].concat(st.week[day] || [])
   const sports = sportsOnWeekday(st, day)
   const toggleSport = sport => update(s => {
     s.sportPlan = withPlannedSport(s.sportPlan, day, sport, !sportsOnWeekday(s, day).includes(sport))
   })
-  const toggle = id => update(s => {
-    const ids = [].concat(s.week[day] || [])
-    const next = ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]
-    if (next.length) s.week[day] = next; else delete s.week[day]
-  })
-  const rest = () => { update(s => { delete s.week[day] }); close() }
   return <>
-    <h3 style={{ marginBottom: 2 }}>{t(DAYN[day])}</h3>
-    <h4 className="sec">{t('Strength training')}</h4>
-    <div className="list menu-list">
-      <div className="item menu-item" aria-pressed={!cur.length} {...tappable(rest)}><span className="lrow-i" style={{ background: 'var(--surface-3)' }}><Icon name="moon" /></span><div className="grow"><div className="tt">{t('No strength training')}</div></div><span className={'menu-on' + (!cur.length ? ' is-on' : '')}><Icon name="check" /></span></div>
-      {st.routines.map(r => {
-        const on = cur.includes(r.id)
-        return <div key={r.id} className="item menu-item" aria-pressed={on} {...tappable(() => toggle(r.id))}>
-          <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
-          <div className="grow"><div className="tt">{r.name}</div><div className="ss">{exCount(r.ex.length)}</div></div>
-          <span className={'menu-on' + (on ? ' is-on' : '')}><Icon name="check" /></span>
-        </div>
-      })}
-    </div>
-    {/* Two or more on one day (#908): one combined session, or each its own session with its own
-        Start on Home (a run in the morning, the ankle work at night). */}
-    {cur.length > 1 && <div style={{ marginTop: 14 }}>
-      <div className="small muted" style={{ marginBottom: 6 }}>{t('Train them')}</div>
-      <Segmented value={st.weekApart?.[day] === true ? 'apart' : 'together'}
-        onChange={v => update(s => { s.weekApart = withDayApart(s.weekApart, day, v === 'apart') })}
-        options={[{ value: 'together', label: t('Together') }, { value: 'apart', label: t('Separately') }]} />
-      <div className="small dim" style={{ marginTop: 6 }}>
-        {st.weekApart?.[day] === true ? t('Each one is its own workout, with its own Start on Home.') : t('One workout, one after the other.')}
-      </div>
-    </div>}
     <h4 className="sec" id="day-assign-sports">{t('Sport')}</h4>
     <div className="chips rec-kinds" role="group" aria-labelledby="day-assign-sports" style={{ flexWrap: 'wrap' }}>
       {SPORTS.map(sport => {
@@ -209,14 +140,8 @@ export function DayAssign({ day, close }) {
           aria-pressed={on} onClick={() => toggleSport(sport)}><Icon name={SPORT_ICON[sport]} />{t(SPORT_LABEL[sport])}</button>
       })}
     </div>
-    <div style={{ height: 12 }} />
-    <Button variant="primary" onClick={close}>{t('Done')}</Button>
   </>
 }
-
-export const dayNoteSheet = iso => useUI.getState().openSheet(close => <DayNote iso={iso} close={close} />)
-
-export const openDayAssignSheet = day => useUI.getState().openSheet(close => <DayAssign day={day} close={close} />)
 
 export const openDatedActivitySheet = (iso, type) =>
   useUI.getState().openSheet(close => <DatedActivityPlan iso={iso} type={type} close={close} />)

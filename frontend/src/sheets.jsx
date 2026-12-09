@@ -149,11 +149,11 @@ import { scheduledWorkoutOf, completedScheduledWorkout } from './extended/lib/sc
 import { StreakSummary, StreakLegend, WeekMark, WeekNote } from './components/StreakCalendar.jsx'
 import { copyText } from './lib/clipboard.js'
 import { queueRemaining, pinState } from './lib/queue.js'
-import { DAY_NOTE_LABEL, DAY_NOTE_ICON, dayNoteOf, dayNoteLine } from './lib/day-notes.js'
+import { DAY_NOTE_TAGS, DAY_NOTE_LABEL, DAY_NOTE_ICON, dayNoteOf, dayNoteLine, canNoteDay, withDayNote } from './lib/day-notes.js'
 import { isOn } from './lib/modules.js'
 import { checkinMode, withForm, readForm, goLighter, canGoLighter, LIGHTER_KINDS } from './lib/daily-form.js'
 import { sleepHoursOn } from './lib/vitals.js'
-import { DATED_ACTIVITY_OPTIONS, dayNoteSheet, openDayAssignSheet, openDatedActivitySheet, openScheduledWorkoutSheet } from './extended/sheets/ActivityPlanning.jsx'
+import { DATED_ACTIVITY_OPTIONS, DayAssignSports, openDatedActivitySheet, openScheduledWorkoutSheet } from './extended/sheets/ActivityPlanning.jsx'
 import { DayOverrideSchedule, DayOverrideActivityLog } from './extended/sheets/DayOverrideActivities.jsx'
 import DailyCheckin from './components/DailyCheckin.jsx'
 
@@ -3745,8 +3745,88 @@ const scheduledWorkoutSheet = iso => openScheduledWorkoutSheet(iso, {
   openExercisePicker: exercisePicker,
   openConfirm: confirmSheet,
 })
-export { dayNoteSheet }
-export const dayAssignSheet = openDayAssignSheet
+
+// Why a day went without training (#261): one quick pick, a line of text, or both. Saving an
+// empty note takes it away (a stamped clear, lib/day-notes.js withDayNote), and so does Remove.
+function DayNote({ iso, close }) {
+  const noteRef = useRef(null)
+  const onNoteFocus = useSheetKeyboard(noteRef)
+  const st = useStore(s => s.S)
+  const had = dayNoteOf(st, iso)
+  const [tag, setTag] = useState(had?.tag || null)
+  const [text, setText] = useState(had?.text || '')
+  const write = v => {
+    update(s => { s.dayNotes = withDayNote(s.dayNotes, iso, v) })
+    close()
+  }
+  const save = () => {
+    const clean = text.trim().slice(0, NOTE_MAX)
+    if (!tag && !clean && !had) { close(); return }
+    write({ tag, text: clean })
+    toast(tag || clean ? t('Noted. See you next session!') : t('Note removed'))
+  }
+  const remove = () => { write(null); toast(t('Note removed')) }
+  return <>
+    <h3>{fmtDate(iso, true)}</h3>
+    <div className="muted small" style={{ marginBottom: 12 }}>{t('Life happens. Leave yourself a note, and the missed-day nudge lets this one go.')}</div>
+    <div className="chips" style={{ margin: '0 0 12px' }}>
+      {DAY_NOTE_TAGS.map(k => <button key={k} className={'chip nocap ichip' + (tag === k ? ' on' : '')} aria-pressed={tag === k}
+        onClick={() => setTag(tag === k ? null : k)}><Icon name={DAY_NOTE_ICON[k]} />{t(DAY_NOTE_LABEL[k])}</button>)}
+    </div>
+    <textarea ref={noteRef} className="input" rows={3} maxLength={NOTE_MAX} value={text}
+      placeholder={t('Anything else? (optional)')}
+      onFocus={onNoteFocus} onChange={e => setText(e.target.value)} />
+    <div style={{ height: 18 }} />
+    <Button variant="primary" onClick={save}>{t('Save')}</Button>
+    {had && <><div style={{ height: 10 }} /><Button variant="ghost" icon="trash" onClick={remove}>{t('Remove note')}</Button></>}
+  </>
+}
+export const dayNoteSheet = iso => ui().openSheet(close => <DayNote iso={iso} close={close} />)
+
+// Plan → Schedule → a weekday. One sheet for the whole day: tap routines to put them on it or
+// take them off (two or more make a combined day, docs/dev/COMBINE_ROUTINES.md), in the order
+// tapped, which is the order the session runs them; "Rest day" clears it. The sheet stays open
+// for a second pick, so "Done" closes it. The weekday never stores [] (the key goes instead).
+function DayAssign({ day, close }) {
+  const st = useStore(s => s.S)
+  const cur = [].concat(st.week[day] || [])
+  const toggle = id => update(s => {
+    const ids = [].concat(s.week[day] || [])
+    const next = ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]
+    if (next.length) s.week[day] = next; else delete s.week[day]
+  })
+  const rest = () => { update(s => { delete s.week[day] }); close() }
+  return <>
+    <h3 style={{ marginBottom: 2 }}>{t(DAYN[day])}</h3>
+    <h4 className="sec">{t('Strength training')}</h4>
+    <div className="list menu-list">
+      <div className="item menu-item" aria-pressed={!cur.length} {...tappable(rest)}><span className="lrow-i" style={{ background: 'var(--surface-3)' }}><Icon name="moon" /></span><div className="grow"><div className="tt">{t('No strength training')}</div></div><span className={'menu-on' + (!cur.length ? ' is-on' : '')}><Icon name="check" /></span></div>
+      {st.routines.map(r => {
+        const on = cur.includes(r.id)
+        return <div key={r.id} className="item menu-item" aria-pressed={on} {...tappable(() => toggle(r.id))}>
+          <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
+          <div className="grow"><div className="tt">{r.name}</div><div className="ss">{exCount(r.ex.length)}</div></div>
+          <span className={'menu-on' + (on ? ' is-on' : '')}><Icon name="check" /></span>
+        </div>
+      })}
+    </div>
+    {/* Two or more on one day (#908): one combined session, or each its own session with its own
+        Start on Home (a run in the morning, the ankle work at night). */}
+    {cur.length > 1 && <div style={{ marginTop: 14 }}>
+      <div className="small muted" style={{ marginBottom: 6 }}>{t('Train them')}</div>
+      <Segmented value={st.weekApart?.[day] === true ? 'apart' : 'together'}
+        onChange={v => update(s => { s.weekApart = withDayApart(s.weekApart, day, v === 'apart') })}
+        options={[{ value: 'together', label: t('Together') }, { value: 'apart', label: t('Separately') }]} />
+      <div className="small dim" style={{ marginTop: 6 }}>
+        {st.weekApart?.[day] === true ? t('Each one is its own workout, with its own Start on Home.') : t('One workout, one after the other.')}
+      </div>
+    </div>}
+    <DayAssignSports day={day} />
+    <div style={{ height: 12 }} />
+    <Button variant="primary" onClick={close}>{t('Done')}</Button>
+  </>
+}
+export const dayAssignSheet = day => ui().openSheet(close => <DayAssign day={day} close={close} />)
 
 /* ============================ workout detail ============================ */
 // Correcting when a saved session happened: typed in from another app, or logged on the wrong
