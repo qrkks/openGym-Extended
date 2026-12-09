@@ -7,7 +7,7 @@ import { effectiveRoutines, nextTrainingDay, lastBW } from '../lib/history.js'
 import { streakInfo } from '../lib/streak.js'
 import { StreakFlame, StreakMeta, StreakParty } from '../components/Streak.jsx'
 import { StreakRuleWelcome } from '../components/StreakRule.jsx'
-import { fmtNum, fmtDate, todayISO, weekKey, weekStartOf, exCount, DAYN } from '../lib/format.js'
+import { fmtNum, fmtDate, todayISO, weekStartOf, exCount, DAYN } from '../lib/format.js'
 import { t, tn, dateLocale } from '../lib/i18n.js'
 import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, starterPlanSheet, bwDeltaColor, weighInsSheet, startScheduledWorkout, plannedActivityOptionsSheet, workoutDetailSheet } from '../sheets.jsx'
 import { startOrPreview, startPickerSheet } from '../components/StartSheets.jsx'
@@ -17,7 +17,7 @@ import LineChart from '../components/LineChart.jsx'
 import Icon from '../components/Icon.jsx'
 import CardHead from '../components/CardHead.jsx'
 import QueueRow from '../components/QueueRow.jsx'
-import HomeCalendar from '../extended/components/HomeCalendar.jsx'
+import { useHomeExtension, HomeCalendarExtension, HomeSelectedDayActivities, HomeSportSummary } from '../extended/components/HomeExtension.jsx'
 import MiniBodyMap from '../components/MiniBodyMap.jsx'
 import { queueOf, queueView, weekTally, pinState } from '../lib/queue.js'
 import { workoutsLeft } from '../lib/week-left.js'
@@ -26,13 +26,8 @@ import { RecapHomeCard } from '../components/Recap.jsx'
 import { scheduleModeOf } from '../lib/rotation.js'
 import { useConnectionTrouble } from '../components/SyncBanner.jsx'
 import { Button, Row } from '../components/ui.jsx'
-import { activitiesOf, activityName, activityTotals, SPORT_ICON, SPORT_LABEL } from '../lib/activities.js'
-import { datedActivitiesOn, plannedSportsOn } from '../extended/lib/dated-activity-plan.js'
-import { recoveryOn, RECOVERY_ICON, RECOVERY_LABEL } from '../lib/recovery-sessions.js'
-import { sportProgress } from '../extended/lib/sport-statistics.js'
-import { scheduledWorkoutOf, completedScheduledWorkout } from '../extended/lib/scheduled-workouts.js'
 import { workoutsOn } from '../lib/backfill.js'
-import { sessionClock, workoutTimeParts } from '../lib/session-time.js'
+import { workoutTimeParts } from '../lib/session-time.js'
 import { dayNoteLine, dayNoteOf } from '../lib/day-notes.js'
 import { WORKOUT_LOCATION_LABELS, workoutLocationOf } from '../lib/workout-location.js'
 import { glyphOf } from '../lib/glyphs.js'
@@ -78,15 +73,8 @@ export default function Home() {
   const selectDay = day => setPickedDay(day === todayKey ? null : day)
   const dayWorkouts = workoutsOn(S, selectedDay)
   const dayNote = dayNoteOf(S, selectedDay)
-  const scheduled = scheduledWorkoutOf(S, selectedDay)
-  const scheduledDone = completedScheduledWorkout(S, scheduled)
-  const activities = useMemo(() => activitiesOf({ activities: S.activities }), [S.activities])
-  const dayActivities = activities.filter(a => a.d === selectedDay)
-  const pendingSports = plannedSportsOn(S, selectedDay).filter(sport => !dayActivities.some(a => a.sport === sport))
-  const hasSport = pendingSports.length > 0 || dayActivities.length > 0
-  const dayRecovery = useMemo(() => recoveryOn({ recoverySessions: S.recoverySessions }, selectedDay), [S.recoverySessions, selectedDay])
-  const pendingRecovery = datedActivitiesOn(S, selectedDay, 'recovery').filter(kind => !dayRecovery.some(r => r.kind === kind))
-  const hasRecovery = pendingRecovery.length > 0 || dayRecovery.length > 0
+  const homeExtension = useHomeExtension(S, selectedDay, todayKey, weekStartOf(S))
+  const { scheduled, scheduledDone, hasSport, hasRecovery } = homeExtension
   // A weekday can hold several routines. `todayRoutines` is the whole day; `routine` is the
   // first, kept for the one-routine glyph. The derived session name joins them (§9).
   const todayRoutines = effectiveRoutines(S, todayKey)
@@ -101,19 +89,6 @@ export default function Home() {
   const prevBW = S.bodyweight.length > 1 ? S.bodyweight[S.bodyweight.length - 2] : null
   const delta = bw && prevBW ? bw.w - prevBW.w : null
 
-  const ws = weekStartOf(S)
-  const sport = useMemo(() => sportProgress(activities, todayKey, ws), [activities, todayKey, ws])
-  const sportsByCount = useMemo(() => {
-    const weekStart = weekKey(todayKey, ws)
-    const weeklyCounts = new Map()
-    for (const { d, sport } of activities) {
-      if (d < weekStart || d > todayKey) continue
-      weeklyCounts.set(sport, (weeklyCounts.get(sport) ?? 0) + 1)
-    }
-    const totals = activityTotals({ activities: S.activities }, activities.at(-1)?.d ?? todayKey, todayKey)
-    return totals.sports.sort((a, b) => b.n - a.n)
-      .map(({ sport, n }) => ({ sport, n, weekly: weeklyCounts.get(sport) ?? 0 }))
-  }, [S.activities, activities, todayKey, ws])
   // The last session logged for today, if any — what the row below reports instead of asking
   // you to start the one you already did. Last wins, so a second session names itself. Only once
   // today's plan is covered, though: a freestyle session on a planned day, or the rotation's
@@ -182,7 +157,7 @@ export default function Home() {
     <div className="card">
       {/* A running programme (lib/programmes.js) wrote this week's plan: where it stands, one tap from its screen. */}
       {progChip && <button type="button" className="chip ichip prog-chip" onClick={() => nav('/plan/programmes')}><Icon name="calendar" /><span>{progChip}</span></button>}
-      <HomeCalendar state={S} today={todayKey} selectedDay={selectedDay} activities={activities} onDay={selectDay} />
+      <HomeCalendarExtension state={S} today={todayKey} selectedDay={selectedDay} activities={homeExtension.activities} onDay={selectDay} />
       <section id="home-day-list" data-selected-date={selectedDay}>
         <button type="button" className="home-day-heading row between" aria-haspopup="dialog"
           aria-label={[dayLabel, t('Day options')].join(', ')} onClick={openDayMenu}>
@@ -255,20 +230,9 @@ export default function Home() {
           </div>}
         {dayNote && <div className="home-day-rows"><Row icon="note" title={t('Day note')}
           subtitle={dayNoteLine(dayNote, t)} onClick={openDayMenu} /></div>}
-        {hasSport && <div className="home-sport-rows">
-          {pendingSports.map(sport => <Row key={sport} icon={SPORT_ICON[sport]} title={t(SPORT_LABEL[sport])}
-            subtitle={t(selectedDay >= todayKey ? 'Planned sport' : 'Record completion')} accessory="chevron"
-            onClick={selectedDay >= todayKey ? () => plannedActivityOptionsSheet(selectedDay, 'sport', sport) : openDayMenu} />)}
-          {dayActivities.map(a => <Row key={a.id} icon={SPORT_ICON[a.sport]} title={activityName(a, t)}
-            subtitle={[sessionClock(a.at), t('{0} min', a.min)].filter(Boolean).join(' · ')} value={t('Done')} onClick={openDayMenu} />)}
-        </div>}
-        {hasRecovery && <div className="home-recovery-rows">
-          {pendingRecovery.map(kind => <Row key={kind} icon={RECOVERY_ICON[kind]} title={t(RECOVERY_LABEL[kind])}
-            subtitle={t(selectedDay >= todayKey ? 'Planned recovery' : 'Record completion')} accessory="chevron"
-            onClick={selectedDay >= todayKey ? () => plannedActivityOptionsSheet(selectedDay, 'recovery', kind) : openDayMenu} />)}
-          {dayRecovery.map(r => <Row key={r.id} icon={RECOVERY_ICON[r.kind]} title={t(RECOVERY_LABEL[r.kind])}
-            subtitle={[sessionClock(r.at), t('{0} min', r.min)].filter(Boolean).join(' · ')} value={t('Done')} onClick={openDayMenu} />)}
-        </div>}
+        <HomeSelectedDayActivities view={homeExtension} selectedDay={selectedDay} today={todayKey}
+          onOpenDayMenu={openDayMenu}
+          onPlannedActivityOptions={(type, kind) => plannedActivityOptionsSheet(selectedDay, type, kind)} />
         {!selectedIsToday && !dayWorkouts.length && !datedSessions.length && !scheduled && !dayNote && !hasSport && !hasRecovery &&
           <div className="home-day-rows"><Row icon="moon" title={t('Rest day')} accessory="chevron" onClick={openDayMenu} /></div>}
       </section>
@@ -386,21 +350,8 @@ export default function Home() {
       // Motivation off: no streak card, but the weekly sets line it carried keeps a card of its own.
       : S.homeMuscleSets === true && <div className="card wsets-solo"><WeeklySetsHomeLine S={S} onOpen={() => nav('/stats?section=lifts')} /></div> },
     ]} />
-    <div className="card tap-host">
-      <CardHead icon="figureRun" title={t('Sport')}
-        sub={<>{tn('{0} sport session this week', '{0} sport sessions this week', sport.weekly)}{' · '}{tn('{0} sport session total', '{0} sport sessions total', sport.total)}</>}
-        open={{ onClick: () => nav('/stats?focus=sport-statistics') }}
-        action={<Icon name="chevronRight" className="chev" />} />
-      {sportsByCount.length > 0 && <dl className="home-sport-counts card-head-indent">
-        {sportsByCount.map(({ sport, n, weekly }) => <div key={sport}>
-          <dt>{t(SPORT_LABEL[sport])}</dt>
-          <dd>{t('This week')} {fmtNum(weekly)} · {t('{0} total', fmtNum(n))}</dd>
-        </div>)}
-      </dl>}
-      {on('motivation') && <div className="small muted card-head-indent">
-        {tn('Sport streak: {0} week', 'Sport streak: {0} weeks', sport.current)}
-      </div>}
-    </div>
+    <HomeSportSummary sport={homeExtension.sport} sportsByCount={homeExtension.sportsByCount}
+      motivation={on('motivation')} onOpenStats={() => nav('/stats?focus=sport-statistics')} />
     <CustomizeLink page="home" />
   </div>
 }
