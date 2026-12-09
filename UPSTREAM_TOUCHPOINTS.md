@@ -9,10 +9,10 @@ The rule is to keep upstream-facing files small and explicit: upstream files sho
 | Upstream path | Current responsibility | Extended boundary |
 | --- | --- | --- |
 | `frontend/src/sheets.jsx` | Hosts the core day-override sheet, calendar, and workout-start lifecycle. | Delegates day-assignment, day-note, dated-activity, and scheduled-workout sheet content to `frontend/src/extended/sheets/ActivityPlanning.jsx`; delegates optional sport/recovery rows to `frontend/src/extended/sheets/DayOverrideActivities.jsx`. |
-| `frontend/src/views/Home.jsx` | Hosts the Home page and core workout actions. | Uses the Extended Home calendar and sport/recovery planning/statistics helpers under `frontend/src/extended/`. |
-| `frontend/src/views/Plan.jsx` | Hosts strength routines and the weekly schedule. | Reads sport weekday assignments from `frontend/src/extended/lib/sport-plan.js`. |
-| `frontend/src/views/Stats.jsx` | Hosts core training statistics. | Embeds Extended sport and recovery statistics and their date-period helper from `frontend/src/extended/`. |
-| `frontend/src/views/History.jsx` | Hosts the chronological history view. | Reads the shared session-period helper from `frontend/src/extended/lib/session-stats-period.js`. |
+| `frontend/src/views/Home.jsx` | Owns date selection, strength-workout planning, and navigation. | Uses `frontend/src/extended/components/HomeExtension.jsx` for selected-day sport/recovery data, rows, the calendar adapter, and the sport summary. |
+| `frontend/src/views/Plan.jsx` | Hosts strength routines and the weekly schedule. | Uses `frontend/src/extended/components/PlanExtension.jsx` for logged sport lookup, weekday summaries, and sport-row rendering. |
+| `frontend/src/views/Stats.jsx` | Hosts core training statistics and strength-session/month-location totals. | Uses `frontend/src/extended/components/StatsExtension.jsx` for sport/recovery month totals and the statistics panels. |
+| `frontend/src/views/History.jsx` | Hosts pagination, strength rows, and the chronological history view. | Uses `frontend/src/extended/lib/history-rows.js` and `frontend/src/extended/components/HistoryExtension.jsx` for timeline aggregation and sport/recovery rows and actions. |
 
 ## State and sync integration — deliberately deferred
 
