@@ -16,3 +16,11 @@ test('uses the regional Extended translation for Brazilian Portuguese', async ()
 
   expect(t('Sport Statistics')).toBe('Estatísticas esportivas')
 })
+
+test('applies declared overrides to upstream messages', async () => {
+  await setLang('zh')
+  expect(t('Log an activity')).toBe('记录运动')
+
+  await setLang('zh-TW')
+  expect(t('Log an activity')).toBe('記錄運動')
+})

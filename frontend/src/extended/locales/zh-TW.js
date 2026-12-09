@@ -106,7 +106,8 @@ export default {
   "Choose exercises with your doctor or physical therapist.": "請與醫師或物理治療師一起選擇動作。",
   "Stretching and mobility": "伸展與活動度",
   "Strengthening": "肌力訓練",
+}
 
-  // Deliberate overrides of upstream translations.
+export const overrides = {
   "Log an activity": "記錄運動",
 }

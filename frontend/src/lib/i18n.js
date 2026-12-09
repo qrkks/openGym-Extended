@@ -18,7 +18,7 @@ export {
 // Vite code-splits locale, instruction and exercise-name packs via import.meta.glob. They are
 // lazy, so the production bundle ships English only until another language is selected.
 const localePacks = import.meta.glob('../locales/*.js')
-const extendedLocalePacks = import.meta.glob('../extended/locales/*.js', { import: 'default' })
+const extendedLocalePacks = import.meta.glob('../extended/locales/*.js')
 
 async function loadDictionary(lang) {
   const [core, extended, extendedPortuguese] = await Promise.all([
@@ -26,7 +26,14 @@ async function loadDictionary(lang) {
     extendedLocalePacks['../extended/locales/' + lang + '.js']?.().catch(() => null),
     lang === 'pt-BR' && extendedLocalePacks['../extended/locales/pt.js']?.().catch(() => null),
   ])
-  return { ...core?.default, ...extendedPortuguese, ...core?.PT_BR_OVERRIDES, ...extended }
+  return {
+    ...extendedPortuguese?.default,
+    ...extended?.default,
+    ...core?.default,
+    ...extendedPortuguese?.overrides,
+    ...core?.PT_BR_OVERRIDES,
+    ...extended?.overrides,
+  }
 }
 const instrPacks = import.meta.glob('../instr/*.js')
 const exerciseNamePacks = import.meta.glob('../exercise-names/*.js')
