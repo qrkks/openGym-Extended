@@ -36,8 +36,7 @@ import { groupRoutines, folderOpen, setFolderOpen } from '../lib/routine-folders
 import { isFavRoutine } from '../lib/routine-favs.js'
 import { routineFromWorkoutSheet } from '../components/RoutineFromWorkout.jsx'
 import { routineSources } from '../lib/session-routines.js'
-import { activitiesOf, SPORT_ICON, SPORT_LABEL } from '../lib/activities.js'
-import { sportsOnWeekday } from '../extended/lib/sport-plan.js'
+import { createPlanScheduleSlots, PlanDayItems } from '../extended/adapters/plan.js'
 
 // Plan has two views (v1.3.11): Schedule (how you train, and when) and Routines (what you
 // train). The last one you looked at comes back: a per-device convenience, never synced, so it
@@ -299,7 +298,7 @@ function Schedule({ S, update, nav, mode }) {
   const todayDow = new Date(today + 'T12:00:00').getDay()
   const weekStart = startOfWeek(today, ws)
   const first = isoOf(weekStart)
-  const loggedSports = new Set(activitiesOf(S).filter(a => a.d >= first && a.d <= today).map(a => a.d + ':' + a.sport))
+  const scheduleSlots = createPlanScheduleSlots(S, first, today)
   const loggedRoutines = new Set((S.workouts || []).filter(w => w.d >= first && w.d <= today)
     .flatMap(w => (Array.isArray(w.routineIds) ? w.routineIds : [w.routineId]).map(id => w.d + ':' + id)))
   const routineOf = id => S.routines.find(x => x.id === id)
@@ -307,25 +306,22 @@ function Schedule({ S, update, nav, mode }) {
   // One weekday: what is on it at a glance, and a tap to change it (dayAssignSheet picks one
   // routine, several for a combined day, or a rest day).
   const dayRow = (d, rs = dayRoutines(d)) => {
-    const sports = sportsOnWeekday(S, d)
     const date = new Date(weekStart)
     date.setDate(weekStart.getDate() + weekDayOffset(d, ws))
     const iso = isoOf(date)
-    const title = rs.length ? deriveSessionName(rs.map(r => r.name)) : t(sports.length ? 'Sport' : 'Rest day')
+    const extensionDay = scheduleSlots.day(d, iso)
+    const title = rs.length ? deriveSessionName(rs.map(r => r.name)) : (extensionDay.title ?? t('Rest day'))
     const strengthDone = rs.length > 0 && rs.every(r => loggedRoutines.has(iso + ':' + r.id))
-    const items = sports.map(sport => ({ sport, name: t(SPORT_LABEL[sport]), done: loggedSports.has(iso + ':' + sport) }))
     const withStatus = (name, done) => done ? name + ' · ' + t('Done') : name
-    const label = [t(DAYN[d]), ...(strengthDone || (sports.length && rs.length) ? [withStatus(title, strengthDone)] : []),
-      ...items.map(({ name, done }) => withStatus(name, done))].join(', ')
+    const label = [t(DAYN[d]), ...(strengthDone || (extensionDay.hasSports && rs.length) ? [withStatus(title, strengthDone)] : []),
+      ...extensionDay.items.map(({ name, done }) => withStatus(name, done))].join(', ')
     return <div key={d} className="item plan-day" data-day={d} aria-label={label} {...tappable(() => dayAssignSheet(d))}>
       <span className={'plan-day-n' + (d === todayDow ? ' today' : '')} aria-hidden="true">{t(DAYS[d])}</span>
-      <span className={'lrow-i' + (rs.length || sports.length ? '' : ' rest')}><Icon name={rs.length ? glyphOf(rs[0].emoji) : sports.length ? SPORT_ICON[sports[0]] : 'moon'} /></span>
+      <span className={'lrow-i' + (rs.length || extensionDay.hasSports ? '' : ' rest')}><Icon name={rs.length ? glyphOf(rs[0].emoji) : (extensionDay.icon ?? 'moon')} /></span>
       <div className="grow">
         <div className="tt">{title}</div>
-        {rs.length > 0 || !sports.length ? <div className="ss">{rs.length === 1 ? exCount(rs[0].ex.length) : rs.length ? routineCount(rs.length) : t('Tap to plan something')}</div> : null}
-        {items.map(({ sport, name, done }) => <span key={sport} className="plan-sport" data-sport={sport} data-done={done}>
-          <Icon name={done ? 'check' : SPORT_ICON[sport]} /><span>{name}</span>
-        </span>)}
+        {rs.length > 0 || !extensionDay.hasSports ? <div className="ss">{rs.length === 1 ? exCount(rs[0].ex.length) : rs.length ? routineCount(rs.length) : t('Tap to plan something')}</div> : null}
+        <PlanDayItems items={extensionDay.items} />
       </div>
       {strengthDone && <span className="tag" style={{ color: 'var(--green)' }}>{t('Done')}</span>}
       {rs.length > 0 && <MiniBodyMap routines={rs} body={S.body} tour="plan-body" />}
@@ -335,7 +331,7 @@ function Schedule({ S, update, nav, mode }) {
   // Beside a loop, a weekday shows only what it adds to it: a routine that is in the loop already
   // is the loop's session, the same rule Home follows (effectiveRoutineIds, history.js).
   const extraRoutines = d => dayRoutines(d).filter(r => !seq.includes(r.id))
-  const fixedDays = weekOrder(ws).filter(d => editFixedDays || extraRoutines(d).length || sportsOnWeekday(S, d).length)
+  const fixedDays = weekOrder(ws).filter(d => editFixedDays || extraRoutines(d).length || scheduleSlots.hasItems(d))
   const doneCount = qv ? qv.items.filter(i => i.state === 'done').length : 0
   const stateWord = item => item.state === 'pinned' ? fmtDate(item.on, true)
     : { done: t('Done'), next: t('Up next'), later: t('Later') }[item.state]

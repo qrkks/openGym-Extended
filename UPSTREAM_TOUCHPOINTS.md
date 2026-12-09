@@ -1,34 +1,36 @@
 # Extended integration touchpoints
 
-This file records the boundary between upstream-owned openGym code and Extended-owned features. It is a maintenance map for future upstream syncs.
+Use this checklist when merging upstream into `qrkks/openGym-Extended`. The five shared profile fields stay at their existing paths. Changes inside `frontend/src/extended/` normally need review when an upstream dependency below changes or a regression test fails.
 
-The rule is to keep upstream-facing files small and explicit: upstream files should host or adapt Extended functionality, not contain its internal business logic.
+## Page integration
 
-## UI integration points
+Each host imports one page-local adapter under `frontend/src/extended/adapters/`. These are static entries. Home and Plan can load independently of the lazy Stats and History routes. The adapters bind the slots and callbacks. The feature components and `extended/lib/` own sport, recovery, and scheduling rules.
 
-| Upstream path | Current responsibility | Extended boundary |
+| Core host | Integration entry and placement | Core contract to check during a sync |
 | --- | --- | --- |
-| `frontend/src/sheets.jsx` | Hosts the core day-override sheet, calendar, and workout-start lifecycle. | Keeps day notes and strength assignment. Delegates sport assignment, dated activities, and the scheduled-workout editor to `frontend/src/extended/sheets/ActivityPlanning.jsx`; delegates optional sport/recovery rows to `frontend/src/extended/sheets/DayOverrideActivities.jsx`. |
-| `frontend/src/views/Home.jsx` | Hosts the Home page and core workout actions. | Uses the Extended Home calendar and sport/recovery planning/statistics helpers under `frontend/src/extended/`. |
-| `frontend/src/views/Plan.jsx` | Hosts strength routines and the weekly schedule. | Reads sport weekday assignments from `frontend/src/extended/lib/sport-plan.js`. |
-| `frontend/src/views/Stats.jsx` | Hosts core training statistics. | Embeds Extended sport and recovery statistics and their date-period helper from `frontend/src/extended/`. |
-| `frontend/src/views/History.jsx` | Hosts the chronological history view. | Reads the shared session-period helper from `frontend/src/extended/lib/session-stats-period.js`. |
+| `frontend/src/views/Home.jsx` | `homeSlots.Calendar`, `ScheduledWorkout`, `DayActivities`, and `SportSummary`. `useHomeActivityModel` gives the host the selected day's data and occupancy. | Keep date selection and regular workout ordering in Home. Preserve the `HomeWorkoutRow` props (`onOpen`, `action`, `className`, `children`), callbacks for day options and starting a workout, and active/saved `scheduledWorkoutId` links. Verify `/stats?focus=sport-statistics`. |
+| `frontend/src/views/Plan.jsx` | `createPlanScheduleSlots(state, first, today)` supplies a weekday model and a predicate for the fixed days in rotation view. `PlanDayItems` renders the sport rows alongside strength routines. | Preserve the local date and weekday computed from `weekStart`, the strength portion of the row and its accessible name, and `dayAssignSheet(day)`. |
+| `frontend/src/views/Stats.jsx` | `useStatsSlots(savedState, today, openPanel)` supplies the sport and recovery month tiles. `StatsPanels` displays both panels and receives the host's month-detail selection. | Supply saved state for session totals. Keep strength and workout-location totals in Stats. Preserve `sport-statistics` and `recovery-statistics` panel IDs, focus/scroll and period reset behavior, and the `/history?filter=strength&period=month` link. |
+| `frontend/src/views/History.jsx` | `extendedHistoryRows` adds chronological entries. The adapter supplies sport filter controls, the sport count, and keyed extended rows and actions. | Preserve the exported `historyRows` and its date ordering, `WorkoutRow` and `DayNoteRow`, the initial strength/month query handling, and pagination. The combined timeline still expects an ISO date in `row.d`. |
 
-## State and sync integration — deliberately deferred
+## Sheet and workout entry points from phase 1
 
-Extended data remains in the shared profile state. This refactor does not change those contracts.
-
-| Upstream path | Contract to preserve |
+| Core file | Integration and contract |
 | --- | --- |
-| `frontend/src/store/useStore.js` | Defaults, restored-state handling, offline guest data, and local/server restore behavior for Extended fields. |
-| `frontend/src/lib/sync-merge.js` | Stamped maps, deletion stamps, and multi-device conflict resolution for activities, recovery sessions, sport plans, dated activity plans, and scheduled workouts. |
+| `frontend/src/sheets.jsx` | Keeps day notes and strength assignment. `ActivityPlanning.jsx` supplies sport assignment, dated activities, and the scheduled-workout editor. `DayOverrideActivities.jsx` supplies the day sheet's schedule and log sections. Preserve `dayAssignSheet` and `dayNoteSheet`, the exercise picker/configurator and confirm callbacks, and the scheduled workout start and location lifecycle. |
+| `frontend/src/components/StartSheets.jsx`, `frontend/src/components/TabBar.jsx` | Consume the moved scheduled-workout and dated-activity helpers. Verify scheduled-session detection in day start, in-progress links, and the bottom tab bar. |
+
+## State and sync integration
+
+| Core file | Contract to check |
+| --- | --- |
+| `frontend/src/store/useStore.js` | Defaults, local and server restore, offline guest data, and reads of `activities`, `recoverySessions`, `sportPlan`, `scheduledWorkouts`, and `datedActivityPlan`. Keep the existing storage key, field layout, and training records. |
+| `frontend/src/lib/sync-merge.js` | Stamped maps, `_ts`, deletion stamps, and multi-device conflicts under the existing sync protocol. |
 | `frontend/src/lib/sync-changes.js` | Dirty-state detection and sign-out protection for Extended data. |
 
-## Refactoring rules
+## Review an upstream sync
 
-1. Keep Extended-owned components, sheet content, and business logic under `frontend/src/extended/`.
-2. Keep upstream files as thin hosts/adapters; avoid copying or rewriting upstream logic just to create a boundary.
-3. Extended modules must not import the monolithic `frontend/src/sheets.jsx`. Pass core actions as explicit callbacks or a small service object.
-4. UI extraction must not change the persisted state schema, sync protocol, or workout record format.
-5. Any future state namespace migration must include backward-compatible reads/migration and tests for offline data, backups, restore, and multi-device conflicts.
-6. Keep each extraction small enough to review against the corresponding upstream version independently.
+1. Start with conflicted paths and the Core contracts above. Review any upstream changes to routing, workout or day-sheet APIs, and shared row components before adapting the call sites.
+2. Run the Home, Plan, Stats, History, and day-sheet tests. Cover selecting dates, starting a one-off workout, sport completion on a weekday, month navigation, History filtering, and a restored legacy profile.
+3. Review the state and sync contracts when an upstream change touches these paths. A future move to `S.extended` requires compatible legacy reads and coverage for offline save, backup, restore, and multi-device conflicts.
+4. Pass Core sheet actions as callbacks. Keep new feature rules in Extended and reuse the host's existing components and state interfaces.
