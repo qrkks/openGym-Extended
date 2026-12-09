@@ -13,8 +13,8 @@ export function planDaySportInfo(state, weekday, iso, loggedSports) {
   const sports = sportsOnWeekday(state, weekday)
   return {
     hasSports: sports.length > 0,
-    title: t(sports.length ? 'Sport' : 'Rest day'),
-    icon: sports.length ? SPORT_ICON[sports[0]] : 'moon',
+    title: sports.length ? t('Sport') : null,
+    icon: SPORT_ICON[sports[0]],
     items: sports.map(sport => ({
       sport,
       name: t(SPORT_LABEL[sport]),

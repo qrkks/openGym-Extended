@@ -1,4 +1,4 @@
-import { t } from '../../lib/i18n.js'
+import { t, tn } from '../../lib/i18n.js'
 import { Button, SelectRow } from '../../components/ui.jsx'
 import Icon from '../../components/Icon.jsx'
 import { activitiesOf, SPORTS, SPORT_LABEL } from '../../lib/activities.js'
@@ -11,6 +11,18 @@ export function extendedHistoryRows(state) {
     ...recoverySessionsOf(state).map(session => ({ d: session.d, rec: session })),
     ...activitiesOf(state).map(activity => ({ d: activity.d, act: activity })),
   ]
+}
+
+export function historySports(rows, sport) {
+  const activities = rows.filter(row => row.act)
+  return {
+    total: activities.length,
+    rows: sport ? activities.filter(row => row.act.sport === sport) : activities,
+  }
+}
+
+export function HistorySportTotal({ count }) {
+  return <> {'·'} {tn('{0} sport session total', '{0} sport sessions total', count)}</>
 }
 
 export function HistoryRecoveryAction({ visible }) {
@@ -29,9 +41,9 @@ export function HistorySportFilter({ value, onChange }) {
     options={[{ value: '', label: t('All sports') }, ...SPORTS.map(sport => ({ value: sport, label: t(SPORT_LABEL[sport]) }))]} />
 }
 
-export function HistoryExtendedRow({ row }) {
-  if (row.rec) return <RecoveryRow r={row.rec} />
-  if (row.act) return <ActivityRow a={row.act} />
+export function renderHistoryExtensionRow(row) {
+  if (row.rec) return <RecoveryRow key={'rec-' + row.rec.id} r={row.rec} />
+  if (row.act) return <ActivityRow key={'act-' + row.act.id} a={row.act} />
   return null
 }
 

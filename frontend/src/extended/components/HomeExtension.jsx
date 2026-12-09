@@ -1,20 +1,17 @@
 import { useMemo } from 'react'
 import { t, tn } from '../../lib/i18n.js'
-import { fmtNum, weekKey } from '../../lib/format.js'
+import { exCount, fmtNum, weekKey } from '../../lib/format.js'
 import { activitiesOf, activityName, activityTotals, SPORT_ICON, SPORT_LABEL } from '../../lib/activities.js'
 import { datedActivitiesOn, plannedSportsOn } from '../lib/dated-activity-plan.js'
 import { recoveryOn, RECOVERY_ICON, RECOVERY_LABEL } from '../../lib/recovery-sessions.js'
 import { sportProgress } from '../lib/sport-statistics.js'
 import { scheduledWorkoutOf, completedScheduledWorkout } from '../lib/scheduled-workouts.js'
-import { sessionClock } from '../../lib/session-time.js'
+import { sessionClock, workoutTimeParts } from '../../lib/session-time.js'
 import { Row } from '../../components/ui.jsx'
 import CardHead from '../../components/CardHead.jsx'
 import Icon from '../../components/Icon.jsx'
-import HomeCalendar from './HomeCalendar.jsx'
 
-// The Home page keeps date selection and strength-workout planning. This adapter
-// supplies the Extended sport/recovery view model for whichever date is selected.
-export function useHomeExtension(state, selectedDay, today, weekStart) {
+export function useHomeActivityModel(state, selectedDay, today, weekStart) {
   const scheduled = scheduledWorkoutOf(state, selectedDay)
   const scheduledDone = completedScheduledWorkout(state, scheduled)
   const activities = useMemo(() => activitiesOf({ activities: state.activities }), [state.activities])
@@ -43,12 +40,22 @@ export function useHomeExtension(state, selectedDay, today, weekStart) {
 
   return {
     scheduled, scheduledDone, activities, dayActivities, pendingSports, hasSport,
-    dayRecovery, pendingRecovery, hasRecovery, sport, sportsByCount,
+    dayRecovery, pendingRecovery, hasRecovery, hasActivities: hasSport || hasRecovery, sport, sportsByCount,
   }
 }
 
-export function HomeCalendarExtension({ state, today, selectedDay, activities, onDay }) {
-  return <HomeCalendar state={state} today={today} selectedDay={selectedDay} activities={activities} onDay={onDay} />
+export function HomeScheduledWorkout({ scheduled, completed, isToday, activeScheduledId, WorkoutRow, onOpen, onStart }) {
+  if (!scheduled || (isToday && activeScheduledId === scheduled.id)) return null
+  const exerciseCount = exCount(scheduled.ex.length)
+  return <div className="home-scheduled-workout">
+    {isToday && !completed ? <WorkoutRow className="home-one-off" onOpen={onOpen}
+      action={<button type="button" className="tag acc home-day-action" onClick={onStart}>{t('Start')}</button>}>
+      <span className="lrow-i"><Icon name="dumbbell" /></span>
+      <span className="grow"><span className="ttl">{scheduled.name}</span><span className="ss">{exerciseCount}</span></span>
+    </WorkoutRow> : <Row icon={completed ? 'checkCircle' : 'dumbbell'} title={scheduled.name}
+      subtitle={completed ? [...workoutTimeParts(completed), exerciseCount].join(' · ') : exerciseCount}
+      value={t(completed ? 'Done' : 'Planned')} onClick={onOpen} />}
+  </div>
 }
 
 export function HomeSelectedDayActivities({ view, selectedDay, today, onOpenDayMenu, onPlannedActivityOptions }) {

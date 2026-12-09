@@ -16,7 +16,7 @@ import { nameIn } from '../lib/a11y-name.js'
 import { lifetimeTotals, likenessOf } from '../lib/lifetime.js'
 import { LB_KG } from '../lib/units.js'
 import CardioWeekCard from '../components/CardioWeek.jsx'
-import { useStatsExtension, StatsExtensionPanels } from '../extended/components/StatsExtension.jsx'
+import { StatsPanels, useStatsSlots } from '../extended/adapters/stats.js'
 import { isInSessionMonth } from '../lib/session-stats-period.js'
 import { workoutLocationOf } from '../lib/workout-location.js'
 import { bwSheet, goalSheet, calendarSheet, dayOverrideSheet, workoutDetailSheet, exerciseHistorySheet, WorkoutRow, bwDeltaColor, weighInsSheet } from '../sheets.jsx'
@@ -644,7 +644,7 @@ export default function Stats() {
   const workouts = S.workouts
   // The month overview counts saved sessions, as History does. Progression metrics use countedS.
   const today = todayISO()
-  const { recoverySessions, monthSports, monthRecovery } = useStatsExtension(logS, today)
+  const { recoverySessions, monthTiles } = useStatsSlots(logS, today, openMonthDetail)
   let monthWorkouts = 0
   const monthDaysByLocation = { gym: new Set(), home: new Set() }
   for (const workout of logged) {
@@ -655,8 +655,7 @@ export default function Stats() {
   }
   const monthStats = [
     { label: 'Strength training', icon: 'dumbbell', count: monthWorkouts, open: () => nav('/history?filter=strength&period=month') },
-    { label: 'Sport', icon: 'figureRun', count: monthSports, open: () => openMonthDetail('sport-statistics') },
-    { label: 'Recovery', icon: 'sparkles', count: monthRecovery, open: () => openMonthDetail('recovery-statistics') },
+    ...monthTiles,
   ]
   const lifetime = lifetimeVolume(S)
   const totals = useMemo(() => lifetimeTotals(S), [S.workouts]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -997,8 +996,7 @@ export default function Stats() {
         </dl>
       </div>
     </section>
-    <StatsExtensionPanels activities={S.activities} recoverySessions={recoverySessions}
-      weekStart={S.weekStart} monthDetail={monthDetail} />
+    <StatsPanels state={S} recoverySessions={recoverySessions} monthDetail={monthDetail} />
 
     <Arranged page="stats" S={S} items={[
       { id: 'totals', node: <div className={'kpis kpis-training' + (bodyOn ? ' two' : '')} data-tour="stats-tiles">

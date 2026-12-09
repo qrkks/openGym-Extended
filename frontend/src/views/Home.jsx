@@ -7,7 +7,7 @@ import { effectiveRoutines, nextTrainingDay, lastBW } from '../lib/history.js'
 import { streakInfo } from '../lib/streak.js'
 import { StreakFlame, StreakMeta, StreakParty } from '../components/Streak.jsx'
 import { StreakRuleWelcome } from '../components/StreakRule.jsx'
-import { fmtNum, fmtDate, todayISO, weekStartOf, exCount, DAYN } from '../lib/format.js'
+import { fmtNum, fmtDate, todayISO, weekStartOf, DAYN } from '../lib/format.js'
 import { t, tn, dateLocale } from '../lib/i18n.js'
 import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, starterPlanSheet, bwDeltaColor, weighInsSheet, startScheduledWorkout, plannedActivityOptionsSheet, workoutDetailSheet } from '../sheets.jsx'
 import { startOrPreview, startPickerSheet } from '../components/StartSheets.jsx'
@@ -17,7 +17,7 @@ import LineChart from '../components/LineChart.jsx'
 import Icon from '../components/Icon.jsx'
 import CardHead from '../components/CardHead.jsx'
 import QueueRow from '../components/QueueRow.jsx'
-import { useHomeExtension, HomeCalendarExtension, HomeSelectedDayActivities, HomeSportSummary } from '../extended/components/HomeExtension.jsx'
+import { homeSlots, useHomeActivityModel } from '../extended/adapters/home.js'
 import MiniBodyMap from '../components/MiniBodyMap.jsx'
 import { queueOf, queueView, weekTally, pinState } from '../lib/queue.js'
 import { workoutsLeft } from '../lib/week-left.js'
@@ -73,8 +73,8 @@ export default function Home() {
   const selectDay = day => setPickedDay(day === todayKey ? null : day)
   const dayWorkouts = workoutsOn(S, selectedDay)
   const dayNote = dayNoteOf(S, selectedDay)
-  const homeExtension = useHomeExtension(S, selectedDay, todayKey, weekStartOf(S))
-  const { scheduled, scheduledDone, hasSport, hasRecovery } = homeExtension
+  const homeExtension = useHomeActivityModel(S, selectedDay, todayKey, weekStartOf(S))
+  const { scheduled, scheduledDone, hasActivities } = homeExtension
   // A weekday can hold several routines. `todayRoutines` is the whole day; `routine` is the
   // first, kept for the one-routine glyph. The derived session name joins them (§9).
   const todayRoutines = effectiveRoutines(S, todayKey)
@@ -157,7 +157,7 @@ export default function Home() {
     <div className="card">
       {/* A running programme (lib/programmes.js) wrote this week's plan: where it stands, one tap from its screen. */}
       {progChip && <button type="button" className="chip ichip prog-chip" onClick={() => nav('/plan/programmes')}><Icon name="calendar" /><span>{progChip}</span></button>}
-      <HomeCalendarExtension state={S} today={todayKey} selectedDay={selectedDay} activities={homeExtension.activities} onDay={selectDay} />
+      <homeSlots.Calendar state={S} today={todayKey} selectedDay={selectedDay} activities={homeExtension.activities} onDay={selectDay} />
       <section id="home-day-list" data-selected-date={selectedDay}>
         <button type="button" className="home-day-heading row between" aria-haspopup="dialog"
           aria-label={[dayLabel, t('Day options')].join(', ')} onClick={openDayMenu}>
@@ -202,7 +202,7 @@ export default function Home() {
           <span className="grow">
             <span className="ttl">{S.active ? (editingSaved ? S.active.name : t('{0} (in progress)', S.active.name))
               : doneToday ? (doneToday.name ? t('{0} (done)', doneToday.name) : t('Workout done'))
-              : routine ? todayName : t(hasSport || hasRecovery ? 'No strength training' : 'Rest day')}
+              : routine ? todayName : t(hasActivities ? 'No strength training' : 'Rest day')}
               {todayOvr && routine && !doneToday ? ' · ' + t('rescheduled') : ''}</span>
             {!S.active && doneToday && <span className="ss">{workoutTimeParts(doneToday).join(' · ')}</span>}
             {next && !doneToday && <span className="ss">{t('Next session: {0}, {1}', t(DAYN[next.weekday]), next.routine.name)}</span>}
@@ -215,25 +215,15 @@ export default function Home() {
           {datedSessions.map(session => <Row key={session.ids.join('+')} icon={glyphOf(session.routines[0].emoji)}
             title={deriveSessionName(session.routines.map(r => r.name))} value={t('Planned')} onClick={openDayMenu} />)}
         </div>}
-        {scheduled && (!selectedIsToday || S.active?.scheduledWorkoutId !== scheduled.id) &&
-          <div className="home-scheduled-workout">
-            {selectedIsToday && !scheduledDone ? <HomeWorkoutRow className="home-one-off" onOpen={openDayMenu}
-              action={<button type="button" className="tag acc home-day-action" onClick={() => {
-                if (S.active) nav('/workout')
-                else startScheduledWorkout(todayKey)
-              }}>{t('Start')}</button>}>
-              <span className="lrow-i"><Icon name="dumbbell" /></span>
-              <span className="grow"><span className="ttl">{scheduled.name}</span><span className="ss">{exCount(scheduled.ex.length)}</span></span>
-            </HomeWorkoutRow> : <Row icon={scheduledDone ? 'checkCircle' : 'dumbbell'} title={scheduled.name}
-              subtitle={scheduledDone ? [...workoutTimeParts(scheduledDone), exCount(scheduled.ex.length)].join(' · ') : exCount(scheduled.ex.length)}
-              value={t(scheduledDone ? 'Done' : 'Planned')} onClick={openDayMenu} />}
-          </div>}
+        <homeSlots.ScheduledWorkout scheduled={scheduled} completed={scheduledDone} isToday={selectedIsToday}
+          activeScheduledId={S.active?.scheduledWorkoutId} WorkoutRow={HomeWorkoutRow}
+          onOpen={openDayMenu} onStart={() => S.active ? nav('/workout') : startScheduledWorkout(todayKey)} />
         {dayNote && <div className="home-day-rows"><Row icon="note" title={t('Day note')}
           subtitle={dayNoteLine(dayNote, t)} onClick={openDayMenu} /></div>}
-        <HomeSelectedDayActivities view={homeExtension} selectedDay={selectedDay} today={todayKey}
+        <homeSlots.DayActivities view={homeExtension} selectedDay={selectedDay} today={todayKey}
           onOpenDayMenu={openDayMenu}
           onPlannedActivityOptions={(type, kind) => plannedActivityOptionsSheet(selectedDay, type, kind)} />
-        {!selectedIsToday && !dayWorkouts.length && !datedSessions.length && !scheduled && !dayNote && !hasSport && !hasRecovery &&
+        {!selectedIsToday && !dayWorkouts.length && !datedSessions.length && !scheduled && !dayNote && !hasActivities &&
           <div className="home-day-rows"><Row icon="moon" title={t('Rest day')} accessory="chevron" onClick={openDayMenu} /></div>}
       </section>
       {rotating && <div className="home-rotation">
@@ -350,7 +340,7 @@ export default function Home() {
       // Motivation off: no streak card, but the weekly sets line it carried keeps a card of its own.
       : S.homeMuscleSets === true && <div className="card wsets-solo"><WeeklySetsHomeLine S={S} onOpen={() => nav('/stats?section=lifts')} /></div> },
     ]} />
-    <HomeSportSummary sport={homeExtension.sport} sportsByCount={homeExtension.sportsByCount}
+    <homeSlots.SportSummary sport={homeExtension.sport} sportsByCount={homeExtension.sportsByCount}
       motivation={on('motivation')} onOpenStats={() => nav('/stats?focus=sport-statistics')} />
     <CustomizeLink page="home" />
   </div>

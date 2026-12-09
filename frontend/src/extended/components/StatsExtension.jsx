@@ -13,11 +13,11 @@ export function useStatsExtension(saved, today) {
   return { recoverySessions, monthSports, monthRecovery }
 }
 
-export function StatsExtensionPanels({ activities, recoverySessions, weekStart, monthDetail }) {
+export function StatsExtensionPanels({ state, recoverySessions, monthDetail }) {
   return <>
-    <SportStatistics key={'sport-' + (monthDetail['sport-statistics'] || 0)} activities={activities} weekStart={weekStart}
+    <SportStatistics key={'sport-' + (monthDetail['sport-statistics'] || 0)} activities={state.activities} weekStart={state.weekStart}
       initialPeriod={monthDetail['sport-statistics'] ? 'month' : 'all'} />
-    <RecoveryStatistics key={'recovery-' + (monthDetail['recovery-statistics'] || 0)} sessions={recoverySessions} weekStart={weekStart}
+    <RecoveryStatistics key={'recovery-' + (monthDetail['recovery-statistics'] || 0)} sessions={recoverySessions} weekStart={state.weekStart}
       initialPeriod={monthDetail['recovery-statistics'] ? 'month' : 'all'} />
   </>
 }
