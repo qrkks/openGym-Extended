@@ -1,12 +1,17 @@
 import { t } from '../../lib/i18n.js'
 import { Button, SelectRow } from '../../components/ui.jsx'
 import Icon from '../../components/Icon.jsx'
-import { SPORTS, SPORT_LABEL } from '../../lib/activities.js'
+import { activitiesOf, SPORTS, SPORT_LABEL } from '../../lib/activities.js'
+import { recoverySessionsOf } from '../../lib/recovery-sessions.js'
 import { activitySheet, ActivityRow } from '../../components/ActivitySheet.jsx'
 import { recoverySheet, RecoveryRow } from '../../components/RecoverySheet.jsx'
-import { historyRows } from '../lib/history-rows.js'
 
-export { historyRows }
+export function extendedHistoryRows(state) {
+  return [
+    ...recoverySessionsOf(state).map(session => ({ d: session.d, rec: session })),
+    ...activitiesOf(state).map(activity => ({ d: activity.d, act: activity })),
+  ]
+}
 
 export function HistoryRecoveryAction({ visible }) {
   return visible && <button className="iconbtn" onClick={() => recoverySheet()}
@@ -15,11 +20,8 @@ export function HistoryRecoveryAction({ visible }) {
   </button>
 }
 
-export function HistoryLogActions({ onLogWorkout }) {
-  return <div className="history-log-actions">
-    <Button icon="plus" data-tour="history-add" onClick={onLogWorkout}>{t('Log a past workout')}</Button>
-    <Button icon="plus" onClick={() => activitySheet()}>{t('Log an activity')}</Button>
-  </div>
+export function HistoryLogActivity() {
+  return <Button icon="plus" onClick={() => activitySheet()}>{t('Log an activity')}</Button>
 }
 
 export function HistorySportFilter({ value, onChange }) {
@@ -33,8 +35,8 @@ export function HistoryExtendedRow({ row }) {
   return null
 }
 
-export function HistoryEmptyRecoveryAction({ visible }) {
-  return visible && <Button variant="ghost" icon="sparkles" onClick={() => recoverySheet()}>
+export function HistoryEmptyRecoveryAction() {
+  return <Button variant="ghost" icon="sparkles" onClick={() => recoverySheet()}>
     {t('Log recovery')}
   </Button>
 }

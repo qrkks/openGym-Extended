@@ -1,6 +1,6 @@
 import { activitiesOf, activityTotals } from '../../lib/activities.js'
 import { isoOf, weekKey } from '../../lib/format.js'
-import { sessionStatsRange } from './session-stats-period.js'
+import { sessionStatsRange } from '../../lib/session-stats-period.js'
 
 const previousWeek = key => {
   const day = new Date(key + 'T12:00:00')

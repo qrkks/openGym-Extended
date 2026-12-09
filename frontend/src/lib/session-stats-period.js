@@ -1,4 +1,4 @@
-import { weekKey } from '../../lib/format.js'
+import { weekKey } from './format.js'
 
 export function sessionStatsRange({ period, today, from, to, oldest, weekStart }) {
   if (period === 'custom') return { from, to }

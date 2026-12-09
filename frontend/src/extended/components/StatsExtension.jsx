@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { activityTotals } from '../../lib/activities.js'
 import { recoverySessionsOf } from '../../lib/recovery-sessions.js'
-import { isInSessionMonth } from '../lib/session-stats-period.js'
+import { isInSessionMonth } from '../../lib/session-stats-period.js'
 import SportStatistics from './SportStatistics.jsx'
 import RecoveryStatistics from './RecoveryStatistics.jsx'
 

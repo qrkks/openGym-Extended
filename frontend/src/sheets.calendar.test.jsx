@@ -6,7 +6,7 @@ import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { todayISO } from './lib/format.js'
 import { calendarSheet, finishWorkoutNow, logPastWorkoutSheet, startFlow, workoutDetailSheet } from './sheets.jsx'
-import HomeCalendar from './components/HomeCalendar.jsx'
+import HomeCalendar from './extended/components/HomeCalendar.jsx'
 import { bindUI } from './components/ui.jsx'
 
 bindUI(useUI)
