@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { EXDB } from './exercises-data.js'
 import V13_IDS from './catalogue-v13-ids.json' with { type: 'json' }
 import { checkName, stagedExercises } from '../../../scripts/de-name-rules.mjs'
@@ -17,8 +17,13 @@ const EXIDX = new Map(EXDB.map(exercise => [exercise.id, exercise]))
 const LEGACY_IDS = new Set(V13_IDS)
 const legacy = EXDB.filter(exercise => LEGACY_IDS.has(exercise.id))
 const catalogueNames = lang => {
-  const rows = JSON.parse(readFileSync(new URL(`../../../catalogue/i18n/${lang}.json`, import.meta.url), 'utf8'))
-  return Object.fromEntries(Object.entries(rows).filter(([, row]) => row.name).map(([id, row]) => [id, row.name]))
+  const names = file => {
+    const rows = JSON.parse(readFileSync(file, 'utf8'))
+    return Object.fromEntries(Object.entries(rows).filter(([, row]) => row.name).map(([id, row]) => [id, row.name]))
+  }
+  const base = new URL('../../../catalogue/i18n/' + lang + '.json', import.meta.url)
+  const extended = new URL('../../../catalogue/extended/i18n/' + lang + '.json', import.meta.url)
+  return { ...names(base), ...(existsSync(extended) ? names(extended) : {}) }
 }
 
 const MALE = /(?:^|[^\p{L}])male(?=$|[^\p{L}])/iu

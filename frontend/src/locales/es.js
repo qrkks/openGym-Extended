@@ -1,11 +1,5 @@
 // Spanish UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
-  // Sport Statistics
-  "Sport Statistics": "Estadísticas deportivas",
-  "All sports": "Todos los deportes",
-  "Training days": "Días de entrenamiento",
-  "Monthly": "Mensual",
-  "No sport activities in this period": "No hay actividades deportivas en este período",
   // --- What's new after an update, and the update nudge ---
   "New in {0}": "Novedades de la {0}",
   "Shake your phone in December and the snow goes wild, like a snow globe.": "Agita el móvil en diciembre y la nieve se vuelve loca, como en una bola de nieve.",
@@ -5934,18 +5928,6 @@ export default {
   "Preview on": "Vista previa en",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "un poco más corto",
-  "Shoulder and rotator cuff exercises": "Ejercicios para el hombro y el manguito rotador",
-  "Passive shoulder internal rotation": "Rotación interna pasiva del hombro",
-  "Trapezius strengthening": "Fortalecimiento del trapecio",
-  "Prone scapular setting": "Estabilización escapular boca abajo",
-  "Prone scapular retraction and protraction": "Retracción y protracción escapular boca abajo",
-  "Supine shoulder internal and external rotation": "Rotación interna y externa del hombro boca arriba",
-  "Weighted side-lying shoulder internal rotation": "Rotación interna del hombro de lado con peso",
-  "Bodyweight version in the library": "Hay una variante sin peso en la biblioteca",
-  "Not in the exercise library": "No está en la biblioteca de ejercicios",
-  "Choose exercises with your doctor or physical therapist.": "Elige los ejercicios con tu médico o fisioterapeuta.",
-  "Stretching and mobility": "Estiramientos y movilidad",
-  "Strengthening": "Fortalecimiento",
   "Devices": "Dispositivos",
   "Nothing connected": "Nada conectado",
   "Live": "En vivo",

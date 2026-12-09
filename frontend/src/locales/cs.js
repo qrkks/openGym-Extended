@@ -1,11 +1,5 @@
 // Czech UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
-  // Sport Statistics
-  "Sport Statistics": "Statistiky sportů",
-  "All sports": "Všechny sporty",
-  "Training days": "Tréninkové dny",
-  "Monthly": "Měsíčně",
-  "No sport activities in this period": "V tomto období nejsou žádné sportovní aktivity",
   // --- What's new after an update, and the update nudge ---
   "New in {0}": "Novinky ve {0}",
   "Shake your phone in December and the snow goes wild, like a snow globe.": "Zatřes v prosinci telefonem a sníh se rozběsní jako ve sněžítku.",
@@ -5900,18 +5894,6 @@ export default {
   "Preview on": "Náhled na",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "kratší",
-  "Shoulder and rotator cuff exercises": "Cviky pro rameno a rotátorovou manžetu",
-  "Passive shoulder internal rotation": "Pasivní vnitřní rotace ramene",
-  "Trapezius strengthening": "Posilování trapézového svalu",
-  "Prone scapular setting": "Stabilizace lopatek vleže na břiše",
-  "Prone scapular retraction and protraction": "Pohyb lopatky k páteři a od ní vleže na břiše",
-  "Supine shoulder internal and external rotation": "Vnitřní a vnější rotace ramene vleže na zádech",
-  "Weighted side-lying shoulder internal rotation": "Vnitřní rotace ramene vleže na boku se zátěží",
-  "Bodyweight version in the library": "V knihovně je varianta bez zátěže",
-  "Not in the exercise library": "Není v knihovně cviků",
-  "Choose exercises with your doctor or physical therapist.": "Cviky vyberte se svým lékařem nebo fyzioterapeutem.",
-  "Stretching and mobility": "Protažení a mobilita",
-  "Strengthening": "Posilování",
   // Devices sheet (device link status)
   "Devices": "Zařízení",
   "Nothing connected": "Nic není připojeno",

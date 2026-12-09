@@ -2,6 +2,16 @@
 
 Use this checklist when merging upstream into `qrkks/openGym-Extended`. The five shared profile fields stay at their existing paths. Changes inside `frontend/src/extended/` normally need review when an upstream dependency below changes or a regression test fails.
 
+## Developing Extended features
+
+Develop new features under `frontend/src/extended/` and connect them through the existing static adapters. Core owns the page layout, workout lifecycle, storage, and sync.
+
+- Start with a slot listed below. For example, add an Extended statistics tile through the Stats adapter and keep its calculations and rendering in Extended.
+- Pass only the data and Core actions the feature needs. Reuse the current workout queries, sheet callbacks, and state operations so the feature follows the existing persistence and sync contracts.
+- When a feature needs a new Core capability, add the smallest slot or callback that supports it. Record the call site, inputs, and expected behavior in this checklist.
+- Review changes to Core training, persistence, or sync rules separately, with tests for the affected Core behavior.
+- Use static adapters for features shipped with Extended. Revisit runtime loading when plugins need independent installation or releases.
+
 ## Page integration
 
 Each host imports one page-local adapter under `frontend/src/extended/adapters/`. These are static entries. Home and Plan can load independently of the lazy Stats and History routes. The adapters bind the slots and callbacks. The feature components and `extended/lib/` own sport, recovery, and scheduling rules.

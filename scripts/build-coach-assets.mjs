@@ -24,6 +24,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readExerciseSources } from './catalogue/exercise-sources.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const core = join(root, 'api', 'coach', 'core');
@@ -40,11 +41,11 @@ const outputs = [];
   // 5,000 exercises (v1.4.0), the well-known core comes first: the 1,324 exercises openGym always
   // had, then the newer lifts, and stretches, mobility, yoga and the like last.
   const LATE = new Set(['stretching', 'mobility', 'yoga', 'pilates', 'rehab', 'combat']);
-  const catDir = join(root, 'catalogue', 'exercises');
+  const catDir = join(root, 'catalogue');
   const classic = new Set();
   try {
-    for (const f of readdirSync(catDir)) {
-      if (JSON.parse(readFileSync(join(catDir, f), 'utf8')).textSource === 'exercisedb') classic.add(f.slice(0, -5));
+    for (const exercise of readExerciseSources(catDir).exercises) {
+      if (exercise.textSource === 'exercisedb') classic.add(exercise.id);
     }
   } catch { /* no catalogue checked out: keep EXDB's order */ }
   const rank = e => (LATE.has(e.cat) ? 2 : classic.size && !classic.has(e.id) ? 1 : 0);

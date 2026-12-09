@@ -13,6 +13,51 @@ function git(...args) {
   return execFileSync('git', args, { encoding: 'utf8' }).trim()
 }
 
+function mergeReport(baseCommit, upstreamCommit) {
+  if (!commitId.test(baseCommit) || !commitId.test(upstreamCommit)) {
+    throw new Error('Merge preflight requires two full commit SHAs.')
+  }
+  const merge = spawnSync('git', [
+    'merge-tree', '--write-tree', '--name-only', '--no-messages', '-z', baseCommit, upstreamCommit,
+  ], { encoding: 'utf8' })
+  if (merge.status !== 0 && merge.status !== 1) {
+    throw new Error('Could not simulate the merge: ' + (merge.error?.message || merge.stderr.trim()))
+  }
+  const [tree, ...entries] = merge.stdout.split('\0')
+  if (!commitId.test(tree)) throw new Error('Git did not return the simulated merge tree.')
+  if (merge.status === 0) return 'Merge preflight passed. The Tests workflow checks the proposed merge.'
+  const files = [...new Set(entries.filter(Boolean))]
+  const shown = files.slice(0, 100)
+  const report = ['Merge preflight found conflicts in ' + files.length + ' file(s).', '', ...shown.map(file => '    ' + JSON.stringify(file))]
+  if (files.length > shown.length) report.push('', (files.length - shown.length) + ' additional paths omitted from this summary.')
+  const generatedCatalogue = file => /^(?:catalogue\/browse\/|frontend\/src\/(?:instr|exercise-names|exercise-desc)\/)/.test(file) ||
+    ['frontend/src/lib/exercises-data.js', 'frontend/src/lib/exercise-muscle-map.json',
+      'frontend/src/lib/catalogue-langs.js', 'api/coach/core/library-data.js'].includes(file)
+  if (files.some(generatedCatalogue)) {
+    report.push('', 'For generated catalogue files, resolve the source conflicts and run `node scripts/catalogue/build.mjs`.')
+  }
+  let excerptCount = 0
+  for (const file of shown) {
+    if (excerptCount === 5) break
+    if (generatedCatalogue(file)) continue
+    const blob = tree + ':' + file
+    const size = spawnSync('git', ['cat-file', '-s', blob], { encoding: 'utf8' })
+    if (size.status !== 0 || Number(size.stdout) > 2 * 1024 * 1024) continue
+    const read = spawnSync('git', ['cat-file', 'blob', blob], { encoding: 'utf8', maxBuffer: 2 * 1024 * 1024 })
+    if (read.status !== 0 || read.stdout.includes('\0')) continue
+    const lines = read.stdout.split(/\r?\n/)
+    const start = lines.findIndex(line => /^<{7,} /.test(line))
+    if (start < 0) continue
+    const end = lines.findIndex((line, index) => index > start && /^>{7,} /.test(line))
+    const last = end < 0 ? start + 12 : Math.min(end + 1, start + 12)
+    report.push('', 'Excerpt from ' + JSON.stringify(file) + ':', '',
+      ...lines.slice(start, last).map(line => '    ' + (line.length > 180 ? line.slice(0, 180) + ' …' : line)))
+    if (end >= last) report.push('    …')
+    excerptCount++
+  }
+  return report.join('\n')
+}
+
 function api(method, path, body) {
   const args = ['api', '--method', method, path]
   if (body) args.push('--input', '-')
@@ -113,7 +158,8 @@ async function sync() {
   const ancestor = git('merge-base', head.sha, sha)
   if (ancestor === sha) return `OpenGym ${tag} is already included in ${target}:${base}.`
   const count = git('rev-list', '--count', `${head.sha}..${sha}`)
-  if (dryRun) return `Would open a draft PR for ${tag} with ${count} new upstream commits.`
+  const preflight = mergeReport(head.sha, sha)
+  if (dryRun) return `Would open a draft PR for ${tag} with ${count} new upstream commits.\n\n${preflight}`
 
   publishBranch(branch, sha)
   const [existing] = prsFor(branch)
@@ -130,14 +176,19 @@ async function sync() {
       `- [上游发布说明](https://github.com/${upstream}/releases/tag/${tag})`,
       `- [上游的代码变更](https://github.com/${upstream}/compare/${ancestor}...${sha})`,
       '',
+      preflight,
+      '',
       '请先处理合并冲突，审查工作流和发布配置的变更，再运行 Extended 的测试。评审通过后使用 merge commit，保留上游提交历史。',
     ].join('\n'),
   })
-  return `Created ${pr.html_url}`
+  return `Created ${pr.html_url}\n\n${preflight}`
 }
 
 try {
-  const summary = await sync()
+  const args = process.argv.slice(2)
+  const summary = args[0] === '--preflight'
+    ? mergeReport(args[1] || '', args[2] || '')
+    : await sync()
   console.log(summary)
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + '\n')
 } catch (error) {

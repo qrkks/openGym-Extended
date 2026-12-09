@@ -1,17 +1,5 @@
 // Russian UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
-  // Sport Statistics
-  "{0} sport sessions": {"one":"{0} спортивная тренировка","few":"{0} спортивные тренировки","many":"{0} спортивных тренировок"},
-  "{0} sport sessions this week": {"one":"{0} спортивная тренировка на этой неделе","few":"{0} спортивные тренировки на этой неделе","many":"{0} спортивных тренировок на этой неделе"},
-  "{0} sport sessions total": {"one":"Всего {0} спортивная тренировка","few":"Всего {0} спортивные тренировки","many":"Всего {0} спортивных тренировок"},
-  "Sport streak: {0} weeks": {"one":"Спорт подряд: {0} неделя","few":"Спорт подряд: {0} недели","many":"Спорт подряд: {0} недель"},
-  "Best: {0} weeks": {"one":"Рекорд: {0} неделя","few":"Рекорд: {0} недели","many":"Рекорд: {0} недель"},
-  "{0} recovery sessions": {"one":"{0} сеанс восстановления","few":"{0} сеанса восстановления","many":"{0} сеансов восстановления"},
-  "Sport Statistics": "Спортивная статистика",
-  "All sports": "Все виды спорта",
-  "Training days": "Дни тренировок",
-  "Monthly": "По месяцам",
-  "No sport activities in this period": "В этом периоде нет спортивных занятий",
   // --- What's new after an update, and the update nudge ---
   "New in {0}": "Новое в {0}",
   "Shake your phone in December and the snow goes wild, like a snow globe.": "Встряхните телефон в декабре, и снег закружится, как в снежном шаре.",
@@ -5944,18 +5932,6 @@ export default {
   "Preview on": "Предпросмотр на",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "чуть покороче",
-  "Shoulder and rotator cuff exercises": "Упражнения для плеча и ротаторной манжеты",
-  "Passive shoulder internal rotation": "Пассивная внутренняя ротация плеча",
-  "Trapezius strengthening": "Укрепление трапециевидной мышцы",
-  "Prone scapular setting": "Стабилизация лопаток лёжа на животе",
-  "Prone scapular retraction and protraction": "Сведение и разведение лопаток лёжа на животе",
-  "Supine shoulder internal and external rotation": "Внутренняя и наружная ротация плеча лёжа на спине",
-  "Weighted side-lying shoulder internal rotation": "Внутренняя ротация плеча лёжа на боку с отягощением",
-  "Bodyweight version in the library": "В библиотеке есть вариант без отягощения",
-  "Not in the exercise library": "Нет в библиотеке упражнений",
-  "Choose exercises with your doctor or physical therapist.": "Подберите упражнения с врачом или физиотерапевтом.",
-  "Stretching and mobility": "Растяжка и подвижность",
-  "Strengthening": "Укрепление",
   "Devices": "Устройства",
   "Nothing connected": "Ничего не подключено",
   "Live": "На связи",

@@ -1,18 +1,17 @@
 import assert from 'node:assert/strict'
-import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import * as core from '../../frontend/src/lib/i18n-core.js'
+import { validateCatalogue } from './validate.mjs'
 import { INSTR_LANGS } from '../../frontend/src/lib/i18n-core.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const id = '0025'
-const sources = fs.readdirSync(path.join(root, 'catalogue/exercises'))
-  .filter(file => /^\d{4,5}\.json$/.test(file))
-  .map(file => JSON.parse(fs.readFileSync(path.join(root, 'catalogue/exercises', file), 'utf8')))
-  .filter(exercise => !exercise.variantOf)
-const italianRows = JSON.parse(fs.readFileSync(path.join(root, 'catalogue/i18n/it.json'), 'utf8'))
+const { exercises, i18n, problems } = validateCatalogue(path.join(root, 'catalogue'))
+assert.deepEqual(problems, [])
+const sources = exercises.filter(exercise => !exercise.variantOf)
+const italianRows = i18n.it
 const italian = italianRows[id]
 
 test('Italian catalogue stays aligned and untranslated details fall back to English', async () => {

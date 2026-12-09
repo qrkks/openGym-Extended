@@ -1,0 +1,126 @@
+{
+  "0345": {
+    "description": "A face-down one-arm lateral raise on a stable raised surface. A light dumbbell loads the back of the shoulder and upper back.",
+    "instructions": [
+      "Lie face down on a stable flat bench with enough clearance for one arm to hang over the side.",
+      "Hold a light dumbbell and let the arm hang with the elbow nearly straight.",
+      "Raise the arm out to the side while keeping your chest supported and your shoulder away from your ear.",
+      "Lower the dumbbell with control, then finish the set and switch arms."
+    ]
+  },
+  "0863": {
+    "description": "A side-lying external rotation with a light dumbbell. Keeping the upper arm at your side isolates the movement at the shoulder.",
+    "instructions": [
+      "Lie on your opposite side on a stable bench or firm surface, with the working shoulder on top.",
+      "Hold a light dumbbell in the upper hand and bend that elbow about 90 degrees, close to your ribs.",
+      "With the forearm in front of your abdomen, rotate it upward while the elbow stays in place.",
+      "Stop before your trunk rolls back, then lower the dumbbell slowly.",
+      "Finish the set, then switch sides."
+    ]
+  },
+  "0988": {
+    "description": "A single-arm row using a band secured in front of you. Pull with the elbow close to your side to work the upper back.",
+    "instructions": [
+      "Secure an elastic band to a stable anchor around waist height.",
+      "Face the anchor with your feet about shoulder-width apart.",
+      "Take the band in one hand and step back until it has light tension.",
+      "Stand with soft knees and keep your trunk still.",
+      "Pull your elbow straight back beside your ribs, keeping your shoulder down.",
+      "Let the arm come forward slowly while keeping control of the band.",
+      "Complete the set, then switch arms."
+    ]
+  },
+  "11374": {
+    "description": "A side-lying stretch that uses your top hand to guide the lower shoulder into a gentle inward rotation.",
+    "instructions": [
+      "Lie on the side you want to stretch on a firm surface. Use a thin pillow if helpful.",
+      "Bring the lower upper arm in front of your chest and bend that elbow about 90 degrees.",
+      "Keep the lower shoulder supported and use the top hand to guide the forearm toward the surface.",
+      "Pause when you feel a light stretch at the back of the shoulder, without rolling your torso forward.",
+      "Ease off the pressure and return to the start before switching sides."
+    ]
+  },
+  "1793": {
+    "description": "A relaxed cross-body stretch for the back of the shoulder. Your other hand supports the upper arm.",
+    "instructions": [
+      "Stand or sit tall and let your shoulders settle.",
+      "Bring one arm across your chest at a comfortable height.",
+      "Support the upper arm just above the elbow with your other hand.",
+      "Draw the arm gently closer and hold without twisting your chest or shrugging.",
+      "Release gradually and switch sides."
+    ]
+  },
+  "4343": {
+    "description": "A one-arm overhead dumbbell extension for the back of the upper arm. Only the elbow needs to move.",
+    "instructions": [
+      "Stand evenly on both feet and bring a light dumbbell overhead with one hand.",
+      "Keep your upper arm beside your head and your ribs over your pelvis.",
+      "Bend the elbow to lower the dumbbell behind your head within a comfortable range.",
+      "Straighten the elbow smoothly to lift the dumbbell without arching your back.",
+      "Complete the set, then switch arms."
+    ]
+  },
+  "6438": {
+    "description": "With one hand on a stable surface, let your other arm hang and use small shifts of your body to create a relaxed shoulder swing.",
+    "instructions": [
+      "Set a hand on a sturdy table or countertop and hinge forward at the hips.",
+      "Let the other arm dangle with your shoulder and elbow loose.",
+      "Shift your weight gently so the hanging arm swings forward and back.",
+      "Repeat the small swing side to side, then make small circles in both directions.",
+      "Keep the swing easy and avoid actively lifting the hanging arm.",
+      "Stand upright before changing sides."
+    ]
+  },
+  "6757": {
+    "description": "A standing one-arm dumbbell curl that works the front of the upper arm. Keep the upper arm quiet as the elbow bends.",
+    "instructions": [
+      "Stand evenly on both feet with a light dumbbell in one hand.",
+      "Start with your palm facing forward and your upper arm close to your side.",
+      "Bend your elbow to bring the weight up in a controlled arc.",
+      "Keep your wrist steady and avoid leaning back or lifting your elbow forward.",
+      "Lower the dumbbell slowly until the arm is nearly straight.",
+      "Complete the set, then switch arms."
+    ]
+  },
+  "8360": {
+    "description": "An anchored band resists inward rotation at the shoulder while your elbow stays by your ribs.",
+    "instructions": [
+      "Secure a light resistance band to a stable anchor around elbow height.",
+      "Stand sideways with the working arm nearest the anchor. Bend that elbow and keep it close to your side.",
+      "Move the forearm across your abdomen without turning your trunk or shifting the elbow forward.",
+      "Control the band's pull as you return to the start.",
+      "Turn around and switch arms after the set."
+    ]
+  },
+  "8361": {
+    "description": "An anchored band resists outward rotation at the shoulder. Keep the upper arm close to your body throughout.",
+    "instructions": [
+      "Secure a light resistance band to a stable anchor around elbow height.",
+      "Stand sideways with the working arm away from the anchor. Bend that elbow and keep it close to your side.",
+      "Turn your forearm outward without turning your torso or letting the elbow drift away.",
+      "Guide the forearm back slowly as the band shortens.",
+      "Turn around and switch arms after the set."
+    ]
+  },
+  "8363": {
+    "description": "Standing band external rotation with the working elbow raised to shoulder height. The movement comes from the shoulder while the upper arm stays still.",
+    "instructions": [
+      "Fix a light resistance band to a stable anchor in front of you at shoulder height.",
+      "Lift the working upper arm out to the side and bend the elbow about 90 degrees.",
+      "Keep the elbow level with the shoulder as you rotate the forearm up.",
+      "Stop before your ribs flare or the elbow drops.",
+      "Lower slowly against the band and change arms after the set."
+    ]
+  },
+  "9181": {
+    "description": "A light stick lets the opposite hand guide the working shoulder into external rotation while the upper arm stays by your side.",
+    "instructions": [
+      "Stand tall with a light stick held horizontally in front of you.",
+      "Bend both elbows and keep the working elbow beside your ribs.",
+      "Use the other hand to push the stick sideways so the working forearm turns out.",
+      "Keep your trunk facing forward and the working shoulder relaxed.",
+      "Pause at a comfortable stretch, then guide the stick slowly back.",
+      "Change hands to repeat on the other side."
+    ]
+  }
+}

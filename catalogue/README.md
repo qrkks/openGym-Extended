@@ -21,6 +21,14 @@ The id is the exercise's permanent number. Workouts, routines and records store 
 never changed, reused or deleted.** A duplicate is fixed by improving one entry, not by removing
 the other.
 
+## Extended data
+
+Extended exercises live in `extended/exercises/` and their translations in `extended/i18n/`.
+Use `extended/exercise-overrides.json` when an upstream exercise needs an Extended-specific
+field value. The catalogue build combines these sources by ID and validates the result.
+Extended interface translations live in `frontend/src/extended/locales/`. Default exports
+fill missing keys. Use the named `overrides` export for intentional changes to upstream copy.
+
 ## Fixing an exercise
 
 Open `exercises/<id>.json` (the browse pages link straight to it) and press the pencil on GitHub.

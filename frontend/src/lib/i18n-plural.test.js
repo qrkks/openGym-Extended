@@ -4,6 +4,9 @@ import ru from '../locales/ru.js'
 import de from '../locales/de.js'
 import uk from '../locales/uk.js'
 import pl from '../locales/pl.js'
+import * as ruExtended from '../extended/locales/ru.js'
+import * as ukExtended from '../extended/locales/uk.js'
+import * as plExtended from '../extended/locales/pl.js'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -88,7 +91,10 @@ describe('tn() — plural forms from the pack', () => {
   it('gives every tn() key real one / few / many forms in ru, uk and pl (#365)', () => {
     const keys = tnKeys()
     expect(keys.length).toBeGreaterThan(20)
-    for (const [lang, pack] of [['ru', ru], ['uk', uk], ['pl', pl]]) {
+    for (const [lang, upstream, extended] of [
+      ['ru', ru, ruExtended], ['uk', uk, ukExtended], ['pl', pl, plExtended],
+    ]) {
+      const pack = { ...extended.default, ...upstream, ...extended.overrides }
       for (const k of keys) {
         expect(typeof pack[k], `${lang}: ${k}`).toBe('object')
         expect(Object.keys(pack[k]), `${lang}: ${k}`).toEqual(expect.arrayContaining(['one', 'few', 'many']))

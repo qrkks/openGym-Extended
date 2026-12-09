@@ -1,11 +1,5 @@
 // Turkish UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
-  // Sport Statistics
-  "Sport Statistics": "Spor istatistikleri",
-  "All sports": "Tüm sporlar",
-  "Training days": "Antrenman günleri",
-  "Monthly": "Aylık",
-  "No sport activities in this period": "Bu dönemde spor etkinliği kaydı yok",
   // --- What's new after an update, and the update nudge ---
   "New in {0}": "{0} sürümünde yeni",
   "Shake your phone in December and the snow goes wild, like a snow globe.": "Aralıkta telefonunu salla, kar tıpkı bir kar küresindeki gibi çılgına dönsün.",
@@ -5934,18 +5928,6 @@ export default {
   "Preview on": "Önizleme yeri",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "biraz daha kısa",
-  "Shoulder and rotator cuff exercises": "Omuz ve rotator manşet egzersizleri",
-  "Passive shoulder internal rotation": "Pasif omuz iç rotasyonu",
-  "Trapezius strengthening": "Trapez kasını güçlendirme",
-  "Prone scapular setting": "Yüzüstü kürek kemiğini sabitleme",
-  "Prone scapular retraction and protraction": "Yüzüstü kürek kemiğini geri ve ileri hareket ettirme",
-  "Supine shoulder internal and external rotation": "Sırtüstü omuz iç ve dış rotasyonu",
-  "Weighted side-lying shoulder internal rotation": "Yan yatarak ağırlıklı omuz iç rotasyonu",
-  "Bodyweight version in the library": "Kütüphanede ağırlıksız sürüm var",
-  "Not in the exercise library": "Egzersiz kütüphanesinde yok",
-  "Choose exercises with your doctor or physical therapist.": "Egzersizleri doktorunuz veya fizyoterapistinizle birlikte seçin.",
-  "Stretching and mobility": "Esneme ve hareketlilik",
-  "Strengthening": "Güçlendirme",
   "Devices": "Cihazlar",
   "Nothing connected": "Hiçbir şey bağlı değil",
   "Live": "Canlı",
