@@ -31,7 +31,7 @@ async function loadDictionary(lang) {
     ...extended?.default,
     ...core?.default,
     ...extendedPortuguese?.overrides,
-    ...core?.PT_BR_OVERRIDES,
+    ...(lang === 'pt-BR' && core?.PT_BR_OVERRIDES),
     ...extended?.overrides,
   }
 }
