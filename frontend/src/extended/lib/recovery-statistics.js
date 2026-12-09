@@ -1,5 +1,5 @@
-import { RECOVERY_KINDS } from './recovery-sessions.js'
-import { sessionStatsRange } from './session-stats-period.js'
+import { RECOVERY_KINDS } from '../../lib/recovery-sessions.js'
+import { sessionStatsRange } from '../../lib/session-stats-period.js'
 
 export function recoveryStatistics(saved, { period, today, from, to, kind, weekStart }) {
   const oldest = saved.at(-1)?.d
