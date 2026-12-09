@@ -1,11 +1,5 @@
 // Korean UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
-  // Sport Statistics
-  "Sport Statistics": "스포츠 통계",
-  "All sports": "모든 스포츠",
-  "Training days": "운동 일수",
-  "Monthly": "월별",
-  "No sport activities in this period": "이 기간에 기록된 스포츠 활동이 없습니다",
   // --- What's new after an update, and the update nudge ---
   "New in {0}": "{0}의 새로운 기능",
   "Shake your phone in December and the snow goes wild, like a snow globe.": "12월에 휴대폰을 흔들면 스노볼처럼 눈이 휘몰아쳐요.",
@@ -5934,18 +5928,6 @@ export default {
   "Preview on": "미리 볼 화면",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "조금 짧게",
-  "Shoulder and rotator cuff exercises": "어깨와 회전근개 운동",
-  "Passive shoulder internal rotation": "수동 어깨 내회전",
-  "Trapezius strengthening": "승모근 강화",
-  "Prone scapular setting": "엎드려 견갑골 고정하기",
-  "Prone scapular retraction and protraction": "엎드려 견갑골 모으기와 벌리기",
-  "Supine shoulder internal and external rotation": "바로 누워 어깨 내회전과 외회전",
-  "Weighted side-lying shoulder internal rotation": "옆으로 누워 중량을 들고 어깨 내회전",
-  "Bodyweight version in the library": "라이브러리에 중량 없는 버전이 있습니다",
-  "Not in the exercise library": "운동 라이브러리에 없음",
-  "Choose exercises with your doctor or physical therapist.": "의사 또는 물리치료사와 상의해 운동을 선택하세요.",
-  "Stretching and mobility": "스트레칭과 가동성",
-  "Strengthening": "근력 강화",
   "Devices": "기기",
   "Nothing connected": "연결된 기기 없음",
   "Live": "실시간",

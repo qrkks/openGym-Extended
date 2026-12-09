@@ -1,17 +1,5 @@
 // Ukrainian UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
-  // Sport Statistics
-  "{0} sport sessions": {"one":"{0} спортивне заняття","few":"{0} спортивні заняття","many":"{0} спортивних занять"},
-  "{0} sport sessions this week": {"one":"{0} спортивне заняття цього тижня","few":"{0} спортивні заняття цього тижня","many":"{0} спортивних занять цього тижня"},
-  "{0} sport sessions total": {"one":"Усього {0} спортивне заняття","few":"Усього {0} спортивні заняття","many":"Усього {0} спортивних занять"},
-  "Sport streak: {0} weeks": {"one":"Спорт поспіль: {0} тиждень","few":"Спорт поспіль: {0} тижні","many":"Спорт поспіль: {0} тижнів"},
-  "Best: {0} weeks": {"one":"Рекорд: {0} тиждень","few":"Рекорд: {0} тижні","many":"Рекорд: {0} тижнів"},
-  "{0} recovery sessions": {"one":"{0} сеанс відновлення","few":"{0} сеанси відновлення","many":"{0} сеансів відновлення"},
-  "Sport Statistics": "Спортивна статистика",
-  "All sports": "Усі види спорту",
-  "Training days": "Дні тренувань",
-  "Monthly": "За місяцями",
-  "No sport activities in this period": "У цьому періоді немає спортивних занять",
   // --- What's new after an update, and the update nudge ---
   "New in {0}": "Нове у {0}",
   "Shake your phone in December and the snow goes wild, like a snow globe.": "Струсніть телефон у грудні, і сніг закружляє, як у сніговій кулі.",
@@ -5937,18 +5925,6 @@ export default {
   "Preview on": "Попередній перегляд на",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "трохи коротше",
-  "Shoulder and rotator cuff exercises": "Вправи для плеча й ротаторної манжети",
-  "Passive shoulder internal rotation": "Пасивна внутрішня ротація плеча",
-  "Trapezius strengthening": "Зміцнення трапецієподібного м’яза",
-  "Prone scapular setting": "Стабілізація лопаток лежачи на животі",
-  "Prone scapular retraction and protraction": "Зведення й розведення лопаток лежачи на животі",
-  "Supine shoulder internal and external rotation": "Внутрішня й зовнішня ротація плеча лежачи на спині",
-  "Weighted side-lying shoulder internal rotation": "Внутрішня ротація плеча з обтяженням лежачи на боці",
-  "Bodyweight version in the library": "У бібліотеці є варіант без обтяження",
-  "Not in the exercise library": "Немає в бібліотеці вправ",
-  "Choose exercises with your doctor or physical therapist.": "Виберіть вправи разом з лікарем або фізіотерапевтом.",
-  "Stretching and mobility": "Розтягування й рухливість",
-  "Strengthening": "Зміцнення",
   "Devices": "Пристрої",
   "Nothing connected": "Нічого не підключено",
   "Live": "На зв’язку",

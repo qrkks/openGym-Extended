@@ -1,11 +1,5 @@
 // Bengali UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
-  // Sport Statistics
-  "Sport Statistics": "খেলাধুলার পরিসংখ্যান",
-  "All sports": "সব খেলা",
-  "Training days": "প্রশিক্ষণের দিন",
-  "Monthly": "মাসিক",
-  "No sport activities in this period": "এই সময়ে কোনো খেলাধুলার রেকর্ড নেই",
   // --- What's new after an update, and the update nudge ---
   "New in {0}": "{0}-এ নতুন",
   "Shake your phone in December and the snow goes wild, like a snow globe.": "ডিসেম্বরে ফোন ঝাঁকান, আর তুষার স্নো গ্লোবের মতো পাগলের মতো ঘুরবে।",
@@ -6013,18 +6007,6 @@ export default {
   "Preview on": "প্রিভিউ দেখুন",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "একটু কম সময়",
-  "Shoulder and rotator cuff exercises": "কাঁধ ও রোটেটর কাফের ব্যায়াম",
-  "Passive shoulder internal rotation": "কাঁধের প্যাসিভ ভেতরের ঘূর্ণন",
-  "Trapezius strengthening": "ট্র্যাপিজিয়াস পেশি শক্তিশালীকরণ",
-  "Prone scapular setting": "উপুড় হয়ে কাঁধের ফলক স্থির রাখা",
-  "Prone scapular retraction and protraction": "উপুড় হয়ে কাঁধের ফলক পেছনে ও সামনে নেওয়া",
-  "Supine shoulder internal and external rotation": "চিত হয়ে কাঁধ ভেতরে ও বাইরে ঘোরানো",
-  "Weighted side-lying shoulder internal rotation": "কাত হয়ে ওজনসহ কাঁধ ভেতরে ঘোরানো",
-  "Bodyweight version in the library": "লাইব্রেরিতে ওজন ছাড়া সংস্করণ আছে",
-  "Not in the exercise library": "ব্যায়ামের লাইব্রেরিতে নেই",
-  "Choose exercises with your doctor or physical therapist.": "ডাক্তার বা ফিজিওথেরাপিস্টের সঙ্গে ব্যায়াম বেছে নিন।",
-  "Stretching and mobility": "স্ট্রেচিং ও চলনশীলতা",
-  "Strengthening": "শক্তিশালীকরণ",
   "Devices": "ডিভাইস",
   "Nothing connected": "কিছুই সংযুক্ত নেই",
   "Live": "লাইভ",

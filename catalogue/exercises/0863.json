@@ -12,13 +12,13 @@
   "needs": [
     "bench"
   ],
-  "description": "A side-lying external rotation with a light dumbbell. Keeping the upper arm at your side isolates the movement at the shoulder.",
+  "description": "A side-lying rotation with a light dumbbell, turning the forearm upward with the elbow at the side. It strengthens the rotator cuff.",
   "instructions": [
-    "Lie on your opposite side on a stable bench or firm surface, with the working shoulder on top.",
-    "Hold a light dumbbell in the upper hand and bend that elbow about 90 degrees, close to your ribs.",
-    "With the forearm in front of your abdomen, rotate it upward while the elbow stays in place.",
-    "Stop before your trunk rolls back, then lower the dumbbell slowly.",
-    "Finish the set, then switch sides."
+    "Lie on your side on a flat bench with your upper arm against your side and your elbow bent 90 degrees.",
+    "Hold a dumbbell in your hand with your palm facing down.",
+    "Keeping your upper arm against your side, slowly rotate your forearm upward as far as possible.",
+    "Pause for a moment at the top, then slowly lower your forearm back down to the starting position.",
+    "Repeat for the desired number of repetitions, then switch sides."
   ],
   "femaleVariant": "3079",
   "textSource": "exercisedb"

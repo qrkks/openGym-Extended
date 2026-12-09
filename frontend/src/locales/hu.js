@@ -1,11 +1,5 @@
 // Hungarian UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
-  // Sport Statistics
-  "Sport Statistics": "Sportstatisztika",
-  "All sports": "Minden sportág",
-  "Training days": "Edzésnapok",
-  "Monthly": "Havonta",
-  "No sport activities in this period": "Ebben az időszakban nincs rögzített sporttevékenység",
   // --- What's new after an update, and the update nudge ---
   "New in {0}": "Újdonságok: {0}",
   "Shake your phone in December and the snow goes wild, like a snow globe.": "Rázd meg decemberben a telefonod, és megvadul a hó, mint egy hógömbben.",
@@ -5937,18 +5931,6 @@ export default {
   "Preview on": "Előnézet itt",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "kicsit rövidebben",
-  "Shoulder and rotator cuff exercises": "Váll- és rotátorköpeny-gyakorlatok",
-  "Passive shoulder internal rotation": "Passzív vállberotáció",
-  "Trapezius strengthening": "A csuklyásizom erősítése",
-  "Prone scapular setting": "Lapockastabilizálás hason fekve",
-  "Prone scapular retraction and protraction": "A lapocka közelítése és távolítása hason fekve",
-  "Supine shoulder internal and external rotation": "A váll be- és kirotációja háton fekve",
-  "Weighted side-lying shoulder internal rotation": "Vállberotáció oldalfekvésben, súllyal",
-  "Bodyweight version in the library": "Súly nélküli változat elérhető a gyakorlatok között",
-  "Not in the exercise library": "Nincs a gyakorlatok között",
-  "Choose exercises with your doctor or physical therapist.": "Válaszd ki a gyakorlatokat orvosoddal vagy gyógytornászoddal.",
-  "Stretching and mobility": "Nyújtás és mobilitás",
-  "Strengthening": "Erősítés",
   "Devices": "Eszközök",
   "Nothing connected": "Nincs csatlakoztatva semmi",
   "Live": "Élő",

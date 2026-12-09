@@ -1,11 +1,5 @@
 // Swedish UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
-  // Sport Statistics
-  "Sport Statistics": "Sportstatistik",
-  "All sports": "Alla sporter",
-  "Training days": "Träningsdagar",
-  "Monthly": "Månadsvis",
-  "No sport activities in this period": "Inga sportaktiviteter under den här perioden",
   // --- What's new after an update, and the update nudge ---
   "New in {0}": "Nytt i {0}",
   "Shake your phone in December and the snow goes wild, like a snow globe.": "Skaka telefonen i december så går snön bananas, som i en snöglob.",
@@ -5981,18 +5975,6 @@ export default {
   "Preview on": "Förhandsvisa på",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "kortare",
-  "Shoulder and rotator cuff exercises": "Övningar för axeln och rotatorkuffen",
-  "Passive shoulder internal rotation": "Passiv inåtrotation av axeln",
-  "Trapezius strengthening": "Stärkning av kappmuskeln",
-  "Prone scapular setting": "Stabilisering av skulderbladen i magläge",
-  "Prone scapular retraction and protraction": "Skulderbladet bakåt och framåt i magläge",
-  "Supine shoulder internal and external rotation": "Inåt- och utåtrotation av axeln i ryggläge",
-  "Weighted side-lying shoulder internal rotation": "Inåtrotation av axeln i sidoläge med vikt",
-  "Bodyweight version in the library": "En variant utan vikt finns i biblioteket",
-  "Not in the exercise library": "Finns inte i övningsbiblioteket",
-  "Choose exercises with your doctor or physical therapist.": "Välj övningar tillsammans med läkare eller fysioterapeut.",
-  "Stretching and mobility": "Stretch och rörlighet",
-  "Strengthening": "Styrkeövningar",
   "Devices": "Enheter",
   "Nothing connected": "Inget anslutet",
   "Live": "Live",

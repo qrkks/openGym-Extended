@@ -1,11 +1,5 @@
 // French UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
-  // Sport Statistics
-  "Sport Statistics": "Statistiques sportives",
-  "All sports": "Tous les sports",
-  "Training days": "Jours d’entraînement",
-  "Monthly": "Par mois",
-  "No sport activities in this period": "Aucune activité sportive sur cette période",
   // --- What's new after an update, and the update nudge ---
   "New in {0}": "Nouveau dans la {0}",
   "Shake your phone in December and the snow goes wild, like a snow globe.": "Secoue ton téléphone en décembre et la neige s’affole, comme dans une boule à neige.",
@@ -5934,18 +5928,6 @@ export default {
   "Preview on": "Aperçu sur",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "un peu plus court",
-  "Shoulder and rotator cuff exercises": "Exercices pour l’épaule et la coiffe des rotateurs",
-  "Passive shoulder internal rotation": "Rotation interne passive de l’épaule",
-  "Trapezius strengthening": "Renforcement du trapèze",
-  "Prone scapular setting": "Stabilisation des omoplates sur le ventre",
-  "Prone scapular retraction and protraction": "Rétraction et protraction de l’omoplate sur le ventre",
-  "Supine shoulder internal and external rotation": "Rotation interne et externe de l’épaule sur le dos",
-  "Weighted side-lying shoulder internal rotation": "Rotation interne de l’épaule sur le côté avec charge",
-  "Bodyweight version in the library": "Une version sans charge est disponible dans la bibliothèque",
-  "Not in the exercise library": "Absent de la bibliothèque d’exercices",
-  "Choose exercises with your doctor or physical therapist.": "Choisissez vos exercices avec votre médecin ou votre kinésithérapeute.",
-  "Stretching and mobility": "Étirements et mobilité",
-  "Strengthening": "Renforcement",
   "Devices": "Appareils",
   "Nothing connected": "Rien de connecté",
   "Live": "En direct",

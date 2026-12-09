@@ -131,6 +131,8 @@ jobs:
               - 'website/routines/**'
               - 'website/index.html'
               - 'catalogue/exercises/**'
+              - 'catalogue/extended/**'
+              - 'scripts/catalogue/exercise-sources.mjs'
               - 'api/coach/core/starter-plans.js'
               - 'api/coach/core/routine-library.js'
 

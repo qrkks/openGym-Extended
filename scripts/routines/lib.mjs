@@ -9,6 +9,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
+import { readExerciseSources } from '../catalogue/exercise-sources.mjs'
 
 export const SOURCES = ['starter', 'opengym', 'community']
 export const GOALS = ['strength', 'muscle', 'general', 'fatloss', 'endurance']
@@ -35,11 +36,7 @@ export const LEVEL_NAMES = { beginner: 'Beginner', intermediate: 'Intermediate',
 // secondaries, hold, needs, machine kind, and the exercise a female drawing belongs to.
 export function loadCatalogue(dir) {
   const ex = {}
-  for (const f of fs.readdirSync(path.join(dir, 'exercises'))) {
-    if (!f.endsWith('.json')) continue
-    const e = JSON.parse(fs.readFileSync(path.join(dir, 'exercises', f), 'utf8'))
-    ex[e.id] = liteOf(e)
-  }
+  for (const exercise of readExerciseSources(dir).exercises) ex[exercise.id] = liteOf(exercise)
   return catalogueFrom({ ex })
 }
 const liteOf = e => {

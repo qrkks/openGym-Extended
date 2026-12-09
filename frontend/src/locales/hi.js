@@ -1,11 +1,5 @@
 // Hindi UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
-  // Sport Statistics
-  "Sport Statistics": "खेल के आँकड़े",
-  "All sports": "सभी खेल",
-  "Training days": "प्रशिक्षण के दिन",
-  "Monthly": "मासिक",
-  "No sport activities in this period": "इस अवधि में कोई खेल गतिविधि दर्ज नहीं है",
   // --- What's new after an update, and the update nudge ---
   "New in {0}": "{0} में नया",
   "Shake your phone in December and the snow goes wild, like a snow globe.": "दिसंबर में फ़ोन हिलाइए और बर्फ़ बर्फ़ीले गोले की तरह झूम उठेगी।",
@@ -5934,18 +5928,6 @@ export default {
   "Preview on": "प्रीव्यू यहां",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "थोड़ा छोटा",
-  "Shoulder and rotator cuff exercises": "कंधे और रोटेटर कफ़ के व्यायाम",
-  "Passive shoulder internal rotation": "कंधे का निष्क्रिय आंतरिक घुमाव",
-  "Trapezius strengthening": "ट्रैपेज़ियस मांसपेशी को मज़बूत करना",
-  "Prone scapular setting": "पेट के बल लेटकर कंधे की हड्डियों को स्थिर करना",
-  "Prone scapular retraction and protraction": "पेट के बल लेटकर कंधे की हड्डी को पीछे और आगे ले जाना",
-  "Supine shoulder internal and external rotation": "पीठ के बल लेटकर कंधे का आंतरिक और बाहरी घुमाव",
-  "Weighted side-lying shoulder internal rotation": "करवट लेकर वज़न के साथ कंधे का आंतरिक घुमाव",
-  "Bodyweight version in the library": "बिना वज़न वाला रूप लाइब्रेरी में है",
-  "Not in the exercise library": "व्यायाम लाइब्रेरी में नहीं है",
-  "Choose exercises with your doctor or physical therapist.": "अपने डॉक्टर या फिज़ियोथेरेपिस्ट के साथ व्यायाम चुनें।",
-  "Stretching and mobility": "खिंचाव और गतिशीलता",
-  "Strengthening": "मज़बूती के व्यायाम",
   "Devices": "डिवाइस",
   "Nothing connected": "कुछ भी जुड़ा नहीं",
   "Live": "लाइव",

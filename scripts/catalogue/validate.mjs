@@ -8,6 +8,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { readExerciseSources } from './exercise-sources.mjs'
 
 const list = s => s.split(',').map(x => x.trim()).filter(Boolean)
 
@@ -39,22 +40,16 @@ const I18N_KEYS = ['name', 'description', 'instructions']
 
 export function validateCatalogue(dir) {
   const problems = []
-  const exercises = []
-  const exDir = path.join(dir, 'exercises')
-  const say = (file, msg) => problems.push(`${file}: ${msg}`)
+  const say = (file, msg) => problems.push(file + ': ' + msg)
+  const { exercises, sources } = readExerciseSources(dir, (file, message) => say('catalogue/' + file, message))
   const isText = s => typeof s === 'string' && s.trim() === s && s.length > 0
-  for (const f of fs.readdirSync(exDir).sort()) {
-    const file = 'catalogue/exercises/' + f
-    if (!/^\d{4,5}\.json$/.test(f)) { say(file, 'file name must be the exercise id, e.g. 0001.json'); continue }
-    let e
-    try { e = JSON.parse(fs.readFileSync(path.join(exDir, f), 'utf8')) } catch (err) { say(file, 'not valid JSON: ' + err.message); continue }
-    if (e.id !== f.slice(0, -5)) say(file, `"id" must be "${f.slice(0, -5)}"`)
-    for (const k of Object.keys(e)) if (!KEYS.includes(k)) say(file, `unknown field "${k}"`)
-    exercises.push(e)
+  for (const e of exercises) {
+    const file = 'catalogue/' + sources.get(e.id)
+    for (const k of Object.keys(e)) if (!KEYS.includes(k)) say(file, 'unknown field "' + k + '"')
     if (e.stillOnly != null) {
       if (e.stillOnly !== true || e.variantOf || e.femaleVariant || e.maleVariant)
         say(file, '"stillOnly" is true for an exercise with one illustration and no animation or figure variants')
-      const original = path.join(dir, '../frontend/public/exercise-media/still', f.replace(/\.json$/, '.webp'))
+      const original = path.join(dir, '../frontend/public/exercise-media/still', e.id + '.webp')
       if (!fs.existsSync(original)) say(file, 'missing illustration in frontend/public/exercise-media/still/')
     }
     if (e.variantOf) continue // a drawing of another exercise: no text of its own
@@ -96,7 +91,7 @@ export function validateCatalogue(dir) {
   }
   const ids = new Map(exercises.map(e => [e.id, e]))
   for (const e of exercises) {
-    const file = `catalogue/exercises/${e.id}.json`
+    const file = 'catalogue/' + sources.get(e.id)
     // A female drawing is either a hidden entry of this exercise ("variantOf") or, for two
     // exercises that both shipped before v1.4.0 and keep their own ids, the other one pointing back.
     const fem = e.femaleVariant && ids.get(e.femaleVariant)
@@ -107,29 +102,33 @@ export function validateCatalogue(dir) {
   const seen = new Map()
   for (const e of exercises) {
     if (e.variantOf || typeof e.name !== 'string') continue
-    if (seen.has(e.name) && e.textSource !== 'exercisedb') say(`catalogue/exercises/${e.id}.json`, `name "${e.name}" is already used by ${seen.get(e.name)}`)
+    if (seen.has(e.name) && e.textSource !== 'exercisedb') say('catalogue/' + sources.get(e.id), `name "${e.name}" is already used by ${seen.get(e.name)}`)
     else seen.set(e.name, e.id)
   }
 
   const i18n = {}
-  const i18nDir = path.join(dir, 'i18n')
-  for (const f of fs.readdirSync(i18nDir).filter(f => f.endsWith('.json')).sort()) {
-    const lang = f.slice(0, -5)
-    const file = 'catalogue/i18n/' + f
-    if (!LANGS.includes(lang)) { say(file, `unknown language, expected one of: ${LANGS.join(', ')}`); continue }
-    let rows
-    try { rows = JSON.parse(fs.readFileSync(path.join(i18nDir, f), 'utf8')) } catch (err) { say(file, 'not valid JSON: ' + err.message); continue }
-    for (const [id, r] of Object.entries(rows)) {
-      const ex = ids.get(id)
-      if (!ex || ex.variantOf) { say(file, `"${id}" is not an exercise id`); continue }
-      for (const k of Object.keys(r)) if (!I18N_KEYS.includes(k)) say(file, `"${id}": unknown field "${k}" (use ${I18N_KEYS.join(', ')})`)
-      if (r.name != null && !isText(r.name)) say(file, `"${id}".name must be text`)
-      if (r.description != null && typeof r.description !== 'string') say(file, `"${id}".description must be text`)
-      if (r.instructions != null && (!Array.isArray(r.instructions) || r.instructions.some(s => !isText(s)))) say(file, `"${id}".instructions must be a list of steps`)
+  for (const folder of ['i18n', 'extended/i18n']) {
+    const i18nDir = path.join(dir, folder)
+    if (folder !== 'i18n' && !fs.existsSync(i18nDir)) continue
+    for (const f of fs.readdirSync(i18nDir).filter(f => f.endsWith('.json')).sort()) {
+      const lang = f.slice(0, -5)
+      const file = 'catalogue/' + folder + '/' + f
+      if (!LANGS.includes(lang)) { say(file, `unknown language, expected one of: ${LANGS.join(', ')}`); continue }
+      let rows
+      try { rows = JSON.parse(fs.readFileSync(path.join(i18nDir, f), 'utf8')) } catch (err) { say(file, 'not valid JSON: ' + err.message); continue }
+      for (const [id, r] of Object.entries(rows)) {
+        const ex = ids.get(id)
+        if (!ex || ex.variantOf) { say(file, `"${id}" is not an exercise id`); continue }
+        for (const k of Object.keys(r)) if (!I18N_KEYS.includes(k)) say(file, `"${id}": unknown field "${k}" (use ${I18N_KEYS.join(', ')})`)
+        if (r.name != null && !isText(r.name)) say(file, `"${id}".name must be text`)
+        if (r.description != null && typeof r.description !== 'string') say(file, `"${id}".description must be text`)
+        if (r.instructions != null && (!Array.isArray(r.instructions) || r.instructions.some(s => !isText(s)))) say(file, `"${id}".instructions must be a list of steps`)
+        i18n[lang] ??= {}
+        i18n[lang][id] = { ...i18n[lang][id], ...r }
+      }
     }
-    i18n[lang] = rows
   }
-  return { exercises, i18n, problems }
+  return { exercises, sources, i18n, problems }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

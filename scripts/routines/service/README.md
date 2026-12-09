@@ -100,6 +100,8 @@ B=/routines-preview-7kq3m/            # production: /routines/
 node scripts/routines/build.mjs --out /tmp/rt/site --base $B --staging --lite /tmp/rt/ctx/catalogue-lite.json
 mkdir -p /tmp/rt/ctx/scripts/routines/service
 cp scripts/routines/lib.mjs /tmp/rt/ctx/scripts/routines/
+mkdir -p /tmp/rt/ctx/scripts/catalogue
+cp scripts/catalogue/exercise-sources.mjs /tmp/rt/ctx/scripts/catalogue/
 cp scripts/routines/service/server.mjs scripts/routines/service/Dockerfile /tmp/rt/ctx/scripts/routines/service/
 
 # To the VM, by tar (targeted: nothing else in docker-apps is touched)

@@ -18,6 +18,16 @@ export {
 // Vite code-splits locale, instruction and exercise-name packs via import.meta.glob. They are
 // lazy, so the production bundle ships English only until another language is selected.
 const localePacks = import.meta.glob('../locales/*.js')
+const extendedLocalePacks = import.meta.glob('../extended/locales/*.js', { import: 'default' })
+
+async function loadDictionary(lang) {
+  const [core, extended, extendedPortuguese] = await Promise.all([
+    localePacks['../locales/' + lang + '.js']?.().catch(() => null),
+    extendedLocalePacks['../extended/locales/' + lang + '.js']?.().catch(() => null),
+    lang === 'pt-BR' && extendedLocalePacks['../extended/locales/pt.js']?.().catch(() => null),
+  ])
+  return { ...core?.default, ...extendedPortuguese, ...core?.PT_BR_OVERRIDES, ...extended }
+}
 const instrPacks = import.meta.glob('../instr/*.js')
 const exerciseNamePacks = import.meta.glob('../exercise-names/*.js')
 const descPacks = import.meta.glob('../exercise-desc/*.js')
@@ -69,7 +79,7 @@ export async function setLang(l, showEn, enOnly) {
   // English waited three round trips before Home could draw.
   const pack = async (packs, key, fallback) => { try { return (await packs[key]()).default } catch (e) { return fallback } }
   const [dict, instr, exerciseNames] = await Promise.all([
-    base === 'en' ? {} : pack(localePacks, '../locales/' + base + '.js', {}),
+    base === 'en' ? {} : loadDictionary(base),
     base === 'en' || !INSTR_LANGS.includes(base) ? null : pack(instrPacks, '../instr/' + base + '.js', null),
     base === 'en' || !EXERCISE_NAME_LANGS.includes(base) ? null : pack(exerciseNamePacks, '../exercise-names/' + base + '.js', null),
   ])

@@ -6,6 +6,7 @@ FROM node:22-alpine
 RUN apk add --no-cache libwebp-tools
 WORKDIR /app
 COPY scripts/routines/lib.mjs scripts/routines/lib.mjs
+COPY scripts/catalogue/exercise-sources.mjs scripts/catalogue/exercise-sources.mjs
 COPY scripts/routines/service/server.mjs scripts/routines/service/server.mjs
 COPY catalogue-lite.json catalogue-lite.json
 ENV NODE_ENV=production PORT=8080 DATA_DIR=/data CATALOGUE=/app/catalogue-lite.json

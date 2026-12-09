@@ -1,17 +1,5 @@
 // Polish UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
-  // Sport Statistics
-  "{0} sport sessions": {"one":"{0} aktywność sportowa","few":"{0} aktywności sportowe","many":"{0} aktywności sportowych"},
-  "{0} sport sessions this week": {"one":"{0} aktywność sportowa w tym tygodniu","few":"{0} aktywności sportowe w tym tygodniu","many":"{0} aktywności sportowych w tym tygodniu"},
-  "{0} sport sessions total": {"one":"Łącznie {0} aktywność sportowa","few":"Łącznie {0} aktywności sportowe","many":"Łącznie {0} aktywności sportowych"},
-  "Sport streak: {0} weeks": {"one":"Seria sportowa: {0} tydzień","few":"Seria sportowa: {0} tygodnie","many":"Seria sportowa: {0} tygodni"},
-  "Best: {0} weeks": {"one":"Rekord: {0} tydzień","few":"Rekord: {0} tygodnie","many":"Rekord: {0} tygodni"},
-  "{0} recovery sessions": {"one":"{0} sesja regeneracji","few":"{0} sesje regeneracji","many":"{0} sesji regeneracji"},
-  "Sport Statistics": "Statystyki sportowe",
-  "All sports": "Wszystkie sporty",
-  "Training days": "Dni treningowe",
-  "Monthly": "Miesięcznie",
-  "No sport activities in this period": "Brak aktywności sportowych w tym okresie",
   // --- What's new after an update, and the update nudge ---
   "New in {0}": "Nowości w {0}",
   "Shake your phone in December and the snow goes wild, like a snow globe.": "Potrząśnij telefonem w grudniu, a śnieg oszaleje jak w śnieżnej kuli.",
@@ -5940,18 +5928,6 @@ export default {
   "Preview on": "Podgląd na",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "trochę krócej",
-  "Shoulder and rotator cuff exercises": "Ćwiczenia barku i stożka rotatorów",
-  "Passive shoulder internal rotation": "Bierna rotacja wewnętrzna barku",
-  "Trapezius strengthening": "Wzmacnianie mięśnia czworobocznego",
-  "Prone scapular setting": "Stabilizacja łopatek w leżeniu na brzuchu",
-  "Prone scapular retraction and protraction": "Cofanie i wysuwanie łopatki w leżeniu na brzuchu",
-  "Supine shoulder internal and external rotation": "Rotacja wewnętrzna i zewnętrzna barku w leżeniu na plecach",
-  "Weighted side-lying shoulder internal rotation": "Rotacja wewnętrzna barku w leżeniu bokiem z obciążeniem",
-  "Bodyweight version in the library": "W bibliotece jest wersja bez obciążenia",
-  "Not in the exercise library": "Brak w bibliotece ćwiczeń",
-  "Choose exercises with your doctor or physical therapist.": "Wybierz ćwiczenia z lekarzem lub fizjoterapeutą.",
-  "Stretching and mobility": "Rozciąganie i mobilność",
-  "Strengthening": "Wzmacnianie",
   "Devices": "Urządzenia",
   "Nothing connected": "Nic nie jest połączone",
   "Live": "Na żywo",

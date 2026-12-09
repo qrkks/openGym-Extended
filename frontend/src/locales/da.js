@@ -1,12 +1,6 @@
 // Danish UI strings. Keys are the English source strings (see lib/i18n.js).
 // Started by @jonasdkgit (#1039); the strings the app learnt since were filled in by the maintainer.
 export default {
-  // Sport Statistics
-  "Sport Statistics": "Sportsstatistik",
-  "All sports": "Alle sportsgrene",
-  "Training days": "Træningsdage",
-  "Monthly": "Månedligt",
-  "No sport activities in this period": "Ingen sportsaktiviteter i denne periode",
   // --- What's new after an update, and the update nudge ---
   "New in {0}": "Nyt i {0}",
   "Shake your phone in December and the snow goes wild, like a snow globe.": "Ryst telefonen i december, og sneen går amok, som i en snekugle.",
@@ -5874,18 +5868,6 @@ export default {
   "Preview on": "Forhåndsvisning på",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "lidt kortere",
-  "Shoulder and rotator cuff exercises": "Øvelser for skulder og rotatormanchet",
-  "Passive shoulder internal rotation": "Passiv indadrotation af skulderen",
-  "Trapezius strengthening": "Styrkelse af trapezmusklen",
-  "Prone scapular setting": "Stabilisering af skulderbladene i maveliggende",
-  "Prone scapular retraction and protraction": "Tilbagetrækning og fremføring af skulderbladet i maveliggende",
-  "Supine shoulder internal and external rotation": "Indad- og udadrotation af skulderen i rygliggende",
-  "Weighted side-lying shoulder internal rotation": "Indadrotation af skulderen i sideliggende med vægt",
-  "Bodyweight version in the library": "En version uden vægt findes i biblioteket",
-  "Not in the exercise library": "Findes ikke i øvelsesbiblioteket",
-  "Choose exercises with your doctor or physical therapist.": "Vælg øvelser sammen med din læge eller fysioterapeut.",
-  "Stretching and mobility": "Udspænding og mobilitet",
-  "Strengthening": "Styrkeøvelser",
   // Devices sheet (device link status)
   "Devices": "Enheder",
   "Nothing connected": "Intet forbundet",
