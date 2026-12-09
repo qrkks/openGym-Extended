@@ -138,14 +138,14 @@ import ShareWorkout from './components/ShareWorkout.jsx'
 import { streakInfo } from './lib/streak.js'
 import { streakWeeks } from './lib/streak-explain.js'
 import { gymNoteText, withGymNote } from './lib/journal.js'
-import { recoveryDays, recoveryOn, RECOVERY_KINDS, RECOVERY_ICON, RECOVERY_LABEL } from './lib/recovery-sessions.js'
-import { recoverySheet, RecoveryRow } from './components/RecoverySheet.jsx'
+import { recoveryDays } from './lib/recovery-sessions.js'
+import { recoverySheet } from './components/RecoverySheet.jsx'
 import { workoutTimeParts } from './lib/session-time.js'
-import { activityDays, activitiesOn, mergeImportedActivities, SPORT_ICON, SPORT_LABEL, SPORTS } from './lib/activities.js'
-import { activitySheet, ActivityRow } from './components/ActivitySheet.jsx'
-import { sportsOnWeekday, withPlannedSport } from './lib/sport-plan.js'
-import { datedActivitiesOn, plannedSportsOn, withDatedActivity } from './lib/dated-activity-plan.js'
-import { scheduledWorkoutOf, completedScheduledWorkout, withScheduledWorkout } from './lib/scheduled-workouts.js'
+import { activityDays, mergeImportedActivities } from './lib/activities.js'
+import { activitySheet } from './components/ActivitySheet.jsx'
+import { sportsOnWeekday } from './extended/lib/sport-plan.js'
+import { datedActivitiesOn, plannedSportsOn, withDatedActivity } from './extended/lib/dated-activity-plan.js'
+import { scheduledWorkoutOf, completedScheduledWorkout } from './extended/lib/scheduled-workouts.js'
 import { StreakSummary, StreakLegend, WeekMark, WeekNote } from './components/StreakCalendar.jsx'
 import { copyText } from './lib/clipboard.js'
 import { queueRemaining, pinState } from './lib/queue.js'
@@ -153,6 +153,8 @@ import { DAY_NOTE_TAGS, DAY_NOTE_LABEL, DAY_NOTE_ICON, dayNoteOf, dayNoteLine, c
 import { isOn } from './lib/modules.js'
 import { checkinMode, withForm, readForm, goLighter, canGoLighter, LIGHTER_KINDS } from './lib/daily-form.js'
 import { sleepHoursOn } from './lib/vitals.js'
+import { DATED_ACTIVITY_OPTIONS, DayAssignSports, openDatedActivitySheet, openScheduledWorkoutSheet } from './extended/sheets/ActivityPlanning.jsx'
+import { DayOverrideSchedule, DayOverrideActivityLog } from './extended/sheets/DayOverrideActivities.jsx'
 import DailyCheckin from './components/DailyCheckin.jsx'
 
 const S = () => useStore.getState().S
@@ -3619,8 +3621,6 @@ function DayOverride({ iso, close }) {
   const st = useStore(s => s.S)
   const today = todayISO()
   const workouts = workoutsOn(st, iso)
-  const scheduled = scheduledWorkoutOf(st, iso)
-  const scheduledDone = completedScheduledWorkout(st, scheduled)
   const hasOvr = st.dayPlan[iso] !== undefined
   // A fulfilled pin (a coach session pinned here and since done) reads as no override, as it does
   // everywhere else — the row to clear the leftover entry stays.
@@ -3642,10 +3642,6 @@ function DayOverride({ iso, close }) {
   // A note on a day off (#261, lib/day-notes.js): offered on today and past days with nothing
   // logged, kept in view on any day that already has one. Quiet on purpose: a row, not a button.
   const note = dayNoteOf(st, iso)
-  const recs = recoveryOn(st, iso)
-  const acts = activitiesOn(st, iso)
-  const pendingSports = plannedSportsOn(st, iso).filter(sport => !acts.some(a => a.sport === sport))
-  const pendingRecovery = datedActivitiesOn(st, iso, 'recovery').filter(kind => !recs.some(r => r.kind === kind))
   const canNote = !!note || (canNoteDay(iso) && !workouts.length)
   // The coach week's sessions still to do come first, in slot order: picking one here pins it
   // to this day — the same per-date override, read back by queueNext (lib/queue.js). A session
@@ -3675,17 +3671,10 @@ function DayOverride({ iso, close }) {
       {missed && <Button variant="primary" icon="checkCircle" onClick={logIt}>{t('Log this workout')}</Button>}
       <Button variant={missed ? 'tinted' : 'primary'} icon="shuffle" onClick={logFreestyle}>{t('Log a freestyle workout')}</Button>
     </div>}
-    {(scheduled || iso >= today) && <div style={{ display: 'grid', gap: 8, marginBottom: 14 }}>
-      {scheduled && <Row icon="dumbbell" title={scheduled.name} subtitle={exCount(scheduled.ex.length)}
-        accessory="chevron" value={scheduledDone ? t('Done') : undefined} onClick={() => scheduledWorkoutSheet(iso)} />}
-      {!scheduled && <Button variant="tinted" icon="plus" onClick={() => scheduledWorkoutSheet(iso)}>{t('Schedule a one-off workout')}</Button>}
-      {scheduled && !scheduledDone && iso === today && <Button icon="play" variant="tinted"
-        onClick={() => startScheduledWorkout(iso, close)}>{t('Start workout')}</Button>}
-      {iso >= today && <>
-        <Button variant="tinted" icon="figureRun" onClick={() => datedActivitySheet(iso, 'sport')}>{t('Schedule sport')}</Button>
-        <Button variant="tinted" icon="sparkles" onClick={() => datedActivitySheet(iso, 'recovery')}>{t('Schedule recovery')}</Button>
-      </>}
-    </div>}
+    <DayOverrideSchedule state={st} iso={iso} today={today}
+      onOpenScheduledWorkout={() => scheduledWorkoutSheet(iso)}
+      onStartScheduledWorkout={() => startScheduledWorkout(iso, close)}
+      onScheduleActivity={type => datedActivitySheet(iso, type)} />
     {workouts.length > 0 && <div className="list" style={{ marginBottom: 14 }}>
       {workouts.map(w => <WorkoutRow key={w.id} w={w} onClick={() => { close(); workoutDetailSheet(w) }} />)}
     </div>}
@@ -3698,34 +3687,8 @@ function DayOverride({ iso, close }) {
         <Icon name={note ? 'pencil' : 'plus'} className="chev" />
       </div>
     </div>}
-    {/* Activities on this day (lib/activities.js): a run, a match. Logged by hand here too. */}
-    {(acts.length > 0 || pendingSports.length > 0 || iso <= todayISO()) && <div className="day-note day-recov" style={{ marginBottom: 14 }}>
-      {acts.map(a => <ActivityRow key={a.id} a={a} showDate={false} />)}
-      {pendingSports.map(sport => <Row key={sport} icon={SPORT_ICON[sport]} title={t(SPORT_LABEL[sport])}
-        subtitle={t(iso > todayISO() ? 'Planned sport' : 'Record completion')}
-        accessory="chevron" onClick={iso > today
-          ? () => plannedActivityOptionsSheet(iso, 'sport', sport)
-          : () => { close(); activitySheet({ day: iso, sport, planned: true }) }} />)}
-      {iso <= todayISO() && <div className="item act-row" {...tappable(() => { close(); activitySheet({ day: iso }) })}>
-        <span className="lrow-i act-i" aria-hidden="true"><Icon name="figureRun" /></span>
-        <div className="grow"><div className="tt">{t('Log an activity')}</div><div className="ss">{t('A run, a ride, a match')}</div></div>
-        <Icon name="plus" className="chev" />
-      </div>}
-    </div>}
-    {/* Recovery sessions on this day (lib/recovery-sessions.js), and a way to log one on a past day or today. */}
-    {(recs.length > 0 || pendingRecovery.length > 0 || iso <= today) && <div className="day-note day-recov" style={{ marginBottom: 14 }}>
-      {recs.map(r => <RecoveryRow key={r.id} r={r} showDate={false} />)}
-      {pendingRecovery.map(kind => <Row key={kind} icon={RECOVERY_ICON[kind]} title={t(RECOVERY_LABEL[kind])}
-        subtitle={t(iso > today ? 'Planned recovery' : 'Record completion')}
-        accessory="chevron" onClick={iso > today
-          ? () => plannedActivityOptionsSheet(iso, 'recovery', kind)
-          : () => { close(); recoverySheet({ day: iso, kind }) }} />)}
-      {iso <= today && <div className="item rec-row" {...tappable(() => { close(); recoverySheet({ day: iso }) })}>
-        <span className="lrow-i rec-i" aria-hidden="true"><Icon name="sparkles" /></span>
-        <div className="grow"><div className="tt">{t('Log recovery')}</div><div className="ss">{t('Sauna, ice bath, massage, mobility')}</div></div>
-        <Icon name="plus" className="chev" />
-      </div>}
-    </div>}
+    <DayOverrideActivityLog state={st} iso={iso} today={today} close={close}
+      onPlannedActivityOptions={(type, kind) => plannedActivityOptionsSheet(iso, type, kind)} />
     {coach.length > 0 && <>
       <h4 className="sec" style={{ marginTop: 0 }}>{ownLoop ? t('Your loop') : t('Coach week')}</h4>
       <div className="list" style={{ marginBottom: 8 }}>{coach.map(row)}</div>
@@ -3738,11 +3701,6 @@ function DayOverride({ iso, close }) {
   </>
 }
 export const dayOverrideSheet = iso => ui().openSheet(close => <DayOverride iso={iso} close={close} />)
-
-const DATED_ACTIVITY_OPTIONS = {
-  sport: { title: 'Schedule sport', kinds: SPORTS, labels: SPORT_LABEL, icons: SPORT_ICON },
-  recovery: { title: 'Schedule recovery', kinds: RECOVERY_KINDS, labels: RECOVERY_LABEL, icons: RECOVERY_ICON },
-}
 
 export function plannedActivityOptionsSheet(iso, type, kind) {
   const state = S()
@@ -3781,105 +3739,12 @@ export function plannedActivityOptionsSheet(iso, type, kind) {
   })
 }
 
-function DatedActivityPlan({ iso, type, close }) {
-  const { title, kinds, labels, icons } = DATED_ACTIVITY_OPTIONS[type]
-  const [initial] = useState(() => datedActivitiesOn(S(), iso, type))
-  const [selected, setSelected] = useState(initial)
-  const toggle = kind => setSelected(list => list.includes(kind) ? list.filter(x => x !== kind) : [...list, kind])
-  const save = () => {
-    if (iso < todayISO()) { close(); return }
-    const changes = kinds.filter(kind => selected.includes(kind) !== initial.includes(kind))
-    if (changes.length) update(s => {
-      s.datedActivityPlan = changes.reduce((plan, kind) =>
-        withDatedActivity(plan, iso, type, kind, selected.includes(kind)), s.datedActivityPlan)
-    })
-    close()
-    if (changes.length) toast(t('Saved'))
-  }
-  return <>
-    <h3>{t(title)}</h3>
-    <div className="small muted" style={{ marginBottom: 12 }}>{fmtDate(iso, true, true)}</div>
-    <div className="chips rec-kinds" role="group" aria-label={t(title)} style={{ marginBottom: 16, flexWrap: 'wrap' }}>
-      {kinds.map(kind => {
-        const on = selected.includes(kind)
-        return <button key={kind} type="button" aria-pressed={on} onClick={() => toggle(kind)}
-          className={'chip nocap ichip' + (on ? ' on' : '')}><Icon name={icons[kind]} />{t(labels[kind])}</button>
-      })}
-    </div>
-    <Button variant="primary" icon="check" onClick={save}>{t('Save')}</Button>
-  </>
-}
-const datedActivitySheet = (iso, type) => ui().openSheet(close => <DatedActivityPlan iso={iso} type={type} close={close} />)
-
-function ScheduledWorkout({ iso, close }) {
-  const st = useStore(s => s.S)
-  const planned = scheduledWorkoutOf(st, iso)
-  const [id] = useState(() => planned?.id || uid())
-  const [initialStamp] = useState(() => planned?._ts)
-  const [name, setName] = useState(() => planned?.name || t('One-off workout'))
-  const [location, setLocation] = useState(() => workoutLocationOf(planned))
-  const [exercises, setExercises] = useState(() => planned?.ex || [])
-  const canEdit = iso >= todayISO() && !completedScheduledWorkout(st, planned) && st.active?.scheduledWorkoutId !== id
-  const editExercise = (ex, index = exercises.length) => {
-    const existing = exercises[index]
-    exConfigSheet(ex, existing, cfg => {
-      setExercises(list => {
-        const next = [...list]
-        next[index] = { ...cfg, id: ex.id }
-        return next
-      })
-    }, existing ? () => setExercises(list => list.filter((_, i) => i !== index)) : null,
-    null, null, null, existing ? t('Save') : t('Add exercise'), { freestyle: 'add' })
-  }
-  const save = value => {
-    const latest = S()
-    const current = scheduledWorkoutOf(latest, iso)
-    if (iso < todayISO() || latest.active?.scheduledWorkoutId === id || completedScheduledWorkout(latest, current)) return
-    if ((current && current.id !== id) || current?._ts !== initialStamp) {
-      close()
-      toast(t('The scheduled workout is no longer available.'))
-      return
-    }
-    update(s => { s.scheduledWorkouts = withScheduledWorkout(s.scheduledWorkouts, iso, value) })
-    close()
-    toast(t(value ? 'Saved' : 'Removed'))
-  }
-  const addExercise = () => exercisePicker((ex, quick) => {
-    if (!quick) { editExercise(ex); return }
-    const config = pickedExerciseConfig(ex.id, undefined, S())
-    setExercises(list => [...list, { ...config, id: ex.id }])
-    toast(t('“{0}” added to {1}', exerciseNameText(ex), name || t('One-off workout')))
-  })
-  return <>
-    <h3>{t(planned ? 'One-off workout' : 'Schedule a one-off workout')}</h3>
-    <div className="muted small" style={{ marginBottom: 12 }}>{fmtDate(iso, true, true)}</div>
-    {canEdit ? <TextField aria-label={t('Name')} value={name} maxLength={80} onChange={e => setName(e.target.value)} />
-      : <div className="tt">{name}</div>}
-    {canEdit ? <WorkoutLocationField value={location} onChange={setLocation} />
-      : isKnownWorkoutLocation(location) && <Row icon="mapPin" title={t('Workout location')} value={t(WORKOUT_LOCATION_LABELS[location])} />}
-    <div className="list" style={{ marginBlock: 12 }}>
-      {exercises.map((cfg, i) => {
-        const ex = exOr(cfg.id)
-        const view = exView(st, cfg.id)
-        return <Row key={i} icon="dumbbell" title={exerciseNameFor(ex)}
-          subtitle={exLine(viewTarget(st, cfg.id, cfg), view.unit, speedUnitOf(view))}
-          accessory={canEdit ? 'chevron' : undefined} onClick={canEdit ? () => editExercise(ex, i) : undefined} />
-      })}
-    </div>
-    {canEdit && <div className="list">
-      <Button icon="plus" onClick={addExercise}>{t('Add exercise')}</Button>
-      <Button variant="primary" disabled={!exercises.length}
-        onClick={() => save({
-          id, name: name.trim() || t('One-off workout'), ex: exercises,
-          ...(isKnownWorkoutLocation(location) ? { workoutLocation: location } : {}),
-        })}>{t('Save')}</Button>
-      {planned && <Button variant="ghost" icon="trash" onClick={() => confirmSheet({
-        title: t('Remove scheduled workout?'), confirmText: t('Remove'), danger: true, onConfirm: () => save(null),
-      })}>{t('Remove')}</Button>}
-    </div>}
-  </>
-}
-const scheduledWorkoutSheet = iso => ui().openSheet(close => <ScheduledWorkout iso={iso} close={close} />)
+const datedActivitySheet = openDatedActivitySheet
+const scheduledWorkoutSheet = iso => openScheduledWorkoutSheet(iso, {
+  openExerciseConfig: exConfigSheet,
+  openExercisePicker: exercisePicker,
+  openConfirm: confirmSheet,
+})
 
 // Why a day went without training (#261): one quick pick, a line of text, or both. Saving an
 // empty note takes it away (a stamped clear, lib/day-notes.js withDayNote), and so does Remove.
@@ -3925,10 +3790,6 @@ export const dayNoteSheet = iso => ui().openSheet(close => <DayNote iso={iso} cl
 function DayAssign({ day, close }) {
   const st = useStore(s => s.S)
   const cur = [].concat(st.week[day] || [])
-  const sports = sportsOnWeekday(st, day)
-  const toggleSport = sport => update(s => {
-    s.sportPlan = withPlannedSport(s.sportPlan, day, sport, !sportsOnWeekday(s, day).includes(sport))
-  })
   const toggle = id => update(s => {
     const ids = [].concat(s.week[day] || [])
     const next = ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]
@@ -3960,14 +3821,7 @@ function DayAssign({ day, close }) {
         {st.weekApart?.[day] === true ? t('Each one is its own workout, with its own Start on Home.') : t('One workout, one after the other.')}
       </div>
     </div>}
-    <h4 className="sec" id="day-assign-sports">{t('Sport')}</h4>
-    <div className="chips rec-kinds" role="group" aria-labelledby="day-assign-sports" style={{ flexWrap: 'wrap' }}>
-      {SPORTS.map(sport => {
-        const on = sports.includes(sport)
-        return <button key={sport} type="button" className={'chip nocap ichip' + (on ? ' on' : '')}
-          aria-pressed={on} onClick={() => toggleSport(sport)}><Icon name={SPORT_ICON[sport]} />{t(SPORT_LABEL[sport])}</button>
-      })}
-    </div>
+    <DayAssignSports day={day} />
     <div style={{ height: 12 }} />
     <Button variant="primary" onClick={close}>{t('Done')}</Button>
   </>
