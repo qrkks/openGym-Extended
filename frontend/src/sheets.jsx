@@ -119,7 +119,7 @@ import { warmupModeOf, ownRowsOf } from './lib/warmup-ramp.js'
 import { useSheetKeyboard, useRevealActiveChip, tappable } from './lib/use-sheet-keyboard.js'
 import { useAutoMore } from './lib/use-auto-more.js'
 import { isFav, toggleFav, sortFavouritesFirst, sortYoursFirst } from './lib/favourites.js'
-import { buildSessionEntries, buildPlannedEntry, buildSessionEntry, plannedConfigOf } from './lib/session-start.js'
+import { buildSessionEntries, buildSessionEntry, plannedConfigOf } from './lib/session-start.js'
 import { finishCompare, finishCardio } from './lib/finish-compare.js'
 import { workoutFit, fitFileName } from './lib/fit-export.js'
 import { joinSessionNoProg } from './lib/session-noprog.js'
@@ -139,13 +139,8 @@ import { streakInfo } from './lib/streak.js'
 import { streakWeeks } from './lib/streak-explain.js'
 import { gymNoteText, withGymNote } from './lib/journal.js'
 import { recoveryDays } from './lib/recovery-sessions.js'
-import { recoverySheet } from './components/RecoverySheet.jsx'
 import { workoutTimeParts } from './lib/session-time.js'
 import { activityDays, mergeImportedActivities } from './lib/activities.js'
-import { activitySheet } from './components/ActivitySheet.jsx'
-import { sportsOnWeekday } from './extended/lib/sport-plan.js'
-import { datedActivitiesOn, plannedSportsOn, withDatedActivity } from './extended/lib/dated-activity-plan.js'
-import { scheduledWorkoutOf, completedScheduledWorkout } from './extended/lib/scheduled-workouts.js'
 import { StreakSummary, StreakLegend, WeekMark, WeekNote } from './components/StreakCalendar.jsx'
 import { copyText } from './lib/clipboard.js'
 import { queueRemaining, pinState } from './lib/queue.js'
@@ -153,8 +148,11 @@ import { DAY_NOTE_TAGS, DAY_NOTE_LABEL, DAY_NOTE_ICON, dayNoteOf, dayNoteLine, c
 import { isOn } from './lib/modules.js'
 import { checkinMode, withForm, readForm, goLighter, canGoLighter, LIGHTER_KINDS } from './lib/daily-form.js'
 import { sleepHoursOn } from './lib/vitals.js'
-import { DATED_ACTIVITY_OPTIONS, DayAssignSports, openDatedActivitySheet, openScheduledWorkoutSheet } from './extended/sheets/ActivityPlanning.jsx'
-import { DayOverrideSchedule, DayOverrideActivityLog } from './extended/sheets/DayOverrideActivities.jsx'
+import {
+  DayAssignSports, DayOverrideSchedule, DayOverrideActivityLog, openPlannedActivityOptions,
+  openDatedActivitySheet, openScheduledWorkoutSheet, calendarActivityStatus,
+  scheduledWorkoutOf, pendingScheduledWorkout, scheduledEntries,
+} from './extended/adapters/sheets.js'
 import DailyCheckin from './components/DailyCheckin.jsx'
 
 const S = () => useStore.getState().S
@@ -3702,42 +3700,8 @@ function DayOverride({ iso, close }) {
 }
 export const dayOverrideSheet = iso => ui().openSheet(close => <DayOverride iso={iso} close={close} />)
 
-export function plannedActivityOptionsSheet(iso, type, kind) {
-  const state = S()
-  const today = todayISO()
-  const weekday = new Date(iso + 'T12:00:00').getDay()
-  const oneOff = datedActivitiesOn(state, iso, type).includes(kind)
-  const weekly = type === 'sport' && sportsOnWeekday(state, weekday).includes(kind)
-  if (!oneOff && !weekly) return
-
-  const record = () => type === 'sport' ? activitySheet({ day: iso, sport: kind, planned: true }) : recoverySheet({ day: iso, kind })
-  const cancel = () => {
-    if (iso < todayISO() || !datedActivitiesOn(S(), iso, type).includes(kind)) return
-    update(s => { s.datedActivityPlan = withDatedActivity(s.datedActivityPlan, iso, type, kind, false) })
-    ui().toast(t('Removed'), {
-      action: t('Undo'),
-      onAction: () => update(s => {
-        if (iso >= todayISO() && !datedActivitiesOn(s, iso, type).includes(kind)) {
-          s.datedActivityPlan = withDatedActivity(s.datedActivityPlan, iso, type, kind, true)
-        }
-      }),
-    })
-  }
-  menuSheet({
-    title: t(DATED_ACTIVITY_OPTIONS[type].labels[kind]),
-    subtitle: fmtDate(iso, true, true),
-    items: [
-      iso <= today && { icon: 'checkCircle', label: t('Record completion'), onClick: record },
-      oneOff && iso >= today && {
-        icon: 'xmark', danger: true, label: t('Cancel this arrangement'),
-        sub: weekly ? t('Also scheduled every {0}', t(DAYN[weekday])) : undefined, onClick: cancel,
-      },
-      weekly && iso >= today && {
-        icon: 'calendar', label: t('Edit fixed days'), sub: t('Every {0}', t(DAYN[weekday])), onClick: () => dayAssignSheet(weekday),
-      },
-    ],
-  })
-}
+export const plannedActivityOptionsSheet = (iso, type, kind) =>
+  openPlannedActivityOptions(iso, type, kind, { menuSheet, dayAssignSheet })
 
 const datedActivitySheet = openDatedActivitySheet
 const scheduledWorkoutSheet = iso => openScheduledWorkoutSheet(iso, {
@@ -4227,8 +4191,7 @@ function Calendar({ start, close, help = false }) {
     const missed = !trained && !note && planned && iso < today
     // A trained day that was moved keeps a hint of the orange (index.css .cal-d i.moved).
     const moved = trained && ovr && st.dayPlan[iso] !== 'rest'
-    const rec = recDays.has(iso) ? 'done' : datedActivitiesOn(st, iso, 'recovery').length ? 'planned' : ''
-    const act = actDays.has(iso) ? 'done' : plannedSportsOn(st, iso).length ? 'planned' : ''
+    const { rec, act } = calendarActivityStatus(st, iso, recDays, actDays)
     showPlannedSport ||= act === 'planned'
     showPlannedRecovery ||= rec === 'planned'
     showUnspecified ||= locations.includes('unspecified')
@@ -4324,14 +4287,11 @@ export function DayNoteRow({ iso, note }) {
 export function startScheduledWorkout(iso, close) {
   const st = S()
   if (st.active) { toast(t('Finish the current workout first.')); return }
-  const plan = scheduledWorkoutOf(st, iso)
-  if (iso !== todayISO() || !plan || completedScheduledWorkout(st, plan)) return
+  const plan = pendingScheduledWorkout(st, iso)
+  if (iso !== todayISO() || !plan) return
   close?.()
   startFlow([], { scheduled: { iso, id: plan.id } })
 }
-
-const scheduledEntries = (st, plan) =>
-  plan.ex.map(cfg => ({ id: cfg.id, ...buildPlannedEntry(st, cfg, null, { noProg: true }) }))
 
 export function startFlow(routineIds, opts = {}) {
   // The daily-form check-in comes first (v1.4.5, lib/daily-form.js): only when switched on
@@ -4372,8 +4332,8 @@ function dailyCheckinSheet(routineIds, opts) {
 // so the sets ticked on it find it, and its start time, however late the phone hears of it.
 export function beginWorkout(routineIds, bw, { id = null, start = null, lead = null, lighter = null, scheduled = null, location = null } = {}) {
   const st = S()
-  const plan = scheduled && scheduledWorkoutOf(st, scheduled.iso)
-  if (scheduled && (scheduled.iso !== todayISO() || !plan || plan.id !== scheduled.id || completedScheduledWorkout(st, plan))) {
+  const plan = scheduled && pendingScheduledWorkout(st, scheduled.iso)
+  if (scheduled && (scheduled.iso !== todayISO() || !plan || plan.id !== scheduled.id)) {
     toast(t('The scheduled workout is no longer available.'))
     return
   }

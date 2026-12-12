@@ -1,5 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import { appendFileSync } from 'node:fs'
+import { generatedCatalogue, upstreamDiff } from './upstream-diff.mjs'
 
 const upstream = 'DuarteSantos8/openGym'
 const target = 'qrkks/openGym-Extended'
@@ -27,14 +28,15 @@ function mergeReport(baseCommit, upstreamCommit) {
   if (!commitId.test(tree)) throw new Error('Git did not return the simulated merge tree.')
   if (merge.status === 0) return 'Merge preflight passed. The Tests workflow checks the proposed merge.'
   const files = [...new Set(entries.filter(Boolean))]
-  const shown = files.slice(0, 100)
-  const report = ['Merge preflight found conflicts in ' + files.length + ' file(s).', '', ...shown.map(file => '    ' + JSON.stringify(file))]
+  const manual = files.filter(file => !generatedCatalogue(file))
+  const generated = files.filter(generatedCatalogue)
+  const shown = [...manual, ...generated].slice(0, 100)
+  const report = ['Merge preflight found conflicts in ' + files.length + ' file(s).',
+    'Manual review: ' + manual.length + '. Potential catalogue outputs: ' + generated.length + '.',
+    '', ...shown.map(file => '    ' + JSON.stringify(file))]
   if (files.length > shown.length) report.push('', (files.length - shown.length) + ' additional paths omitted from this summary.')
-  const generatedCatalogue = file => /^(?:catalogue\/browse\/|frontend\/src\/(?:instr|exercise-names|exercise-desc)\/)/.test(file) ||
-    ['frontend/src/lib/exercises-data.js', 'frontend/src/lib/exercise-muscle-map.json',
-      'frontend/src/lib/catalogue-langs.js', 'api/coach/core/library-data.js'].includes(file)
-  if (files.some(generatedCatalogue)) {
-    report.push('', 'For generated catalogue files, resolve the source conflicts and run `node scripts/catalogue/build.mjs`.')
+  if (generated.length) {
+    report.push('', 'After reviewing and staging source conflicts, run `node scripts/ci/merge-upstream.mjs --continue` in the local merge to rebuild catalogue outputs.')
   }
   let excerptCount = 0
   for (const file of shown) {
@@ -133,8 +135,6 @@ async function sync() {
 
   const tag = await latestStableTag()
   const branch = `automation/upstream-${tag}`
-  const [previous] = prsFor(branch)
-  if (previous) return `An upgrade PR for ${tag} already exists: ${previous.html_url}`
 
   const tagRef = `refs/tags/${tag}`
   const peeledTagRef = `${tagRef}^{}`
@@ -156,9 +156,12 @@ async function sync() {
   }
 
   const ancestor = git('merge-base', head.sha, sha)
-  if (ancestor === sha) return `OpenGym ${tag} is already included in ${target}:${base}.`
+  const stats = upstreamDiff(ancestor, head.sha)
+  if (ancestor === sha) return `OpenGym ${tag} is already included in ${target}:${base}.\n\n${stats}`
+  const [previous] = prsFor(branch)
+  if (previous) return `An upgrade PR for ${tag} already exists: ${previous.html_url}\n\n${stats}`
   const count = git('rev-list', '--count', `${head.sha}..${sha}`)
-  const preflight = mergeReport(head.sha, sha)
+  const preflight = [mergeReport(head.sha, sha), stats].join('\n\n')
   if (dryRun) return `Would open a draft PR for ${tag} with ${count} new upstream commits.\n\n${preflight}`
 
   publishBranch(branch, sha)
@@ -178,6 +181,8 @@ async function sync() {
       '',
       preflight,
       '',
+      '在干净的本地集成分支执行 `node scripts/ci/merge-upstream.mjs ' + sha + '`，合并会停在提交前供审查。',
+      '',
       '请先处理合并冲突，审查工作流和发布配置的变更，再运行 Extended 的测试。评审通过后使用 merge commit，保留上游提交历史。',
     ].join('\n'),
   })
@@ -186,9 +191,12 @@ async function sync() {
 
 try {
   const args = process.argv.slice(2)
-  const summary = args[0] === '--preflight'
-    ? mergeReport(args[1] || '', args[2] || '')
-    : await sync()
+  const resolve = ref => git('rev-parse', '--verify', '--end-of-options', ref + '^{commit}')
+  let summary
+  if (args[0] === '--stats' && args[1] && args.length <= 3) summary = upstreamDiff(resolve(args[1]), resolve(args[2] || 'HEAD'))
+  else if (args[0] === '--preflight') summary = mergeReport(args[1] || '', args[2] || '')
+  else if (args.length === 0 || args[0] === '--dry-run') summary = await sync()
+  else throw new Error('Expected --stats <upstream> [extended], --preflight <sha> <sha>, or --dry-run.')
   console.log(summary)
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + '\n')
 } catch (error) {

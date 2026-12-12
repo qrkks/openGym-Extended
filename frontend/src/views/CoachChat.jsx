@@ -23,9 +23,7 @@ import { exLine } from '../lib/history.js'
 import { speedUnitOf } from '../lib/speed.js'
 import { DEMO } from '../lib/demo.js'
 import { MOBILE } from '../lib/mobile.js'
-import { coachPresets, LEGACY_COACH_PRESET } from '../lib/coach-device.js'
-import { getApiKey } from '../lib/coach-secrets.js'
-import { HTTP_PROVIDERS } from '../../../api/coach/core/providers.js'
+import { useCoachModel } from '../extended/adapters/coach-chat.jsx'
 import { scheduleModeOf } from '../lib/rotation.js'
 import ChatInput from '../components/ChatInput.jsx'
 import {
@@ -49,20 +47,9 @@ import { NotHereButton } from '../components/MachinePicker.jsx'
 import Icon from '../components/Icon.jsx'
 import { glyphOf } from '../lib/glyphs.js'
 import LineChart from '../components/LineChart.jsx'
-import { Button, Check, Switch, Section, Row, SelectRow, openSelectSheet } from '../components/ui.jsx'
+import { Button, Check, Switch, Section, Row, SelectRow } from '../components/ui.jsx'
 import '../coach.css'
 import { isoRun } from '../lib/bidi.js'
-
-function modelOption(preset) {
-  const provider = HTTP_PROVIDERS[preset.provider]
-  let endpoint = provider?.label || preset.provider
-  if (preset.baseUrl) {
-    try { endpoint = new URL(preset.baseUrl).host } catch { /* use the provider name */ }
-  }
-  const model = preset.model || provider?.defaultModel
-  return { value: preset.id, label: preset.name || model || endpoint,
-    subtitle: [preset.name && model, endpoint].filter(Boolean).join(' · ') }
-}
 
 export default function CoachChat() {
   const nav = useNavigate()
@@ -76,22 +63,18 @@ export default function CoachChat() {
   const openSheet = useUI(s => s.openSheet)
   // Before the status poll: it only runs where there is a Coach to ask (see useCoachStatus).
   const gate = useCoachGate()
-  const { job, pending, cap, loading, lastError, last, refresh, maxMessageLen, model: polledModel, activePresetId: polledPresetId } = useCoachStatus(gate.ok)
+  const coachStatus = useCoachStatus(gate.ok)
+  const { job, pending, cap, loading, lastError, last, refresh, maxMessageLen } = coachStatus
   const [text, setText] = useState('')
   // The message box opened into a tall editor (components/ChatInput.jsx); closed again on send.
   const [expanded, setExpanded] = useState(false)
   const [busy, setBusy] = useState(false)
-  const switchingPreset = useRef(false)
   const endRef = useRef(null)
   const prevJob = useRef(null)
   const coachMode = coachLocal?.mode
-  const deviceCoach = MOBILE && !DEMO && coachMode === 'byok'
-  const presets = deviceCoach ? coachPresets(coachLocal) : []
-  const canSwitchModel = presets.length > 1
-  const activePresetId = coachLocal?.activePresetId
-  const model = deviceCoach
-    ? (polledPresetId === activePresetId ? polledModel : null) ?? coachLocal.model
-    : polledModel
+  const { indicator, switchingPreset } = useCoachModel({
+    coachLocal, deviceCoach: MOBILE && !DEMO && coachMode === 'byok', status: coachStatus, busy, setBusy, toast,
+  })
 
   const ok = gate.ok
   const ready = ok && hasConsent(S) && !!S.coach?.profile
@@ -175,41 +158,6 @@ export default function CoachChat() {
   // Decided here but the server has not caught up yet: the card must not come back for a second tap.
   const live = pending && !(coach.log || []).some(l => l.proposalId === pending.id) ? pending : null
   const community = !!config?.coach?.community && !DEMO && !(MOBILE && coachMode === 'byok')
-
-  const pickModel = () => openSelectSheet({
-    title: t('Pick a model'),
-    value: activePresetId,
-    options: presets.map(preset => modelOption(preset.id === activePresetId ? { ...preset, model } : preset)),
-    onChange: async id => {
-      if (switchingPreset.current || id === activePresetId) return
-      switchingPreset.current = true
-      setBusy(true)
-      try {
-        const { coachLocal: current, setCoachLocal } = useStore.getState()
-        const preset = coachPresets(current).find(p => p.id === id)
-        const provider = HTTP_PROVIDERS[preset?.provider]
-        if (current?.mode !== 'byok' || !provider) throw new Error(t('Could not save'))
-        const { credentialId } = preset
-        const needsKey = !provider.keyOptional || (credentialId && credentialId !== LEGACY_COACH_PRESET)
-        if (needsKey && (!credentialId || !(await getApiKey(credentialId)))) {
-          throw new Error(t('Enter your API key'))
-        }
-        if ((await refresh())?.job) throw new Error(t('The Coach is already thinking about your training.'))
-        await setCoachLocal(device => {
-          const saved = device.presets.find(p => p.id === id)
-          if (device.mode !== 'byok' || !saved || saved.credentialId !== credentialId) {
-            throw new Error(t('Could not save'))
-          }
-          return { activePresetId: id }
-        }, { strict: true })
-        await refresh()
-      } catch (e) { toast(e?.message || t('Could not save')) }
-      finally {
-        switchingPreset.current = false
-        setBusy(false)
-      }
-    }
-  })
 
   const send = async () => {
     const msg = text.trim()
@@ -299,7 +247,6 @@ export default function CoachChat() {
   })
 
   const status = job || pending?.kind === 'ask' ? t('thinking…') : live ? t('has a suggestion for you') : t('here when you need it')
-  const modelLabel = model ? <>{t('Model')} · <bdi>{model}</bdi></> : t('Pick a model')
   const placeholder = live?.kind === 'create'
     ? t('What should change?')
     : job ? t('Coach is thinking…') : t('Message the Coach…')
@@ -310,13 +257,8 @@ export default function CoachChat() {
       <div className="chat-av"><Icon name="sparkles" /></div>
       <div className="grow">
         <h1>{t('Coach')}</h1>
-        {canSwitchModel
-          ? <button type="button" className="chat-st chat-model chat-model-picker" aria-haspopup="dialog"
-              aria-label={model ? `${t('Pick a model')} · ${model}` : undefined} disabled={busy || !!job} onClick={pickModel}>
-              <span>{modelLabel}</span><Icon name="chevronDown" />
-            </button>
-          : model && <div className="chat-st chat-model">{modelLabel}</div>}
-        {((!model && !canSwitchModel) || job || pending) && <div className={'chat-st' + (job ? ' live' : '')}>{status}</div>}
+        {indicator}
+        {(!indicator || job || pending) && <div className={'chat-st' + (job ? ' live' : '')}>{status}</div>}
       </div>
       <button className="iconbtn" onClick={menu} aria-label={t('More')}><Icon name="more" /></button>
     </div>

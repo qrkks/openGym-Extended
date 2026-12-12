@@ -12,16 +12,11 @@ import { setLabel } from '../lib/history.js'
 import { isWarmupRow } from '../lib/workout-model.js'
 import { buildCombinedEntries, deriveSessionName } from '../lib/session-merge.js'
 import { daySessionsStatus } from '../lib/day-sessions.js'
-import { scheduledWorkoutOf, completedScheduledWorkout } from '../extended/lib/scheduled-workouts.js'
+import { startActivitySlots } from '../extended/adapters/start.jsx'
 import { exOr } from '../lib/exercises.js'
 import { speedUnitOf } from '../lib/speed.js'
 import { glyphOf } from '../lib/glyphs.js'
 import { leftoversBefore } from '../lib/leftovers.js'
-import { activitiesOn, SPORT_ICON, SPORT_LABEL } from '../lib/activities.js'
-import { datedActivitiesOn, plannedSportsOn } from '../extended/lib/dated-activity-plan.js'
-import { recoveryOn, RECOVERY_ICON, RECOVERY_LABEL } from '../lib/recovery-sessions.js'
-import { activitySheet } from './ActivitySheet.jsx'
-import { recoverySheet } from './RecoverySheet.jsx'
 import { Button, Row } from './ui.jsx'
 import MiniBodyMap from './MiniBodyMap.jsx'
 
@@ -78,13 +73,8 @@ function StartPicker({ close }) {
   const st = useStore(s => s.S)
   const today = todayISO()
   const sessions = daySessionsStatus(st, today).filter(x => x.routines.length)
-  const scheduled = scheduledWorkoutOf(st, today)
-  const pending = scheduled && !completedScheduledWorkout(st, scheduled)
-  const loggedSports = activitiesOn(st, today)
-  const loggedRecovery = recoveryOn(st, today)
-  const sports = plannedSportsOn(st, today).filter(sport => !loggedSports.some(a => a.sport === sport))
-  const recovery = datedActivitiesOn(st, today, 'recovery').filter(kind => !loggedRecovery.some(r => r.kind === kind))
-  const hasToday = sessions.length > 0 || pending || sports.length > 0 || recovery.length > 0
+  const activities = startActivitySlots(st, today, close, () => startScheduledWorkout(today, close))
+  const hasToday = sessions.length > 0 || !!activities.todayRows
   const planned = new Set(sessions.flatMap(x => x.ids))
   const others = (st.routines || []).filter(r => !planned.has(r.id))
   const favourites = others.filter(isFavRoutine)
@@ -95,8 +85,6 @@ function StartPicker({ close }) {
       title={isFavRoutine(r) ? <><Icon name="starFill" className="fav-star" />{r.name}</> : r.name}
       subtitle={exCount((r.ex || []).length)} accessory="chevron" onClick={() => go([r.id])} />)}
   </div>
-  const logSport = sport => { close(); activitySheet({ day: today, sport }) }
-  const logRecovery = kind => { close(); recoverySheet({ day: today, kind }) }
   const nameOf = s => deriveSessionName(s.routines.map(r => r.name))
   const firstOpen = sessions.find(x => !x.done)
   const left = leftoversBefore(st, today, firstOpen ? firstOpen.ids : [])
@@ -115,18 +103,12 @@ function StartPicker({ close }) {
           subtitle={s.done ? t('Done today. Again?') : exCount(s.routines.reduce((n, r) => n + (r.ex || []).length, 0))}
           accessory="chevron" className={!s.done && i === sessions.findIndex(x => !x.done) ? 'start-first' : ''}
           onClick={() => go(s.ids)} />)}
-        {pending && <Row icon="dumbbell" title={scheduled.name} subtitle={exCount(scheduled.ex.length)}
-          accessory="chevron" onClick={() => startScheduledWorkout(today, close)} />}
-        {sports.map(sport => <Row key={'sport-' + sport} icon={SPORT_ICON[sport]} iconClassName="act-i" title={t(SPORT_LABEL[sport])}
-          subtitle={t('Record completion')} accessory="chevron" onClick={() => logSport(sport)} />)}
-        {recovery.map(kind => <Row key={'recovery-' + kind} icon={RECOVERY_ICON[kind]} iconClassName="rec-i" title={t(RECOVERY_LABEL[kind])}
-          subtitle={t('Record completion')} accessory="chevron" onClick={() => logRecovery(kind)} />)}
+        {activities.todayRows}
       </div>
     </>}
     <div className="list menu-list" style={{ marginBottom: 14 }}>
       <Row icon="shuffle" title={t('Freestyle workout (pick as you go)')} accessory="chevron" onClick={() => { close(); startFlow([]) }} />
-      <Row icon="figureRun" iconClassName="act-i" title={t('Log an activity')} accessory="chevron" onClick={() => logSport()} />
-      <Row icon="stretch" iconClassName="rec-i" title={t('Log recovery')} accessory="chevron" onClick={() => logRecovery()} />
+      {activities.logRows}
       {!st.routines.length && <Row icon="calendar" title={t('Build a plan first')} accessory="chevron"
         onClick={() => { close(); nav('/plan') }} />}
     </div>

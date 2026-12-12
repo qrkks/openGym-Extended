@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useStore } from '../../store/useStore.js'
 import { useUI } from '../../store/useUI.js'
-import { fmtDate, exerciseNameText, todayISO, uid } from '../../lib/format.js'
+import { DAYN, fmtDate, exerciseNameText, todayISO, uid } from '../../lib/format.js'
 import { pickedExerciseConfig, exLine } from '../../lib/history.js'
 import { t, exerciseNameFor } from '../../lib/i18n.js'
 import { speedUnitOf } from '../../lib/speed.js'
@@ -15,6 +15,8 @@ import { scheduledWorkoutOf, completedScheduledWorkout, withScheduledWorkout } f
 import { workoutLocationOf, WORKOUT_LOCATION_LABELS, isKnownWorkoutLocation } from '../../lib/workout-location.js'
 import { WorkoutLocationField } from '../../components/WorkoutLocation.jsx'
 import { Button, Row, TextField } from '../../components/ui.jsx'
+import { activitySheet } from '../../components/ActivitySheet.jsx'
+import { recoverySheet } from '../../components/RecoverySheet.jsx'
 import Icon from '../../components/Icon.jsx'
 
 const S = () => useStore.getState().S
@@ -148,3 +150,40 @@ export const openDatedActivitySheet = (iso, type) =>
 
 export const openScheduledWorkoutSheet = (iso, services) =>
   useUI.getState().openSheet(close => <ScheduledWorkout iso={iso} close={close} {...services} />)
+
+export function openPlannedActivityOptions(iso, type, kind, { menuSheet, dayAssignSheet }) {
+  const state = S()
+  const today = todayISO()
+  const weekday = new Date(iso + 'T12:00:00').getDay()
+  const oneOff = datedActivitiesOn(state, iso, type).includes(kind)
+  const weekly = type === 'sport' && sportsOnWeekday(state, weekday).includes(kind)
+  if (!oneOff && !weekly) return
+
+  const record = () => type === 'sport' ? activitySheet({ day: iso, sport: kind, planned: true }) : recoverySheet({ day: iso, kind })
+  const cancel = () => {
+    if (iso < todayISO() || !datedActivitiesOn(S(), iso, type).includes(kind)) return
+    update(s => { s.datedActivityPlan = withDatedActivity(s.datedActivityPlan, iso, type, kind, false) })
+    useUI.getState().toast(t('Removed'), {
+      action: t('Undo'),
+      onAction: () => update(s => {
+        if (iso >= todayISO() && !datedActivitiesOn(s, iso, type).includes(kind)) {
+          s.datedActivityPlan = withDatedActivity(s.datedActivityPlan, iso, type, kind, true)
+        }
+      }),
+    })
+  }
+  menuSheet({
+    title: t(DATED_ACTIVITY_OPTIONS[type].labels[kind]),
+    subtitle: fmtDate(iso, true, true),
+    items: [
+      iso <= today && { icon: 'checkCircle', label: t('Record completion'), onClick: record },
+      oneOff && iso >= today && {
+        icon: 'xmark', danger: true, label: t('Cancel this arrangement'),
+        sub: weekly ? t('Also scheduled every {0}', t(DAYN[weekday])) : undefined, onClick: cancel,
+      },
+      weekly && iso >= today && {
+        icon: 'calendar', label: t('Edit fixed days'), sub: t('Every {0}', t(DAYN[weekday])), onClick: () => dayAssignSheet(weekday),
+      },
+    ],
+  })
+}

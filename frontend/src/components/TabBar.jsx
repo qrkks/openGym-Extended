@@ -4,7 +4,7 @@ import { useStore } from '../store/useStore.js'
 import { effectiveRoutineIds, effectiveRoutines } from '../lib/history.js'
 import { todayISO } from '../lib/format.js'
 import { dayApart, nextSessionIds } from '../lib/day-sessions.js'
-import { scheduledWorkoutOf, completedScheduledWorkout } from '../extended/lib/scheduled-workouts.js'
+import { pendingScheduledWorkout } from '../extended/lib/scheduled-workouts.js'
 import { t } from '../lib/i18n.js'
 import Icon from './Icon.jsx'
 import Elapsed from './Elapsed.jsx'
@@ -58,8 +58,7 @@ export default function TabBar({ onStart, onStartScheduled, onPick }) {
       // Settings → Workout → Start button (#930): every tap asks which workout.
       if (S.startPick === 'ask' && onPick) { onPick(); return }
       const today = todayISO()
-      const scheduled = scheduledWorkoutOf(S, today)
-      if (onStartScheduled && scheduled && !completedScheduledWorkout(S, scheduled) && !nextSessionIds(S, today)) {
+      if (onStartScheduled && pendingScheduledWorkout(S, today) && !nextSessionIds(S, today)) {
         onStartScheduled(today)
         return
       }

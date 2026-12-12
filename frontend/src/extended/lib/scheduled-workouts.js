@@ -11,3 +11,8 @@ export function withScheduledWorkout(map, iso, plan, now = Date.now()) {
   const _ts = Math.max(now, (Number(map?.[iso]?._ts) || 0) + 1)
   return { ...map, [iso]: plan ? { ...plan, _ts } : { _ts } }
 }
+
+export function pendingScheduledWorkout(state, iso) {
+  const plan = scheduledWorkoutOf(state, iso)
+  return plan && !completedScheduledWorkout(state, plan) ? plan : null
+}

@@ -23,12 +23,15 @@ Each host imports one page-local adapter under `frontend/src/extended/adapters/`
 | `frontend/src/views/Stats.jsx` | `useStatsSlots(savedState, today, openPanel)` supplies the sport and recovery month tiles. `StatsPanels` displays both panels and receives the host's month-detail selection. | Supply saved state for session totals. Keep strength and workout-location totals in Stats. Preserve `sport-statistics` and `recovery-statistics` panel IDs, focus/scroll and period reset behavior, and the `/history?filter=strength&period=month` link. |
 | `frontend/src/views/History.jsx` | `extendedHistoryRows` adds chronological entries. The adapter supplies sport filter controls, the sport count, and keyed extended rows and actions. | Preserve the exported `historyRows` and its date ordering, `WorkoutRow` and `DayNoteRow`, the initial strength/month query handling, and pagination. The combined timeline still expects an ISO date in `row.d`. |
 
-## Sheet and workout entry points from phase 1
+## Sheets, workout starts and Coach
 
 | Core file | Integration and contract |
 | --- | --- |
-| `frontend/src/sheets.jsx` | Keeps day notes and strength assignment. `ActivityPlanning.jsx` supplies sport assignment, dated activities, and the scheduled-workout editor. `DayOverrideActivities.jsx` supplies the day sheet's schedule and log sections. Preserve `dayAssignSheet` and `dayNoteSheet`, the exercise picker/configurator and confirm callbacks, and the scheduled workout start and location lifecycle. |
-| `frontend/src/components/StartSheets.jsx`, `frontend/src/components/TabBar.jsx` | Consume the moved scheduled-workout and dated-activity helpers. Verify scheduled-session detection in day start, in-progress links, and the bottom tab bar. |
+| `frontend/src/sheets.jsx` | `extended/adapters/sheets.js` connects day assignment, dated activity options, calendar markers and scheduled entries. Keep day notes, strength assignment, exercise picker/configuration, confirmation, location and workout lifecycle in Core. Pass menu and weekday callbacks to the options sheet. Check cancellation, undo and editing a fixed weekday. |
+| `frontend/src/components/StartSheets.jsx` | `startActivitySlots` in `extended/adapters/start.jsx` returns today's optional rows and quick logging rows. Preserve the order after strength sessions, hide completed plans and close the picker before logging. |
+| `frontend/src/components/TabBar.jsx` | Use the same `pendingScheduledWorkout` query as the picker and workout start. The regular next session takes priority. Keep the long press and the ask setting in Core. |
+| `frontend/src/views/CoachSetup.jsx` | `useCoachPresets` owns the device draft, model fields, saved configurations and credential changes. Discovery, sign-in and limits remain in the host. Verify manual IDs survive discovery and keys stay scoped to the provider and exact endpoint. |
+| `frontend/src/views/CoachChat.jsx` | `useCoachModel` renders the current model and switches saved phone configurations. Block sends during a switch, recheck running jobs and ignore a previous preset's polled model. Keep the server and demo paths read-only for model selection. |
 
 ## State and sync integration
 
@@ -37,6 +40,21 @@ Each host imports one page-local adapter under `frontend/src/extended/adapters/`
 | `frontend/src/store/useStore.js` | Defaults, local and server restore, offline guest data, and reads of `activities`, `recoverySessions`, `sportPlan`, `scheduledWorkouts`, and `datedActivityPlan`. Keep the existing storage key, field layout, and training records. |
 | `frontend/src/lib/sync-merge.js` | Stamped maps, `_ts`, deletion stamps, and multi-device conflicts under the existing sync protocol. |
 | `frontend/src/lib/sync-changes.js` | Dirty-state detection and sign-out protection for Extended data. |
+
+## Measure and prepare an upstream merge
+
+The scheduled check reports modified paths between the common ancestor and Extended main, grouped by area. The numbers exclude additions and deletions. Use them to track edits to shared files. Measure conflicts and token usage separately. To compare two Extended revisions, use the same upstream baseline for both.
+
+```sh
+node scripts/ci/upstream-release-sync.mjs --stats 97f0c9192 HEAD
+node --test scripts/ci/upstream-sync.test.mjs
+```
+
+For a release PR, fetch its head locally. Start a clean integration branch from Extended main. From the repository root run `node scripts/ci/merge-upstream.mjs <upstream-sha>` using the upstream commit in the PR. This starts a local merge with `--no-ff --no-commit`. It never pushes, commits or updates the PR.
+
+- If the generator changed, review it before continuing. Resolve and stage non-generated conflicts, including source JSON. Leave the generated files for the helper. Run `node scripts/ci/merge-upstream.mjs --continue` while the merge is still open. This also works after a manual Git merge.
+- The helper builds from staged inputs in a temporary directory. It stages only catalogue outputs actually emitted by the generator, including the Coach exercise index. It ignores the generated Coach prompts. A conflicted path with no corresponding output stays unresolved for manual review.
+- Inspect `git diff --cached` and `git status`, then run `node scripts/catalogue/build.mjs --check` and `node scripts/build-coach-assets.mjs --check`. The scheduled workflow only reports conflicts. It never runs the incoming generator with the publishing token.
 
 ## Review an upstream sync
 

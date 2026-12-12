@@ -118,6 +118,9 @@ jobs:
               - 'scripts/catalogue/stage-media.mjs'
             catalogue:
               - '.github/workflows/test.yml'
+              - 'scripts/ci/upstream-*.mjs'
+              - 'scripts/ci/merge-upstream.mjs'
+              - 'scripts/build-coach-assets.mjs'
               - 'catalogue/**'
               - 'scripts/catalogue/**'
               - 'frontend/src/lib/exercises-data.js'
@@ -335,6 +338,8 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - name: Validate the catalogue
         run: node scripts/catalogue/validate.mjs
+      - name: Check Extended upstream merge handling
+        run: node --test scripts/ci/upstream-sync.test.mjs
       - name: Generated files are up to date
         run: node scripts/catalogue/build.mjs --check
       - name: Media stay within 180 px (licence)
