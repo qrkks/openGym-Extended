@@ -10,6 +10,7 @@ import { sessionClock, workoutTimeParts } from '../../lib/session-time.js'
 import { Row } from '../../components/ui.jsx'
 import CardHead from '../../components/CardHead.jsx'
 import Icon from '../../components/Icon.jsx'
+import { hasRehab } from '../plugins/rehab/activity.js'
 
 export function useHomeActivityModel(state, selectedDay, today, weekStart) {
   const scheduled = scheduledWorkoutOf(state, selectedDay)
@@ -47,12 +48,13 @@ export function useHomeActivityModel(state, selectedDay, today, weekStart) {
 export function HomeScheduledWorkout({ scheduled, completed, isToday, activeScheduledId, WorkoutRow, onOpen, onStart }) {
   if (!scheduled || (isToday && activeScheduledId === scheduled.id)) return null
   const exerciseCount = exCount(scheduled.ex.length)
+  const icon = hasRehab(scheduled) ? 'heart' : 'dumbbell'
   return <div className="home-scheduled-workout">
     {isToday && !completed ? <WorkoutRow className="home-one-off" onOpen={onOpen}
       action={<button type="button" className="tag acc home-day-action" onClick={onStart}>{t('Start')}</button>}>
-      <span className="lrow-i"><Icon name="dumbbell" /></span>
+      <span className="lrow-i"><Icon name={icon} /></span>
       <span className="grow"><span className="ttl">{scheduled.name}</span><span className="ss">{exerciseCount}</span></span>
-    </WorkoutRow> : <Row icon={completed ? 'checkCircle' : 'dumbbell'} title={scheduled.name}
+    </WorkoutRow> : <Row icon={completed ? 'checkCircle' : icon} title={scheduled.name}
       subtitle={completed ? [...workoutTimeParts(completed), exerciseCount].join(' · ') : exerciseCount}
       value={t(completed ? 'Done' : 'Planned')} onClick={onOpen} />}
   </div>

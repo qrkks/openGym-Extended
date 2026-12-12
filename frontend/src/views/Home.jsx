@@ -243,6 +243,7 @@ export default function Home() {
         <Button size="sm" variant="ghost" className="dim" icon="swap" onClick={startPickerSheet}>
           {t('Choose a different workout')}
         </Button>
+        <homeSlots.RehabAction />
       </div>}
       <SeasonDeco spot="home-hero" />
     </div>

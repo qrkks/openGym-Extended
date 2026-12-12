@@ -110,7 +110,9 @@ describe('Stats redesign: Overview', () => {
     }))
     const tiles = [...card('.kpis-month').querySelectorAll('button')]
     expect(tiles.map(b => [b.querySelector('.l').textContent, b.querySelector('.v').textContent]))
-      .toEqual([['Strength training', '1'], ['Sport', '1'], ['Recovery', '2']])
+      .toEqual([['Strength training', '1'], ['Sport', '1'], ['Recovery', '2'], ['Rehab', '0']])
+    click(tiles[3])
+    expect(card('#rehab-statistics').querySelector('.session-stats-filters').textContent).toContain('This month')
     click(tiles[0])
     expect(mocks.nav).toHaveBeenCalledWith('/history?filter=strength&period=month')
 
@@ -132,6 +134,22 @@ describe('Stats redesign: Overview', () => {
     pickFrom(recovery(), 'Period', 'Custom')
     expect([...recovery().querySelectorAll('[data-datefield]')].map(b => b.value)).toEqual(['2026-11-01', '2026-11-25'])
     expect(host.textContent).toContain('Workout heatmap (last 12 months)')
+  })
+
+  it('uses saved targets for rehab even when excluded from strength metrics', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 10, 25, 12))
+    const pure = done('2026-11-22', 'shoulders', 2)
+    const entry = pure.entries[0]
+    entry.target = { id: entry.id, extended: { rehab: { version: 1, exerciseId: entry.id } } }
+    entry.noProg = true
+    pure.excludeFromProgression = true
+    const mixed = done('2026-11-22', 'chest', 3)
+    mixed.entries.push(clone(entry))
+    mount(small({ workouts: [pure, mixed] }))
+    expect([...host.querySelectorAll('.kpis-month .v')].map(x => x.textContent)).toEqual(['1', '0', '0', '2'])
+    expect([...card('#rehab-statistics').querySelectorAll('dd')].map(x => x.textContent)).toEqual(['2', '1', '2'])
+    expect(card('#rehab-statistics').textContent).toContain('Mixed workout')
   })
 
   it('counts distinct training days for each location from this month up to today', () => {

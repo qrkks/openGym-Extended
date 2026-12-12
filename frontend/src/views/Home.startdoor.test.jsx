@@ -112,10 +112,10 @@ describe('Home — the way to the Start screen when a plan already owns today', 
     expect(dayOverrideSheet).toHaveBeenCalledTimes(1)
   })
 
-  it('only offers the workout picker in today’s calendar shortcuts', () => {
+  it('offers the workout picker and rehab in today’s calendar shortcuts', () => {
     setS(); mount()
     const buttons = [...host.querySelectorAll('.home-quick-actions button')]
-    expect(buttons.map(button => button.textContent)).toEqual(['Choose a different workout'])
+    expect(buttons.map(button => button.textContent)).toEqual(['Choose a different workout', 'Rehab'])
   })
 
   it('opens the start picker (#930) without starting anything', () => {

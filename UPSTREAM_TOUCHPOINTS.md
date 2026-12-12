@@ -16,11 +16,14 @@ Build new Extended features as static plugins under `frontend/src/extended/plugi
 
 ### Rehabilitation plugin
 
-The first static plugin lives in `frontend/src/extended/plugins/rehab/`. Open it from the exercise library or Plan options. The hub lists routines containing marked exercises and the three most recent workouts with a saved rehabilitation target. Each count covers the marked exercises only. Training and scheduling still use the existing routines and workout recorder.
+The static plugin in `frontend/src/extended/plugins/rehab/` presents rehabilitation alongside strength, sport and recovery. The Home shortcut, start picker and Plan tab open the same planner. The exercise library and Plan options still open the AAOS guides with the three most recent rehabilitation workouts. The planner reuses the routine editor, date-specific extra workouts and the ordinary workout recorder.
 
 | Host | What to preserve when merging |
 | --- | --- |
 | Library and Plan | Library uses the public plugin entry. Plan uses `planMenuItems()`. Preserve AAOS guide links, source order, duplicate checks and navigation to the routine editor. |
+| Home, start picker and Plan | Keep `homeSlots.RehabAction`, the Rehab picker row and the remembered Rehab tab. Starting a full routine includes the strength exercises. Scheduling rehab copies only marked exercises, detached from supersets, into the existing one-off slot. Never overwrite an occupied date or the weekly plan. |
+| Calendar and day options | Home and the calendar sheet use `rehabCalendar` with effective routine IDs, one-off plans and saved targets. Hollow diamonds mark planned rehab, filled diamonds mark completed rehab. Preserve the marker on exercise edits in the one-off editor. |
+| Statistics and history | Read the unfiltered saved log. A mixed workout belongs in each applicable filter and appears once on the combined timeline. Exclude rehab-only workouts from the monthly strength count. Count rehab sessions, distinct dates and marked exercise occurrences without attributing a mixed workout's entire duration to rehab. Preserve the existing overall workout, location and streak semantics. |
 | Exercise settings and workout | The sheets adapter exposes the purpose switch when editing routine exercises. A saved target retains its purpose. The Workout menu must keep these entries excluded when the user undoes a session-wide exclusion. |
 | Session start | The pure training adapter identifies fixed slots. Keep the planned values even with zero weight, last-session defaults, programme overrides and dated targets. Preview, combined days and backfills share the builder. |
 | History and progression | Select the first eligible occurrence per workout. A rehabilitation entry before a strength entry for the same exercise must not mask the strength result. Logged loads still appear in statistics. Finish, edit and sync use `workingWeightForEntry` when rebuilding carried weights. |
@@ -28,7 +31,7 @@ The first static plugin lives in `frontend/src/extended/plugins/rehab/`. Open it
 
 An unmarked exercise with `prog: 'off'` keeps its old meaning. Mark older exercises explicitly in their routine settings. Disabling rehabilitation leaves progression off until the user selects another rule. Saved history stays unchanged.
 
-Run `node node_modules/vitest/vitest.mjs run extended/plugins/rehab` from `frontend/` after changing these interfaces. Cover both orders of the same exercise on a combined day, a shared plan, a backup restore, concurrent routine edits and deletion.
+Run `node node_modules/vitest/vitest.mjs run extended/plugins/rehab views/Home.startdoor views/Plan.rotation views/Stats.redesign views/History.grow components/StartSheets sheets.calendar` from `frontend/` after changing these interfaces. Cover both orders of the same exercise on a combined day, a shared plan, a backup restore, concurrent routine edits and deletion.
 
 ### Pain plugin
 
@@ -57,8 +60,8 @@ Each host imports one page-local adapter under `frontend/src/extended/adapters/`
 | --- | --- | --- |
 | `frontend/src/views/Home.jsx` | `homeSlots.Calendar`, `ScheduledWorkout`, `DayActivities`, and `SportSummary`. `useHomeActivityModel` gives the host the selected day's data and occupancy. | Keep date selection and regular workout ordering in Home. Preserve the `HomeWorkoutRow` props (`onOpen`, `action`, `className`, `children`), callbacks for day options and starting a workout, and active/saved `scheduledWorkoutId` links. Verify `/stats?focus=sport-statistics`. |
 | `frontend/src/views/Plan.jsx` | `createPlanScheduleSlots(state, first, today)` supplies a weekday model and a predicate for the fixed days in rotation view. `PlanDayItems` renders the sport rows alongside strength routines. | Preserve the local date and weekday computed from `weekStart`, the strength portion of the row and its accessible name, and `dayAssignSheet(day)`. |
-| `frontend/src/views/Stats.jsx` | `useStatsSlots(savedState, today, openPanel)` supplies the sport and recovery month tiles. `StatsPanels` displays both panels and receives the host's month-detail selection. | Supply saved state for session totals. Keep strength and workout-location totals in Stats. Preserve `sport-statistics` and `recovery-statistics` panel IDs, focus/scroll and period reset behavior, and the `/history?filter=strength&period=month` link. |
-| `frontend/src/views/History.jsx` | `extendedHistoryRows` adds chronological entries. The adapter supplies sport filter controls, the sport count, and keyed extended rows and actions. | Preserve the exported `historyRows` and its date ordering, `WorkoutRow` and `DayNoteRow`, the initial strength/month query handling, and pagination. The combined timeline still expects an ISO date in `row.d`. |
+| `frontend/src/views/Stats.jsx` | `useStatsSlots(savedState, today, openPanel)` supplies sport, recovery and rehab month tiles. `StatsPanels` receives the saved state and month-detail selection. | Keep strength and workout-location totals in Stats. Preserve `sport-statistics`, `recovery-statistics` and `rehab-statistics` panel IDs, focus/scroll and period reset behavior, and the `/history?filter=strength&period=month` link. |
+| `frontend/src/views/History.jsx` | `extendedHistoryRows` adds chronological entries. The adapter supplies activity filters and keyed extended rows and actions. | Preserve the exported `historyRows` and its date ordering, `WorkoutRow` and `DayNoteRow`, initial filter/month query handling and pagination. The combined timeline still expects an ISO date in `row.d`. |
 
 ## Sheets, workout starts and Coach
 

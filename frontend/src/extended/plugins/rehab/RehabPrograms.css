@@ -1,4 +1,12 @@
 .rehab-topic .tt,.rehab-topic .ss{display:block}
+.rehab-plan{display:grid;gap:12px}
+.rehab-plan h3,.rehab-plan p,.rehab-plan .list{margin:0}
+.rehab-plan .list>.btn{width:100%;min-height:44px}
+.rehab-mark{display:inline-block;width:5px;height:5px;border:1px solid var(--pink);border-radius:1px;transform:rotate(45deg);flex:none}
+.rehab-mark.done{background:var(--pink)}
+.cal-legend .rehab-mark{margin-inline-end:5px}
+.wday-marks:has(.rehab-mark){gap:3px;flex-wrap:wrap}
+.history-filter.seg>button{padding-inline:3px;overflow-wrap:anywhere}
 .rehab-program{min-height:52px;text-align:start}
 .rehab-heading{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .rehab-heading h3{flex:1;margin:0}

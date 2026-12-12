@@ -1,0 +1,7 @@
+.stats-month .kpis-month{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stats-month .kpis-month .tile:nth-child(3){border-inline-start:0}
+.stats-month .kpis-month .tile:nth-child(n+3){border-top:var(--hair) solid var(--sep)}
+@media(min-width:560px){
+  .stats-month .kpis-month{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .stats-month .kpis-month .tile:nth-child(n+3){border-top:0;border-inline-start:var(--hair) solid var(--sep)}
+}

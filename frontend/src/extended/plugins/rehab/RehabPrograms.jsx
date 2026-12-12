@@ -240,9 +240,9 @@ function RehabProgramsSheet({ close }) {
 
 export const openRehabPrograms = () => useUI.getState().openSheet(close => <RehabProgramsSheet close={close} />)
 
-export default function RehabProgramsEntry() {
+export default function RehabProgramsEntry({ beforeOpen } = {}) {
   return <Button size="sm" variant="tinted" icon="heart" type="button" aria-haspopup="dialog"
-    onClick={openRehabPrograms}>
+    onClick={() => { beforeOpen?.(); openRehabPrograms() }}>
     {t('Rehab programs')}
   </Button>
 }

@@ -1,5 +1,6 @@
 import { t } from '../../lib/i18n.js'
 import { openRehabPrograms } from '../plugins/rehab/index.js'
+export { RehabPlan } from '../plugins/rehab/RehabPlan.jsx'
 import { loggedSportsInRange, planDaySportInfo, hasPlannedSports, PlanSportItems } from '../components/PlanExtension.jsx'
 
 export { PlanSportItems as PlanDayItems }

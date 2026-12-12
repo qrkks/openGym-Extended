@@ -47,7 +47,7 @@ describe('the start picker (#930)', () => {
     startPickerSheet(); renderTop()
     expect(rowTitles('.start-today')).toEqual(['Push'])
     const all = rowTitles('.menu-list')
-    expect(all).toEqual(['Push', 'Freestyle workout (pick as you go)', 'Log an activity', 'Log recovery', 'Pull', 'Morning mobility'])
+    expect(all).toEqual(['Push', 'Freestyle workout (pick as you go)', 'Log an activity', 'Log recovery', 'Rehab', 'Pull', 'Morning mobility'])
     click('Morning mobility')
     expect(started).toEqual([['mob']])
     expect(useUI.getState().sheets).toHaveLength(0)

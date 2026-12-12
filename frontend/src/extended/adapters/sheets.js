@@ -17,3 +17,4 @@ export const scheduledEntries = (state, plan) =>
 
 export { rehabGuidesFor } from '../plugins/rehab/rehab-programs.js'
 export { RehabSlot as TrainingSlotFields } from '../plugins/rehab/RehabSlot.jsx'
+export { rehabCalendar } from '../plugins/rehab/activity.js'

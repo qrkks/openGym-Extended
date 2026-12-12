@@ -7,6 +7,8 @@ import { datedActivitiesOn, plannedSportsOn } from '../lib/dated-activity-plan.j
 import { recoveryOn, RECOVERY_ICON, RECOVERY_LABEL } from '../../lib/recovery-sessions.js'
 import { activitySheet } from '../../components/ActivitySheet.jsx'
 import { recoverySheet } from '../../components/RecoverySheet.jsx'
+import { openRehabPlan } from '../plugins/rehab/RehabPlan.jsx'
+import { hasRehab } from '../plugins/rehab/activity.js'
 
 export function startActivitySlots(st, today, close, onStartScheduled) {
   const scheduled = pendingScheduledWorkout(st, today)
@@ -18,7 +20,7 @@ export function startActivitySlots(st, today, close, onStartScheduled) {
   const logRecovery = kind => { close(); recoverySheet({ day: today, kind }) }
   return {
     todayRows: (scheduled || sports.length || recovery.length) ? <>
-      {scheduled && <Row icon="dumbbell" title={scheduled.name} subtitle={exCount(scheduled.ex.length)}
+      {scheduled && <Row icon={hasRehab(scheduled) ? 'heart' : 'dumbbell'} title={scheduled.name} subtitle={exCount(scheduled.ex.length)}
         accessory="chevron" onClick={onStartScheduled} />}
       {sports.map(sport => <Row key={'sport-' + sport} icon={SPORT_ICON[sport]} iconClassName="act-i" title={t(SPORT_LABEL[sport])}
         subtitle={t('Record completion')} accessory="chevron" onClick={() => logSport(sport)} />)}
@@ -28,6 +30,7 @@ export function startActivitySlots(st, today, close, onStartScheduled) {
     logRows: <>
       <Row icon="figureRun" iconClassName="act-i" title={t('Log an activity')} accessory="chevron" onClick={() => logSport()} />
       <Row icon="stretch" iconClassName="rec-i" title={t('Log recovery')} accessory="chevron" onClick={() => logRecovery()} />
+      <Row icon="heart" title={t('Rehab')} accessory="chevron" onClick={() => { close(); openRehabPlan() }} />
     </>,
   }
 }

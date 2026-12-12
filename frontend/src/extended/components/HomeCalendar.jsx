@@ -10,6 +10,7 @@ import { WORKOUT_LOCATION_LABELS, workoutLocationsByDay } from '../../lib/workou
 import { WorkoutLocationLegend } from '../../components/WorkoutLocation.jsx'
 import { Segmented } from '../../components/ui.jsx'
 import Icon from '../../components/Icon.jsx'
+import { rehabCalendar } from '../plugins/rehab/activity.js'
 
 const VIEW_KEY = 'gym_home_calendar_view'
 const WORKOUT_MARK_LABEL = { noted: 'Day note', ovr: 'Rescheduled', plan: 'Planned' }
@@ -40,6 +41,8 @@ export default function HomeCalendar({ state, today, selectedDay = today, activi
   const locationsByDay = useMemo(() => workoutLocationsByDay(state.workouts), [state.workouts])
   const visibleLocations = dates.flatMap(date => locationsByDay.get(isoOf(date)) || [])
   const sportDays = useMemo(() => new Set(activities.map(a => a.d)), [activities])
+  const rehabOn = useMemo(() => rehabCalendar(state.workouts, state.routines), [state.workouts, state.routines])
+  const rehabMarks = new Set()
   const recDays = useMemo(() => recoveryDays({ recoverySessions: state.recoverySessions }), [state.recoverySessions])
   const changeView = next => {
     setView(next)
@@ -75,7 +78,10 @@ export default function HomeCalendar({ state, today, selectedDay = today, activi
       {monthly && Array.from({ length: weekDayOffset(first.getDay(), ws) }, (_, i) => <span key={'pad-' + i} aria-hidden="true" />)}
       {dates.map(date => {
         const iso = isoOf(date)
-        const planned = effectiveRoutineIds(state, iso, today).length > 0
+        const ids = effectiveRoutineIds(state, iso, today)
+        const planned = ids.length > 0
+        const rehab = rehabOn(iso, ids, scheduledWorkoutOf(state, iso))
+        if (rehab) rehabMarks.add(rehab)
         const locations = locationsByDay.get(iso) || []
         const dot = locations.length ? '' : dayNoteOf(state, iso) ? 'noted'
           : planned && state.dayPlan[iso] !== undefined ? 'ovr'
@@ -87,6 +93,7 @@ export default function HomeCalendar({ state, today, selectedDay = today, activi
           dot && t(WORKOUT_MARK_LABEL[dot]),
           sport && t(sport === 'done' ? 'Sport logged' : 'Planned sport'),
           recovery && t(recovery === 'done' ? 'Recovery logged' : 'Planned recovery'),
+          rehab && t(rehab === 'done' ? 'Rehab logged' : 'Planned rehab'),
         ]
         return <button key={iso} type="button" data-date={iso} className={'wday' + (iso === today ? ' today' : '')}
           aria-label={[fmtDate(iso, true, true), ...status].filter(Boolean).join(', ')}
@@ -99,12 +106,15 @@ export default function HomeCalendar({ state, today, selectedDay = today, activi
             {(dot || (!locations.length && !sport && !recovery)) && <span className={dot ? 'dot ' + dot : 'dot'} />}
             {sport && <span className={'sport-mark ' + sport} />}
             {recovery && <span className={'recovery-mark ' + recovery} />}
+            {rehab && <span className={'rehab-mark ' + rehab} />}
           </span>
         </button>
       })}
     </div>
-    {visibleLocations.length > 0 && <div className="cal-legend workout-location-legend">
-      <WorkoutLocationLegend showUnspecified={visibleLocations.includes('unspecified')} />
+    {(visibleLocations.length > 0 || rehabMarks.size > 0) && <div className="cal-legend workout-location-legend">
+      {visibleLocations.length > 0 && <WorkoutLocationLegend showUnspecified={visibleLocations.includes('unspecified')} />}
+      {rehabMarks.has('planned') && <span><span className="rehab-mark planned" />{t('Planned rehab')}</span>}
+      {rehabMarks.has('done') && <span><span className="rehab-mark done" />{t('Rehab logged')}</span>}
     </div>}
   </div>
 }

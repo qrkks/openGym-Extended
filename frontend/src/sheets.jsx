@@ -150,7 +150,7 @@ import { checkinMode, withForm, readForm, goLighter, canGoLighter, LIGHTER_KINDS
 import { sleepHoursOn } from './lib/vitals.js'
 import {
   rehabGuidesFor, TrainingSlotFields, DayAssignSports, DayOverrideSchedule, DayOverrideActivityLog, openPlannedActivityOptions,
-  openDatedActivitySheet, openScheduledWorkoutSheet, calendarActivityStatus,
+  openDatedActivitySheet, openScheduledWorkoutSheet, calendarActivityStatus, rehabCalendar,
   scheduledWorkoutOf, pendingScheduledWorkout, scheduledEntries,
 } from './extended/adapters/sheets.js'
 import DailyCheckin from './components/DailyCheckin.jsx'
@@ -3670,7 +3670,7 @@ function DayOverride({ iso, close }) {
       {missed && <Button variant="primary" icon="checkCircle" onClick={logIt}>{t('Log this workout')}</Button>}
       <Button variant={missed ? 'tinted' : 'primary'} icon="shuffle" onClick={logFreestyle}>{t('Log a freestyle workout')}</Button>
     </div>}
-    <DayOverrideSchedule state={st} iso={iso} today={today}
+    <DayOverrideSchedule state={st} iso={iso} today={today} close={close}
       onOpenScheduledWorkout={() => scheduledWorkoutSheet(iso)}
       onStartScheduledWorkout={() => startScheduledWorkout(iso, close)}
       onScheduleActivity={type => datedActivitySheet(iso, type)} />
@@ -4154,6 +4154,8 @@ function Calendar({ start, close, help = false }) {
   const recDays = useMemo(() => recoveryDays(st), [st.recoverySessions]) // eslint-disable-line react-hooks/exhaustive-deps
   // Days with a run or a match (lib/activities.js): a blue dot of their own.
   const actDays = useMemo(() => activityDays(st), [st.activities]) // eslint-disable-line react-hooks/exhaustive-deps
+  const rehabOn = useMemo(() => rehabCalendar(st.workouts, st.routines), [st.workouts, st.routines])
+  const rehabMarks = new Set()
   const [selWk, setSelWkRaw] = useState(null)
   // A tapped missed planned day (its line in WeekNote); a week and a day are never both picked.
   const [selDay, setSelDay] = useState(null)
@@ -4182,7 +4184,11 @@ function Calendar({ start, close, help = false }) {
     // A fulfilled pin (a coach session pinned here and since done) reads as no override, as it does everywhere else.
     const locations = locationsByDay.get(iso) || []
     const trained = locations.length > 0
-    const planned = effectiveRoutineIds(st, iso).length > 0 || !!scheduledWorkoutOf(st, iso)
+    const ids = effectiveRoutineIds(st, iso)
+    const extra = scheduledWorkoutOf(st, iso)
+    const planned = ids.length > 0 || !!extra
+    const rehab = rehabOn(iso, ids, extra)
+    if (rehab) rehabMarks.add(rehab)
     const ovr = st.dayPlan[iso] !== undefined && pinState(st, st.dayPlan[iso], today, iso) !== 'done'
     // A day off with a note on it (#261) shows the note's dot instead of the plan's, and its
     // note as the tooltip; tapping it opens the day sheet, where the note is.
@@ -4198,7 +4204,8 @@ function Calendar({ start, close, help = false }) {
     showUnspecified ||= locations.includes('unspecified')
     const dotCls = trained ? '' : note ? 'noted' : missed ? 'miss' : ovr && planned ? 'ovr' : planned ? 'plan' : ''
     const label = [fmtDate(iso, true), ...locations.map(location => t(WORKOUT_LOCATION_LABELS[location])), act && t(act === 'done' ? 'Sport logged' : 'Planned sport'),
-      rec && t(rec === 'done' ? 'Recovery logged' : 'Planned recovery'), missed && t('Missed plan')].filter(Boolean).join(', ')
+      rec && t(rec === 'done' ? 'Recovery logged' : 'Planned recovery'),
+      rehab && t(rehab === 'done' ? 'Rehab logged' : 'Planned rehab'), missed && t('Missed plan')].filter(Boolean).join(', ')
     const wkOf = weeks ? weekKey(iso, weekStartOf(st)) : null
     const frozenDay = !!wkOf && weeks.log.get(wkOf)?.s === 'frozen'
     const excusedDay = !!wkOf && weeks.log.get(wkOf)?.s === 'excused'
@@ -4214,6 +4221,7 @@ function Calendar({ start, close, help = false }) {
       {(dotCls || (!trained && !act && !rec)) && <i className={dotCls} />}
       {act && <span className={'sport-mark ' + act} />}
       {rec && <span className={'recovery-mark ' + rec} />}
+      {rehab && <span className={'rehab-mark ' + rehab} />}
     </span></button>)
     // The week's mark closes its row (the last row too, short as it may be: it sits in column 8).
     if (weeks && ((startOffset + d) % 7 === 0 || d === daysIn)) {
@@ -4242,6 +4250,8 @@ function Calendar({ start, close, help = false }) {
         <span><i style={{ background: 'var(--blue)' }} />{t('Sport')}</span>}
       {showPlannedSport && <span><span className="sport-mark planned" />{t('Planned sport')}</span>}
       {showPlannedRecovery && <span><span className="recovery-mark planned" />{t('Planned recovery')}</span>}
+      {rehabMarks.has('planned') && <span><span className="rehab-mark planned" />{t('Planned rehab')}</span>}
+      {rehabMarks.has('done') && <span><span className="rehab-mark done" />{t('Rehab logged')}</span>}
     </div>
     {weeks && <><StreakLegend /><WeekNote wk={selWk} day={selDay}
       entry={selDay ? weeks.log.get(weekKey(selDay, weekStartOf(st))) : selWk ? weeks.log.get(selWk) : null}

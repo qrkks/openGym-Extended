@@ -41,15 +41,13 @@ export default function History() {
   const S = useStore(s => s.S)
   const all = historyRows(S)
   const [params] = useSearchParams()
-  const [filter, setFilter] = useState(() => params.get('filter') === 'strength' ? 'strength' : 'all')
+  const [filter, setFilter] = useState(() => ['strength', 'sport', 'recovery', 'rehab'].includes(params.get('filter')) ? params.get('filter') : 'all')
   const [period, setPeriod] = useState(() => params.get('period') === 'month' ? 'month' : 'all')
   const today = todayISO()
   const inPeriod = period === 'month' ? all.filter(r => isInSessionMonth(r.d, today)) : all
-  const workoutTotal = inPeriod.filter(r => r.w).length
-  const extension = useHistorySlots(inPeriod, filter, period)
-  const rows = filter === 'all' ? inPeriod
-    : filter === 'strength' ? inPeriod.filter(r => r.w)
-      : extension.rows
+  const extension = useHistorySlots(inPeriod, filter)
+  const rows = filter === 'all' ? inPeriod : extension.rows
+  const workoutTotal = rows.filter(r => r.w).length
   const [shown, setShown] = useState(() => Math.max(HISTORY_PAGE, grownTo))
   const end = useRef(null)
   const more = rows.length > shown
@@ -66,8 +64,10 @@ export default function History() {
   return <>
     <div className="hdr"><button className="iconbtn" data-back="/stats" data-tour="history-back" onClick={() => nav('/stats')} aria-label={t('Stats')}><Icon name="chevronLeft" /></button>
       <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{t('History')}</h1><div className="sub">
-        {tn('{0} workout', '{0} workouts', workoutTotal)}
-        {extension.total}
+        {filter === 'recovery' ? tn('{0} recovery session', '{0} recovery sessions', rows.length)
+          : filter === 'sport' ? tn('{0} sport session total', '{0} sport sessions total', rows.length)
+            : tn('{0} workout', '{0} workouts', workoutTotal)}
+        {filter === 'all' && extension.total}
       </div></div>
       <HistoryRecoveryAction visible={all.length > 0} />
       {S.workouts.length > 0 && <button className="iconbtn" onClick={reportSheet} aria-label={t('Performance report')} title={t('Performance report')}><Icon name="note" /></button>}</div>
@@ -79,9 +79,9 @@ export default function History() {
       options={[
         { value: 'all', label: t('All') },
         { value: 'strength', label: t('Strength training') },
-        extension.option,
+        ...extension.options,
       ]} />}
-    {(filter === 'strength' || period === 'month') && <SelectRow title={t('Period')} value={period} onChange={setPeriod}
+    {(filter !== 'all' || period === 'month') && <SelectRow title={t('Period')} value={period} onChange={setPeriod}
       options={[{ value: 'all', label: t('All dates') }, { value: 'month', label: t('This month') }]} />}
     {extension.controls}
     {rows.length ? <><div className="list">{(more ? rows.slice(0, shown) : rows).map((r, i) => r.w

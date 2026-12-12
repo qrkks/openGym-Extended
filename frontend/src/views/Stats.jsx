@@ -16,7 +16,7 @@ import { nameIn } from '../lib/a11y-name.js'
 import { lifetimeTotals, likenessOf } from '../lib/lifetime.js'
 import { LB_KG } from '../lib/units.js'
 import CardioWeekCard from '../components/CardioWeek.jsx'
-import { StatsPanels, useStatsSlots } from '../extended/adapters/stats.js'
+import { StatsPanels, useStatsSlots, hasStrengthWork } from '../extended/adapters/stats.js'
 import { isInSessionMonth } from '../lib/session-stats-period.js'
 import { workoutLocationOf } from '../lib/workout-location.js'
 import { bwSheet, goalSheet, calendarSheet, dayOverrideSheet, workoutDetailSheet, exerciseHistorySheet, WorkoutRow, bwDeltaColor, weighInsSheet } from '../sheets.jsx'
@@ -650,7 +650,7 @@ export default function Stats() {
   for (const workout of logged) {
     const day = workoutDay(workout)
     if (!isInSessionMonth(day, today)) continue
-    monthWorkouts++
+    if (hasStrengthWork(workout)) monthWorkouts++
     monthDaysByLocation[workoutLocationOf(workout)]?.add(day)
   }
   const monthStats = [
@@ -996,7 +996,7 @@ export default function Stats() {
         </dl>
       </div>
     </section>
-    <StatsPanels state={S} recoverySessions={recoverySessions} monthDetail={monthDetail} />
+    <StatsPanels state={logS} recoverySessions={recoverySessions} monthDetail={monthDetail} />
 
     <Arranged page="stats" S={S} items={[
       { id: 'totals', node: <div className={'kpis kpis-training' + (bodyOn ? ' two' : '')} data-tour="stats-tiles">

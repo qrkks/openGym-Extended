@@ -18,6 +18,7 @@ import { Button, Row, TextField } from '../../components/ui.jsx'
 import { activitySheet } from '../../components/ActivitySheet.jsx'
 import { recoverySheet } from '../../components/RecoverySheet.jsx'
 import Icon from '../../components/Icon.jsx'
+import { isRehabSlot, asRehabSlot } from '../plugins/rehab/slots.js'
 
 const S = () => useStore.getState().S
 const update = (...args) => useStore.getState().update(...args)
@@ -72,7 +73,8 @@ export function ScheduledWorkout({ iso, close, openExerciseConfig, openExerciseP
     openExerciseConfig(ex, existing, cfg => {
       setExercises(list => {
         const next = [...list]
-        next[index] = { ...cfg, id: ex.id }
+        const slot = { ...cfg, id: ex.id }
+        next[index] = isRehabSlot(existing, ex.id) ? asRehabSlot(slot, existing.extended.rehab.programId) : slot
         return next
       })
     }, existing ? () => setExercises(list => list.filter((_, i) => i !== index)) : null,
@@ -108,7 +110,7 @@ export function ScheduledWorkout({ iso, close, openExerciseConfig, openExerciseP
       {exercises.map((cfg, i) => {
         const ex = exOr(cfg.id)
         const view = exView(st, cfg.id)
-        return <Row key={i} icon="dumbbell" title={exerciseNameFor(ex)}
+        return <Row key={i} icon={isRehabSlot(cfg) ? 'heart' : 'dumbbell'} title={exerciseNameFor(ex)}
           subtitle={exLine(viewTarget(st, cfg.id, cfg), view.unit, speedUnitOf(view))}
           accessory={canEdit ? 'chevron' : undefined} onClick={canEdit ? () => editExercise(ex, i) : undefined} />
       })}

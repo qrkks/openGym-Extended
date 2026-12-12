@@ -9,17 +9,19 @@ import { activitySheet, ActivityRow } from '../../components/ActivitySheet.jsx'
 import { recoverySheet, RecoveryRow } from '../../components/RecoverySheet.jsx'
 import { Button, Row } from '../../components/ui.jsx'
 import Icon from '../../components/Icon.jsx'
+import { openRehabPlan } from '../plugins/rehab/RehabPlan.jsx'
+import { hasRehab } from '../plugins/rehab/activity.js'
 
 // The core day sheet hosts the workout planner. Extended owns its optional
 // one-off workout, sport, and recovery schedule rows.
 export function DayOverrideSchedule({
-  state, iso, today, onOpenScheduledWorkout, onStartScheduledWorkout, onScheduleActivity,
+  state, iso, today, close, onOpenScheduledWorkout, onStartScheduledWorkout, onScheduleActivity,
 }) {
   const scheduled = scheduledWorkoutOf(state, iso)
   const scheduledDone = completedScheduledWorkout(state, scheduled)
   return <>
     {(scheduled || iso >= today) && <div style={{ display: 'grid', gap: 8, marginBottom: 14 }}>
-      {scheduled && <Row icon="dumbbell" title={scheduled.name} subtitle={exCount(scheduled.ex.length)}
+      {scheduled && <Row icon={hasRehab(scheduled) ? 'heart' : 'dumbbell'} title={scheduled.name} subtitle={exCount(scheduled.ex.length)}
         accessory="chevron" value={scheduledDone ? t('Done') : undefined} onClick={onOpenScheduledWorkout} />}
       {!scheduled && <Button variant="tinted" icon="plus" onClick={onOpenScheduledWorkout}>{t('Schedule a one-off workout')}</Button>}
       {scheduled && !scheduledDone && iso === today && <Button icon="play" variant="tinted"
@@ -27,6 +29,7 @@ export function DayOverrideSchedule({
       {iso >= today && <>
         <Button variant="tinted" icon="figureRun" onClick={() => onScheduleActivity('sport')}>{t('Schedule sport')}</Button>
         <Button variant="tinted" icon="sparkles" onClick={() => onScheduleActivity('recovery')}>{t('Schedule recovery')}</Button>
+        {!scheduled && <Button variant="tinted" icon="heart" onClick={() => { close?.(); openRehabPlan(iso) }}>{t('Schedule rehab')}</Button>}
       </>}
     </div>}
   </>
