@@ -1,4 +1,5 @@
 // Pure helpers over the state object S (ported 1:1 from the vanilla app).
+import { fixedTrainingEntry } from '../extended/adapters/training.js'
 import { syncSupersetMeta } from './superset-meta.js'
 import { isOn } from './modules.js'
 import { todayISO, isoOf, weekKey, weekStartOf, fmtNum } from './format.js'
@@ -449,10 +450,10 @@ export function entryRoutineId(w, en) {
   return [].concat(w?.routineIds ?? [])[0] ?? w?.routineId ?? null
 }
 
-// The entry for one exercise in one saved workout. With a routine id it is that routine's own
-// entry — a combined A+B day can hold the same exercise twice, and the second one is not the
-// first one's history. Without, the first one, as it always was.
-const entryIn = (w, exId, rid) => (w.entries || []).find(e => e && e.id === exId && (!rid || entryRoutineId(w, e) === rid))
+// A combined day can hold the same exercise twice. An excluded first
+// occurrence must not hide a later strength entry in the same workout.
+export const countingEntryIn = (w, exId, rid) => (w.entries || []).find(e =>
+  e && e.id === exId && (!rid || entryRoutineId(w, e) === rid) && !entryExcluded(w, e))
 
 /**
  * Whether "last time" is the exercise's last session in any workout rather than in the routine
@@ -486,12 +487,8 @@ function lastEntryIn(S, exId, rid) {
   const workouts = S.workouts || []
   for (let i = workouts.length - 1; i >= 0; i--) {
     const w = workouts[i]
-    const en = entryIn(w, exId, rid)
+    const en = countingEntryIn(w, exId, rid)
     if (!en) continue
-    // A session that does not count — a planned deload, or a rehab block merged into a real
-    // session — is not "last time" for the next regular prescription: its reps and durations
-    // must not seed the rows any more than its weight seeds the progression.
-    if (entryExcluded(w, en)) continue
     // Work sets only. Every caller asks the same question — "what did you actually lift last
     // time" — to seed the next session's rows, to size a freestyle config, and to print "Last
     // time" on the card. A warm-up answers none of them: seeding position 0 from a 50% ramp row
@@ -1570,3 +1567,7 @@ export function bestWeightForEntry(entry = {}) {
     && (best <= 0 || (assisted ? topWeight > 0 && topWeight < best : topWeight > best))) best = topWeight
   return best
 }
+
+// A real logged load belongs in statistics. Only a regular training load
+// should seed a future session through the shared exWeights fallback.
+export const workingWeightForEntry = entry => fixedTrainingEntry(entry) ? 0 : bestWeightForEntry(entry)

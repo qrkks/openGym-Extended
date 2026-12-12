@@ -12,7 +12,7 @@
 // back over it on a 409.
 import { buildCompletedWorkout } from './finish-workout.js'
 import { beatsWeight } from './exercises.js'
-import { bestWeightForEntry, workoutVolume } from './history.js'
+import { workingWeightForEntry, workoutVolume } from './history.js'
 import { hasCompletedWork } from './workout-model.js'
 import { stampWorkout } from './sync-merge.js'
 import { legacySyncKey, rebuildPrHistory } from './workout-date.js'
@@ -61,7 +61,7 @@ function bestIn(workout, id) {
   let best = 0
   for (const e of list(workout?.entries)) {
     if (e?.id !== id) continue
-    const w = bestWeightForEntry(e)
+    const w = workingWeightForEntry(e)
     if (beatsWeight(id, w, best)) best = w
   }
   return best

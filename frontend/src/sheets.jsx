@@ -18,7 +18,7 @@ import { withDayApart } from './lib/day-sessions.js'
 import { isoRun } from './lib/bidi.js'
 import { workoutKcal } from './lib/active-energy.js'
 import { fmtDate, fmtClock, fmtDateRange, fmtNum, fmtPlate, exerciseNameText, fmtVol, fmtWeight, fmtDur, todayISO, isoOf, uid, exCount, routineCount, setsWorkCount, DAYN, DAYS, weekOrder, weekStartOf, weekKey, weekDayOffset, MONTHS_LONG, ACCENTS } from './lib/format.js'
-import { fmtSec, lastEntryFor, bestWeightFor, bestWeightForEntry, buildSets, effectiveRoutineIds, workoutDay, workoutVolume, sessionVolume, countsWarmups, setsDone, setsDoneActive, setUnitsTotal, lastBW, sessionSections, setLabel, defaultConfig, pickedExerciseConfig, cleanupSg, modeOf, effortOf, EFFORT, capEffort, stepEffort, isBw, isPerSide, sideReps, workSetsDone, applyIntensifierPlan, MAX_PLANNED_WARMUPS, NOTE_MAX, exLine } from './lib/history.js'
+import { fmtSec, lastEntryFor, bestWeightFor, workingWeightForEntry, buildSets, effectiveRoutineIds, workoutDay, workoutVolume, sessionVolume, countsWarmups, setsDone, setsDoneActive, setUnitsTotal, lastBW, sessionSections, setLabel, defaultConfig, pickedExerciseConfig, cleanupSg, modeOf, effortOf, EFFORT, capEffort, stepEffort, isBw, isPerSide, sideReps, workSetsDone, applyIntensifierPlan, MAX_PLANNED_WARMUPS, NOTE_MAX, exLine } from './lib/history.js'
 import { usesBar, hasBarOverride, isNoBar, barTypeWeight, ownBarDefault, barPicks, withBarDefault, withStandardBars, defaultBarWeight, BAR_TYPES } from './lib/bar.js'
 import { plateSizesFor, isPlateSize, isStandardPlate, withoutPlateSize, DEFAULT_PAIRS, pairsOf, ownsPlates, withPlatePairs, withStandardPlates, withLoadKind, loadKindFor, baseWeightFor, dropGrid } from './lib/plates.js'
 import { toScale, rirOf, EFFORT_PRESETS, effortColor } from './lib/effort.js'
@@ -111,7 +111,7 @@ import { youtubeSearchUrl } from './lib/youtube.js'
 import { chineseTutorialQuery, tutorialWebUrl, openAndroidTutorialSearch, parseTutorialShare, tutorialProvider, tutorialLinksOf, setTutorialLink } from './lib/exercise-tutorials.js'
 import { platformNow } from './lib/platform-now.js'
 import { openExternal } from './components/CustomMedia.jsx'
-import { rehabGuidesFor } from './lib/rehab-programs.js'
+import { fixedTrainingSlot, saveTrainingSlot } from './extended/adapters/training.js'
 import { repeatSessionEntries } from './lib/session-repeat.js'
 import { swapActiveExercise } from './lib/active-exercise-swap.js'
 import WarmupConfig from './components/WarmupConfig.jsx'
@@ -149,7 +149,7 @@ import { isOn } from './lib/modules.js'
 import { checkinMode, withForm, readForm, goLighter, canGoLighter, LIGHTER_KINDS } from './lib/daily-form.js'
 import { sleepHoursOn } from './lib/vitals.js'
 import {
-  DayAssignSports, DayOverrideSchedule, DayOverrideActivityLog, openPlannedActivityOptions,
+  rehabGuidesFor, TrainingSlotFields, DayAssignSports, DayOverrideSchedule, DayOverrideActivityLog, openPlannedActivityOptions,
   openDatedActivitySheet, openScheduledWorkoutSheet, calendarActivityStatus,
   scheduledWorkoutOf, pendingScheduledWorkout, scheduledEntries,
 } from './extended/adapters/sheets.js'
@@ -2890,7 +2890,7 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
       : next
   })
   // Back in the profile's unit, a number shown and left alone kept exactly as it was stored.
-  const saveAs = out => onSave(storedTarget(useStore.getState().S, ex.id, out, seedStored))
+  const saveAs = out => onSave(storedTarget(useStore.getState().S, ex.id, saveTrainingSlot(out, c, ex.id), seedStored))
   const save = () => {
     if (progressionStepInvalid) return
     done.current = true
@@ -3412,9 +3412,10 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
       <BarWeightEditor ex={ex} cfg={c} extra={t('Applies to this exercise everywhere, not just this plan.')} />
       {canHaveStack(ex) && !bw && <><h4 className="sec">{t('Weight stack')}</h4><StackEditor ex={ex} /></>}
     </>}
-    {pyramid
+    <TrainingSlotFields draft={c} id={ex.id} onChange={setC} editable={!!routine && backupsEditable && !keepOnClose} />
+    {!fixedTrainingSlot(c, ex.id) && (pyramid
       ? <div className="small dim" style={{ marginBottom: 18 }}>{t('Weight is up to you: pyramid sets are not progressed automatically.')}</div>
-      : <ProgressionFields ex={ex} mode={mode} c={c} setC={setC} routine={routine} unit={st.unit} perSide={perSide} bw={bw} fallback={profileRule(st)} freestyle={routine ? false : freestyle} />}
+      : <ProgressionFields ex={ex} mode={mode} c={c} setC={setC} routine={routine} unit={st.unit} perSide={perSide} bw={bw} fallback={profileRule(st)} freestyle={routine ? false : freestyle} />)}
     <textarea className="input" rows={3} maxLength={500} style={{ marginBottom: 18 }}
       placeholder={t('Note (optional): loading cues, "bar only, then +1 plate/side each set", anything worth remembering')}
       value={c.note || ''} onChange={e => setC(x => ({ ...x, note: e.target.value }))} />
@@ -5129,7 +5130,7 @@ function doFinishWorkout({ end: endAt, auto, kcal } = {}) {
       prs.push(...[...(shown.prs || [])])
     } else {
       w.entries.forEach(e => {
-        const mx = bestWeightForEntry(e)
+        const mx = workingWeightForEntry(e)
         if (mx > 0 && beatsWeight(e.id, mx, (s.exWeights[e.id] || {}).w || 0)) s.exWeights[e.id] = { w: mx, d: w.d }
       })
       s.workouts.push(w)

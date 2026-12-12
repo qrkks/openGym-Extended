@@ -77,7 +77,7 @@
  * exercise, weigh-in or favourite the other device had removed meanwhile.
  */
 import { beatsWeight } from './exercises.js'
-import { bestWeightForEntry } from './history.js'
+import { workingWeightForEntry } from './history.js'
 import { convertStateUnit, convertBodyWeight } from './units.js'
 import { sanitizeAccent } from './accent.js'
 import { readDayNote as readNote } from './day-notes.js'
@@ -218,7 +218,7 @@ function correctedExWeight(id, workouts, sources) {
   let best = null
   const consider = c => { if (c && c.w > 0 && (!best || beatsWeight(id, c.w, best.w))) best = c }
   for (const w of workouts) {
-    for (const e of list(w?.entries)) if (e?.id === id) consider({ w: bestWeightForEntry(e), d: w.d })
+    for (const e of list(w?.entries)) if (e?.id === id) consider({ w: workingWeightForEntry(e), d: w.d })
   }
   for (const src of sources) consider(src?.[id])
   return best
@@ -573,7 +573,7 @@ export function sinceReset(S, at, ids) {
   for (const w of out.workouts) {
     for (const e of list(w.entries)) {
       if (e?.id == null) continue
-      const wt = bestWeightForEntry(e)
+      const wt = workingWeightForEntry(e)
       if (wt > 0 && (!ex[e.id] || beatsWeight(e.id, wt, ex[e.id].w))) ex[e.id] = { w: wt, d: w.d }
     }
   }

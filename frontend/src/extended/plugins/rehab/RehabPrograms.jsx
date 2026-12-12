@@ -1,19 +1,20 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { useStore } from '../store/useStore.js'
-import { useUI } from '../store/useUI.js'
-import { CATALOGUE, canonicalExId } from '../lib/exercises.js'
-import { exCount, exerciseNameText, fmtNum, uid } from '../lib/format.js'
-import { DEFAULT_GLYPH, glyphOf } from '../lib/glyphs.js'
-import { pickedExerciseConfig } from '../lib/history.js'
-import { exerciseNameClass, exerciseNameFor, t } from '../lib/i18n.js'
-import { closeThenNav } from '../lib/nav.js'
-import { addToRoutine } from '../lib/session-routines.js'
-import { REHAB_SOURCES } from '../lib/rehab-programs.js'
-import { exerciseDetailSheet } from '../sheets.jsx'
-import { openExternal } from './CustomMedia.jsx'
-import Icon from './Icon.jsx'
-import { Thumb } from './Media.jsx'
-import { Button } from './ui.jsx'
+import { useStore } from '../../../store/useStore.js'
+import { useUI } from '../../../store/useUI.js'
+import { CATALOGUE, canonicalExId } from '../../../lib/exercises.js'
+import { exCount, exerciseNameText, fmtDate, fmtNum, uid } from '../../../lib/format.js'
+import { DEFAULT_GLYPH, glyphOf } from '../../../lib/glyphs.js'
+import { pickedExerciseConfig } from '../../../lib/history.js'
+import { exerciseNameClass, exerciseNameFor, t } from '../../../lib/i18n.js'
+import { closeThenNav } from '../../../lib/nav.js'
+import { addToRoutine } from '../../../lib/session-routines.js'
+import { REHAB_SOURCES } from './rehab-programs.js'
+import { asRehabSlot, isRehabSlot } from './slots.js'
+import { exerciseDetailSheet, workoutDetailSheet } from '../../../sheets.jsx'
+import { openExternal } from '../../../components/CustomMedia.jsx'
+import Icon from '../../../components/Icon.jsx'
+import { Thumb } from '../../../components/Media.jsx'
+import { Button } from '../../../components/ui.jsx'
 import './RehabPrograms.css'
 
 const byId = new Map(CATALOGUE.map(ex => [ex.id, ex]))
@@ -100,7 +101,7 @@ function ProgramExerciseSheet({ program, sourceName, back, close }) {
       const configs = chosen.filter(item => !existing.has(item.id) && visibleExercise(item, state)).map(({ id, mode, side = true }) => {
         const cfg = pickedExerciseConfig(id, mode, state)
         const reps = side && mode === 'reps' && !cfg.side ? { reps: cfg.reps * 2 } : {}
-        return { id, ...cfg, ...reps, side, prog: 'off' }
+        return asRehabSlot({ id, ...cfg, ...reps, side }, program.id)
       })
       const count = addToRoutine(routine, configs)
       if (count && routineId == null) state.routines.push(routine)
@@ -162,6 +163,44 @@ function ProgramExerciseSheet({ program, sourceName, back, close }) {
   </div>
 }
 
+// Derive the hub from the current routines and saved targets. A renamed or
+// deleted routine must not change which completed entries were rehabilitation.
+function MyRehab({ close }) {
+  const state = useStore(s => s.S)
+  const routines = (state.routines || []).map(routine => ({
+    routine, count: (routine.ex || []).filter(cfg => isRehabSlot(cfg)).length,
+  })).filter(row => row.count)
+  const recent = []
+  const workouts = state.workouts || []
+  for (let i = workouts.length - 1; i >= 0 && recent.length < 3; i--) {
+    const workout = workouts[i]
+    const count = workout?.entries?.filter(e => isRehabSlot(e?.target, e?.id)).length
+    if (count) recent.push({ workout, count })
+  }
+  return <>
+    {!!routines.length && <section className="rehab-group">
+      <h4 className="sec">{t('Your routines')}</h4>
+      <div className="list">{routines.map(({ routine, count }) =>
+        <button className="item rehab-program" type="button" key={routine.id}
+          onClick={() => closeThenNav(close, '/plan/r/' + routine.id)}>
+          <span className="grow"><span className="tt">{routine.name}</span>
+            <span className="ss">{t('rehab')} · {exCount(count)}</span></span>
+          <Icon name="chevronRight" className="chev" />
+        </button>)}</div>
+    </section>}
+    {!!recent.length && <section className="rehab-group">
+      <h4 className="sec">{t('Recent workouts')}</h4>
+      <div className="list">{recent.map(({ workout, count }) =>
+        <button className="item rehab-program" type="button" key={workout.id}
+          onClick={() => workoutDetailSheet(workout)}>
+          <span className="grow"><span className="tt">{fmtDate(workout.d, true, true)}</span>
+            <span className="ss">{t('rehab')} · {exCount(count)}</span></span>
+          <Icon name="chevronRight" className="chev" />
+        </button>)}</div>
+    </section>}
+  </>
+}
+
 function RehabProgramsSheet({ close }) {
   const [selected, setSelected] = useState(null)
   const lastProgram = useRef(null)
@@ -179,6 +218,7 @@ function RehabProgramsSheet({ close }) {
       <h3>{t('Rehab programs')}</h3>
       <button type="button" className="iconbtn" aria-label={t('Close')} onClick={close}><Icon name="xmark" /></button>
     </header>
+    <MyRehab close={close} />
     {REHAB_SOURCES.map(source => <section className="rehab-group" key={source.name} aria-label={source.name}>
       <h4 className="sec">{source.name}</h4>
       {source.regions.map(({ title: region, programs }) => <section key={region} className="rehab-group">
@@ -198,9 +238,11 @@ function RehabProgramsSheet({ close }) {
   </div>
 }
 
+export const openRehabPrograms = () => useUI.getState().openSheet(close => <RehabProgramsSheet close={close} />)
+
 export default function RehabProgramsEntry() {
   return <Button size="sm" variant="tinted" icon="heart" type="button" aria-haspopup="dialog"
-    onClick={() => useUI.getState().openSheet(close => <RehabProgramsSheet close={close} />)}>
+    onClick={openRehabPrograms}>
     {t('Rehab programs')}
   </Button>
 }

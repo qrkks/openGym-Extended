@@ -4,13 +4,37 @@ Use this checklist when merging upstream into `qrkks/openGym-Extended`. The five
 
 ## Developing Extended features
 
-Develop new features under `frontend/src/extended/` and connect them through the existing static adapters. Core owns the page layout, workout lifecycle, storage, and sync.
+Build new Extended features as static plugins under `frontend/src/extended/plugins/<feature>/`. Each plugin owns its UI, rules, tests and public exports. Core owns page layout, the workout lifecycle, storage and sync. Keep existing Extended modules in place until a feature needs a change.
 
 - Start with a slot listed below. For example, add an Extended statistics tile through the Stats adapter and keep its calculations and rendering in Extended.
 - Pass only the data and Core actions the feature needs. Reuse the current workout queries, sheet callbacks, and state operations so the feature follows the existing persistence and sync contracts.
 - When a feature needs a new Core capability, add the smallest slot or callback that supports it. Record the call site, inputs, and expected behavior in this checklist.
 - Review changes to Core training, persistence, or sync rules separately, with tests for the affected Core behavior.
-- Use static adapters for features shipped with Extended. Revisit runtime loading when plugins need independent installation or releases.
+- Compose plugins in the relevant page adapter at build time. Keep lazy routes independent. Import another plugin through its public exports only. Revisit runtime loading when plugins need independent installation or releases.
+- Keep translations in the existing Extended locale packs and exercise sources in `catalogue/extended/`. Reuse the catalogue generator.
+- During review, list each new edit to an upstream-owned file and the capability it adds. Check that the host still works with no plugin data. Use the same upstream baseline to compare the change in shared files.
+
+### Rehabilitation plugin
+
+The first static plugin lives in `frontend/src/extended/plugins/rehab/`. Open it from the exercise library or Plan options. The hub lists routines containing marked exercises and the three most recent workouts with a saved rehabilitation target. Each count covers the marked exercises only. Training and scheduling still use the existing routines and workout recorder.
+
+| Host | What to preserve when merging |
+| --- | --- |
+| Library and Plan | Library uses the public plugin entry. Plan uses `planMenuItems()`. Preserve AAOS guide links, source order, duplicate checks and navigation to the routine editor. |
+| Exercise settings and workout | The sheets adapter exposes the purpose switch when editing routine exercises. A saved target retains its purpose. The Workout menu must keep these entries excluded when the user undoes a session-wide exclusion. |
+| Session start | The pure training adapter identifies fixed slots. Keep the planned values even with zero weight, last-session defaults, programme overrides and dated targets. Preview, combined days and backfills share the builder. |
+| History and progression | Select the first eligible occurrence per workout. A rehabilitation entry before a strength entry for the same exercise must not mask the strength result. Logged loads still appear in statistics. Finish, edit and sync use `workingWeightForEntry` when rebuilding carried weights. |
+| Storage and plan sharing | Store `extended.rehab` on a routine exercise and its saved target with version 1, exercise ID and optional guide ID. The marker travels with the existing routine and workout records and uses their sync resolution. A shared plan exports the purpose only, without the guide ID or unrelated plugin data. |
+
+An unmarked exercise with `prog: 'off'` keeps its old meaning. Mark older exercises explicitly in their routine settings. Disabling rehabilitation leaves progression off until the user selects another rule. Saved history stays unchanged.
+
+Run `node node_modules/vitest/vitest.mjs run extended/plugins/rehab` from `frontend/` after changing these interfaces. Cover both orders of the same exercise on a combined day, a shared plan, a backup restore, concurrent routine edits and deletion.
+
+### Future plugin data and pain tracking
+
+Use a versioned namespace for independent records. Preserve the five legacy fields. Before adding a standalone data store, verify offline edits, backup and restore, concurrent edits and deletion stamps on the client and server. Avoid replacing an entire plugin's records on a single edit.
+
+Pain tracking is planned as a separate capability shared by strength and rehabilitation. If it affects progression, apply a common constraint after programme overrides and check that preview and workout start agree. Keep individual progression strategies independent of pain tracking.
 
 ## Page integration
 

@@ -3,6 +3,7 @@
 // to identical entries, or the two paths drift apart the first time a prescription rule changes.
 // Imports both history.js and progression.js (which itself imports history.js); nothing in
 // either imports this file, so there is no cycle.
+import { fixedTrainingSlot, fixedTrainingEntry } from '../extended/adapters/training.js'
 import { buildSets, applyIntensifierPlan, modeOf, barFloor, isBw, isPerSide, lastEntryFor, insertWarmupRow, bandClimbReps } from './history.js'
 import { isWarmupRow, isSideSet, syncSideAggregate } from './workout-model.js'
 import { nextPrescription, applyPrescription, defaultIncrement, weightIncrement, plannedOf, deloadTo, DELOAD_FACTOR, sessionsFor } from './progression.js'
@@ -96,6 +97,13 @@ function carriedWarmups(st, cfg, routine, noProg) {
  * `noProg` builds the routine's own numbers with no prescription, as an excluded routine does.
  */
 export function buildPlannedEntry(stored, cfg, routine, opts) {
+  // A fixed slot with zero load must stay unloaded. The ordinary deload
+  // fallback would otherwise seed it from the last strength session.
+  if (fixedTrainingSlot(cfg)) {
+    const isolated = { ...stored, workouts: [], exWeights: {} }
+    const built = inExUnit(isolated, cfg, (st, c) => planEntry(st, c, routine, { ...opts, noProg: true }))
+    return { ...built, noProg: true }
+  }
   return inExUnit(stored, cfg, (st, c) => planEntry(st, c, routine, opts))
 }
 
@@ -316,6 +324,7 @@ export function buildSessionEntries(st, r) {
   })
   // The rows a coach or planner set for this routine on this day (#972, lib/session-targets.js),
   // in place of the prescription's; the routine and its targets stay what they built.
-  return withSessionTarget(st, r, entries, st?.active?.d || todayISO(), TARGET_HELPERS)
+  const targeted = withSessionTarget(st, r, entries, st?.active?.d || todayISO(), TARGET_HELPERS)
+  return targeted === entries ? entries : targeted.map((entry, i) => fixedTrainingEntry(entries[i]) ? entries[i] : entry)
 }
 const TARGET_HELPERS = { modeOf, isPerSide }

@@ -1,3 +1,5 @@
+import { t } from '../../lib/i18n.js'
+import { openRehabPrograms } from '../plugins/rehab/index.js'
 import { loggedSportsInRange, planDaySportInfo, hasPlannedSports, PlanSportItems } from '../components/PlanExtension.jsx'
 
 export { PlanSportItems as PlanDayItems }
@@ -9,3 +11,7 @@ export function createPlanScheduleSlots(state, from, to) {
     hasItems: weekday => hasPlannedSports(state, weekday),
   }
 }
+
+export const planMenuItems = () => [
+  { icon: 'heart', label: t('Rehab programs'), onClick: openRehabPrograms },
+]

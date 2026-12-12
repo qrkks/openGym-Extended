@@ -14,3 +14,6 @@ export function calendarActivityStatus(state, iso, recDays, actDays) {
 
 export const scheduledEntries = (state, plan) =>
   plan.ex.map(cfg => ({ id: cfg.id, ...buildPlannedEntry(state, cfg, null, { noProg: true }) }))
+
+export { rehabGuidesFor } from '../plugins/rehab/rehab-programs.js'
+export { RehabSlot as TrainingSlotFields } from '../plugins/rehab/RehabSlot.jsx'

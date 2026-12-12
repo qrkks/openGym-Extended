@@ -2,10 +2,14 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { DEF, useStore } from '../store/useStore.js'
-import { useUI } from '../store/useUI.js'
-import { setNav } from '../lib/nav.js'
-import RehabProgramsEntry from './RehabPrograms.jsx'
+import { DEF, useStore } from '../../../store/useStore.js'
+import { useUI } from '../../../store/useUI.js'
+import { setNav } from '../../../lib/nav.js'
+import { RehabProgramsEntry } from './index.js'
+import { exConfigSheet } from '../../../sheets.jsx'
+import { EXIDX } from '../../../lib/exercises.js'
+import { planMenuItems } from '../../adapters/plan.js'
+import { asRehabSlot, isRehabSlot } from './slots.js'
 
 const navigate = vi.fn()
 let host, root
@@ -113,6 +117,8 @@ describe('AAOS rehab programs', () => {
       { id: '90011', mode: 'reps', side: true, prog: 'off' },
     ])
     expect(routine.ex).toHaveLength(4)
+    expect(routine.ex.every(cfg => isRehabSlot(cfg))).toBe(true)
+    expect(routine.ex[0].extended.rehab.programId).toBe('shoulder-conditioning')
     expect(navigate).toHaveBeenCalledWith('/plan/r/' + routine.id)
   })
 
@@ -170,5 +176,50 @@ describe('AAOS rehab programs', () => {
       { id: '10126', side: true, mode: 'reps', prog: 'off' },
     ])
     expect(navigate).toHaveBeenCalledWith('/plan/r/shared-routine')
+  })
+})
+
+describe('rehabilitation in an existing plan', () => {
+  const cfg = { id: '0025', sets: 2, reps: 8, weight: 0, mode: 'reps', prog: 'off' }
+  const routine = { id: 'one', name: 'Mixed workout', ex: [asRehabSlot(cfg), { ...cfg, id: '0098' }] }
+
+  it('opens from Plan, counts only marked slots and links back to the routine', () => {
+    const marked = { id: cfg.id, target: asRehabSlot(cfg), noProg: true }
+    const workouts = [
+      { id: 'a', d: '2026-10-01', entries: [marked, { id: '0098', target: cfg }] },
+      { id: 'b', d: '2026-10-02', entries: [{ id: cfg.id, noProg: true }] },
+    ]
+    useStore.setState({ S: { ...structuredClone(DEF), routines: [routine], workouts } })
+    act(() => planMenuItems().find(x => x.label === 'Rehab programs').onClick())
+    const sheet = useUI.getState().sheets.at(-1)
+    act(() => root.render(sheet.render(() => useUI.getState().closeSheet(sheet.id))))
+    expect(host.textContent).toContain('Your routines')
+    expect(host.textContent).toContain('Recent workouts')
+    expect(host.querySelectorAll('.rehab-program .ss')).toHaveLength(2)
+    const plan = host.querySelector('.rehab-program')
+    expect(plan.textContent).toContain('1 exercise')
+    click(plan)
+    expect(navigate).toHaveBeenCalledWith('/plan/r/one')
+  })
+
+  it('opts an existing exercise in and out through the editor and keeps its mark on a normal save', () => {
+    useStore.setState({ S: { ...structuredClone(DEF), routines: [routine] } })
+    const edit = (before, toggle) => {
+      const save = vi.fn()
+      exConfigSheet(EXIDX[cfg.id], before, save, null, routine, null, null, undefined, { backups: true })
+      const sheet = useUI.getState().sheets.at(-1)
+      act(() => root.render(<div key={sheet.id}>{sheet.render(() => useUI.getState().closeSheet(sheet.id))}</div>))
+      const field = host.querySelector('[role="switch"][aria-label="rehab"]')
+      expect(field.getAttribute('aria-checked')).toBe(String(isRehabSlot(before)))
+      if (toggle) click(field)
+      click(button('Save'))
+      return { ...save.mock.calls[0][0], id: cfg.id }
+    }
+    const added = edit(cfg, true)
+    expect(isRehabSlot(added)).toBe(true)
+    expect(added.prog).toBe('off')
+    const saved = edit(added, false)
+    expect(isRehabSlot(saved)).toBe(true)
+    expect(edit(saved, true).extended).toBeUndefined()
   })
 })
