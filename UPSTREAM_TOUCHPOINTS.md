@@ -30,11 +30,24 @@ An unmarked exercise with `prog: 'off'` keeps its old meaning. Mark older exerci
 
 Run `node node_modules/vitest/vitest.mjs run extended/plugins/rehab` from `frontend/` after changing these interfaces. Cover both orders of the same exercise on a combined day, a shared plan, a backup restore, concurrent routine edits and deletion.
 
-### Future plugin data and pain tracking
+### Pain plugin
+
+The static plugin in `frontend/src/extended/plugins/pain/` records one report per exercise ID per workout. The Pain button on the exercise card opens the editor with up to three prior reports. The workout menu can reopen reports even for exercises skipped before their first set. At least one set somewhere in the workout must still be completed to save it.
+
+| Host | What to preserve when merging |
+| --- | --- |
+| `views/Workout.jsx` | The workout adapter supplies the action, inline notice and menu items. A report never changes the current rows. Editing a saved workout uses the same controls and the history preceding that workout. |
+| `lib/finish-workout.js` | Carry the optional workout-level `extended` namespace. Version 1 of `extended.pain` holds `records` with exercise ID, integer score 0–10 and, for nonzero scores, location and side. Keep reports out of exercise targets, shared routines and the live Coach context. |
+| `lib/session-edit.js` | A local removal must survive saving an edit. Retain a newer synced report if the draft left the namespace untouched. The existing workout stamp resolves competing saved edits to the same workout. |
+| `lib/session-start.js` | Through the pure training adapter, review a planned rep or timed exercise after programme overrides and before seeding its rows. Keep the last counting rows as ceilings, including asymmetric sides, with lighter prescriptions allowed. Dated targets may replace reviewed rows only if they fit the limits. Fixed rehabilitation slots keep their own targets. |
+
+The latest explicit score for the same exercise ID applies across routines, including reports made in rehabilitation. A positive score pauses automatic progression until a saved zero. Deleting a report reveals the preceding report. No inference from free text, elapsed time or other exercises using the same joint. Individual progression strategies and the sync protocol stay unchanged.
+
+Run `node node_modules/vitest/vitest.mjs run extended/plugins views/Workout.test.jsx lib/session-start lib/session-edit lib/finish-workout lib/session-targets` from `frontend/`. Check the hold in preview and start, programme and dated targets, backfill, skipped exercises, restoration, and editing after sync.
+
+### Future plugin data
 
 Use a versioned namespace for independent records. Preserve the five legacy fields. Before adding a standalone data store, verify offline edits, backup and restore, concurrent edits and deletion stamps on the client and server. Avoid replacing an entire plugin's records on a single edit.
-
-Pain tracking is planned as a separate capability shared by strength and rehabilitation. If it affects progression, apply a common constraint after programme overrides and check that preview and workout start agree. Keep individual progression strategies independent of pain tracking.
 
 ## Page integration
 

@@ -106,6 +106,7 @@ export function editCompletedSession(state, ref) {
   active.cur = 0
   active.editingWorkoutId = key
   active.editBase = Object.fromEntries(SESSION_FIELDS.map(k => [k, sessionField(original, k)]))
+  if (original.extended) active.editBase.extended = clone(original.extended)
   // A workout saved before exclusion moved onto the entries (ENG-11) carries only the whole-workout
   // flag. The editor rebuilds that flag from the entries (buildCompletedWorkout), so it is written
   // onto each of them here, the way a session starts since: the edited workout stays out of
@@ -201,6 +202,10 @@ function draftRecord(active, current, key) {
     return merged
   })
   const record = { ...current, ...updated, id: key, d: current.d, start: current.start, end: current.end }
+  // Keep a synced change when the editor only touched sets or notes.
+  const extended = active.editBase && sameData(active.editBase.extended, updated.extended) ? current.extended : updated.extended
+  if (extended) record.extended = extended
+  else delete record.extended
   if (!('excludeFromProgression' in updated)) delete record.excludeFromProgression
   const base = active.editBase
   for (const k of SESSION_FIELDS) {

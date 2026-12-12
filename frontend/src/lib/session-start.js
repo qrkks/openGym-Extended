@@ -3,7 +3,7 @@
 // to identical entries, or the two paths drift apart the first time a prescription rule changes.
 // Imports both history.js and progression.js (which itself imports history.js); nothing in
 // either imports this file, so there is no cycle.
-import { fixedTrainingSlot, fixedTrainingEntry } from '../extended/adapters/training.js'
+import { fixedTrainingSlot, protectTrainingTarget, trainingReview } from '../extended/adapters/training.js'
 import { buildSets, applyIntensifierPlan, modeOf, barFloor, isBw, isPerSide, lastEntryFor, insertWarmupRow, bandClimbReps } from './history.js'
 import { isWarmupRow, isSideSet, syncSideAggregate } from './workout-model.js'
 import { nextPrescription, applyPrescription, defaultIncrement, weightIncrement, plannedOf, deloadTo, DELOAD_FACTOR, sessionsFor } from './progression.js'
@@ -141,9 +141,14 @@ function planEntry(stored, cfg, routine, { noProg = false } = {}) {
     }
   }
   // What the rows are built from: the routine's own, with a deload week's fewer sets.
-  const rowCfg = cycle ? { ...cfg, sets: plan.sets } : cfg
+  let rowCfg = cycle ? { ...cfg, sets: plan.sets } : cfg
   const policyKind = plan.kind
   if (slot) plan = programmePlan(st, cfg, plan, slot, step)
+  const review = !noProg && trainingReview(st.workouts, rowCfg, modeOf(cfg), plan, () => lastEntryFor(st, cfg.id, routine?.id), isAssisted(cfg))
+  if (review) {
+    rowCfg = review.seed
+    plan = review.held
+  }
   const planReps = !startsFromLast(st) || plan.kind === 'programme'
   const fromLast = !noProg && policyKind === 'off' && !slot && startsFromLast(st)
   // Warm-ups ramp over the dumbbells you own when the profile lists them (issue #376): a rung
@@ -158,14 +163,20 @@ function planEntry(stored, cfg, routine, { noProg = false } = {}) {
   // first work set really opens at, on the active gym's plates and dumbbells.
   const block = !warmCarry && ['auto', 'own'].includes(warmupSource(st, cfg).kind)
   const buildOpts = { step: ramp, rid: routine?.id, useTarget: policyKind === 'off' && !fromLast, planReps }
+  if (review) Object.assign(buildOpts, { preferLast: true, useTarget: false })
   // Bands that go up start the reps again from the bottom (history.js seedBands): the heavier band
   // is this session's progress, not one rep more on top of it.
   const climbReps = plan.reps != null ? bandClimbReps(st, rowCfg, buildOpts) : 0
   if (climbReps) plan = { ...plan, reps: climbReps, rowReps: undefined, why: undefined }
   // On the gym's own bells or stack: history or the confirmed weight may hold a load this rack lacks.
   const owned = modeOf(cfg) === 'reps' ? ownedWeightsFor(st, cfg) : null
-  const built = rowsOnOwned(applyPrescription(buildSets(st, warmCarry || block ? { ...rowCfg, warmupSets: 0 } : rowCfg, buildOpts), plan, ramp, barFloor(st, cfg.id), isAssisted(cfg)), owned)
-  const rows = backoffStep ? applyBackoff(built, backoffStep) : built
+  const seeded = buildSets(st, warmCarry || block ? { ...rowCfg, warmupSets: 0 } : rowCfg, buildOpts)
+  const built = rowsOnOwned(applyPrescription(review ? review.limit(seeded) : seeded, plan, ramp, barFloor(st, cfg.id), isAssisted(cfg)), owned)
+  const rows = backoffStep && !review ? applyBackoff(built, backoffStep) : built
+  if (review) {
+    const first = rows.find(s => !isWarmupRow(s))
+    plan = { ...plan, sets: rowCfg.sets, weight: first?.w, reps: first?.r, sec: first?.sec }
+  }
   const shaped = applyIntensifierPlan(rows, cfg, dropGrid(st, cfg))
   const sets = warmCarry ? withCarriedWarmups(shaped, warmCarry, modeOf(cfg), cfg, ramp, barFloor(st, cfg.id))
     : block ? withWarmupBlock(st, cfg, shaped, { grid: dropGrid(st, cfg), floor: barFloor(st, cfg.id), unit: st.unit })
@@ -325,6 +336,7 @@ export function buildSessionEntries(st, r) {
   // The rows a coach or planner set for this routine on this day (#972, lib/session-targets.js),
   // in place of the prescription's; the routine and its targets stay what they built.
   const targeted = withSessionTarget(st, r, entries, st?.active?.d || todayISO(), TARGET_HELPERS)
-  return targeted === entries ? entries : targeted.map((entry, i) => fixedTrainingEntry(entries[i]) ? entries[i] : entry)
+  return targeted === entries ? entries : targeted.map((entry, i) =>
+    protectTrainingTarget(entries[i], entry, isAssisted(entries[i].target)) ? entries[i] : entry)
 }
 const TARGET_HELPERS = { modeOf, isPerSide }
