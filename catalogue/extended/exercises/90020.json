@@ -1,0 +1,19 @@
+{
+  "id": "90020",
+  "name": "modified seated side straddle stretch",
+  "bodyPart": "back",
+  "equipment": "body weight",
+  "target": "spine",
+  "secondaryMuscles": [
+    "hamstrings"
+  ],
+  "category": "rehab",
+  "hold": true,
+  "stillOnly": true,
+  "description": "A seated reach along one leg stretches the back and rear thigh.",
+  "instructions": [
+    "Sit with one leg out to the side and the other bent inward. Hinge toward the straight leg.",
+    "Let your back round gently as you reach along the shin. Hold comfortably, rise and switch sides."
+  ],
+  "textSource": "opengym"
+}

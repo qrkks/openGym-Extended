@@ -1,8 +1,10 @@
+const guidance = 'Choose exercises with your doctor or physical therapist.'
+
 const shoulderConditioning = {
   id: 'shoulder-conditioning',
   title: 'Shoulder and rotator cuff exercises',
   url: 'https://www.orthoinfo.org/bodypart/shoulder/rotator-cuff-and-shoulder-conditioning-program/',
-  guidance: 'Choose exercises with your doctor or physical therapist.',
+  guidance,
   groups: [
     {
       title: 'Stretching and mobility',
@@ -75,13 +77,113 @@ const shoulderSurgery = {
   ],
 }
 
+const spineConditioning = {
+  id: 'spine-conditioning',
+  title: 'Spine conditioning exercises',
+  url: 'https://www.orthoinfo.org/bodypart/back/spine-conditioning-program/',
+  guidance,
+  groups: [
+    {
+      title: 'Stretching and mobility',
+      items: [
+        { number: 1, id: '3994', mode: 'reps', side: false },
+        { number: 2, id: '90019', mode: 'reps', side: false },
+        { number: 3, id: '90032', mode: 'time' },
+        { number: 4, id: '90020', mode: 'time' },
+        // One repetition includes both sides followed by a double knee pull.
+        { number: 5, id: '90021', mode: 'reps', side: false },
+      ],
+    },
+    {
+      title: 'Strengthening',
+      items: [
+        { number: 6, id: '1241', mode: 'reps' },
+        { number: 7, id: '0463', mode: 'time', side: false },
+        { number: 8, id: '90022', mode: 'time' },
+        { number: 9, id: '2471', mode: 'reps', side: false },
+        { number: 10, id: '90023', mode: 'time', side: false },
+        { number: 11, id: '0274', mode: 'reps', side: false },
+      ],
+    },
+  ],
+}
+
+const hipConditioning = {
+  id: 'hip-conditioning',
+  title: 'Hip conditioning exercises',
+  url: 'https://www.orthoinfo.org/bodypart/hip-thigh/hip-conditioning-program/',
+  guidance,
+  groups: [
+    {
+      title: 'Stretching and mobility',
+      items: [
+        { number: 1, id: '90024', mode: 'time' },
+        { number: 2, id: '90032', mode: 'time' },
+        // One repetition includes both sides followed by a double knee pull.
+        { number: 3, id: '90021', mode: 'reps', side: false },
+        { number: 4, id: '90025', mode: 'time' },
+      ],
+    },
+    {
+      title: 'Strengthening',
+      items: [
+        { number: 5, id: '90034', mode: 'reps' },
+        { number: 6, id: '5998', mode: 'reps' },
+        { number: 7, id: '90026', mode: 'reps' },
+        { number: 8, id: '4870', mode: 'reps' },
+        { number: 9, id: '90004', mode: 'reps' },
+      ],
+    },
+  ],
+}
+
+const kneeConditioning = {
+  id: 'knee-conditioning',
+  title: 'Knee conditioning exercises',
+  url: 'https://www.orthoinfo.org/bodypart/kneelower-leg/knee-conditioning-program/',
+  guidance,
+  groups: [
+    {
+      title: 'Stretching and mobility',
+      items: [
+        { number: 1, id: '1377', mode: 'time' },
+        { number: 2, id: '1059', mode: 'time' },
+        { number: 3, id: '90025', mode: 'time' },
+      ],
+    },
+    {
+      title: 'Strengthening',
+      items: [
+        { number: 4, id: '90027', mode: 'reps', side: false },
+        { number: 5, id: '90033', mode: 'reps' },
+        { number: 6, id: '3712', mode: 'reps' },
+        { number: 7, id: '90028', mode: 'reps' },
+        { number: 8, id: '90029', mode: 'reps' },
+        { number: 9, id: '90030', mode: 'reps' },
+        { number: 10, id: '90034', mode: 'reps' },
+        { number: 11, id: '5998', mode: 'reps' },
+        { number: 12, id: '90031', mode: 'reps' },
+      ],
+    },
+  ],
+}
+
 // Keep the guide order and link only matching catalogue exercises.
 export const REHAB_SOURCES = [
-  { name: 'AAOS · OrthoInfo', programs: [shoulderConditioning, shoulderSurgery] },
+  {
+    name: 'AAOS · OrthoInfo',
+    regions: [
+      { title: 'Shoulder joint', programs: [shoulderConditioning, shoulderSurgery] },
+      { title: 'Spine', programs: [spineConditioning] },
+      { title: 'Hip joint', programs: [hipConditioning] },
+      { title: 'Knee joint', programs: [kneeConditioning] },
+    ],
+  },
 ]
 
 export function rehabGuidesFor(exerciseId) {
-  return REHAB_SOURCES.flatMap(({ name: sourceName, programs }) => programs
+  return REHAB_SOURCES.flatMap(({ name: sourceName, regions }) => regions
+    .flatMap(region => region.programs)
     .filter(program => program.groups.some(group => group.items.some(item => item.id === exerciseId)))
     .map(({ title, url }) => ({ title, url, sourceName })))
 }

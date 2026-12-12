@@ -19,6 +19,17 @@
       "Completa la serie e cambia braccio."
     ]
   },
+  "5998": {
+    "name": "adduzione dell’anca sul fianco",
+    "description": "Solleva la gamba inferiore per allenare l’interno coscia con l’altro piede in appoggio.",
+    "instructions": [
+      "Sdraiati su un fianco con la gamba inferiore tesa.",
+      "Piega il ginocchio superiore e appoggia il piede davanti alla coscia inferiore.",
+      "Solleva di poco la gamba inferiore mantenendo fermo il bacino.",
+      "Fermati con il ginocchio teso.",
+      "Scendi lentamente e ripeti, poi cambia lato."
+    ]
+  },
   "6033": {
     "description": "Sollevamento delle ginocchia su una stazione verticale, con avambracci e schiena in appoggio. Allena addominali e flessori dell’anca.",
     "instructions": [
@@ -328,6 +339,134 @@
       "Spingi delicatamente il braccio verso l'esterno contro l'appoggio restando nella stessa posizione.",
       "Mantieni brevemente la pressione con le spalle alla stessa altezza, senza inclinarti verso l'appoggio.",
       "Rilascia lentamente la pressione e rilassa la spalla."
+    ]
+  },
+  "90019": {
+    "name": "estensione della schiena in quadrupedia",
+    "description": "Alterna un lieve arco della schiena e un allungamento verso i talloni.",
+    "instructions": [
+      "A quattro zampe con le mani sotto le spalle, spostati in avanti e lascia scendere leggermente la zona lombare.",
+      "Allunga le braccia mentre porti il bacino verso i talloni. Fermati e torna a quattro zampe."
+    ]
+  },
+  "90020": {
+    "name": "allungamento laterale da seduti con una gamba piegata",
+    "description": "Una flessione verso la gamba distesa allunga schiena e parte posteriore della coscia.",
+    "instructions": [
+      "Siediti con una gamba distesa di lato e l’altra piegata verso l’interno. Fletti il busto dalle anche verso la gamba tesa.",
+      "Arrotonda appena la schiena e allunga le mani lungo la tibia. Mantieni senza forzare, risali e cambia lato."
+    ]
+  },
+  "90021": {
+    "name": "sequenza con uno e due ginocchi al petto",
+    "description": "Ogni ciclo comprende un allungamento per lato e uno con entrambe le ginocchia.",
+    "instructions": [
+      "Da supino avvicina una tibia al petto con le mani, mantieni e rilascia. Ripeti dall’altro lato.",
+      "Porta entrambe le ginocchia al petto con le spalle rilassate. Mantieni e riabbassa lentamente le gambe."
+    ]
+  },
+  "90022": {
+    "name": "plank laterale modificato con gamba superiore tesa",
+    "description": "Il ginocchio inferiore sostiene il plank laterale mentre la gamba superiore resta tesa.",
+    "instructions": [
+      "Sul fianco, metti il gomito sotto la spalla. Piega il ginocchio inferiore e distendi la gamba superiore.",
+      "Spingi sull’avambraccio e sul ginocchio inferiore per alzare il bacino. Mantieni senza ruotare, scendi e cambia lato."
+    ]
+  },
+  "90023": {
+    "name": "contrazione addominale da supini",
+    "description": "Contrazione statica dell’addome con testa e bacino a terra.",
+    "instructions": [
+      "Sdraiati sulla schiena con ginocchia piegate, piedi a terra e braccia lungo i fianchi.",
+      "Contrai delicatamente l’addome verso l’interno. Respira mentre mantieni, poi rilassa."
+    ]
+  },
+  "90024": {
+    "name": "allungamento della bandelletta ileotibiale alla parete",
+    "description": "Allungamento in piedi a gambe incrociate per il lato esterno dell’anca vicina alla parete.",
+    "instructions": [
+      "In piedi di fianco alla parete, appoggiati e incrocia la gamba più vicina dietro l’altra.",
+      "Sposta il bacino verso la parete fino a una lieve tensione. Mantieni, torna in posizione e girati per cambiare lato."
+    ]
+  },
+  "90025": {
+    "name": "allungamento dei posteriori della coscia da supini con piede a terra",
+    "description": "Un piede resta a terra mentre l’altra gamba si distende sopra l’anca.",
+    "instructions": [
+      "Da supino con le ginocchia piegate, avvicina una coscia e sostienila da dietro con entrambe le mani.",
+      "Estendi lentamente il ginocchio fino a sentire tensione dietro la coscia. Mantieni senza tirare sul ginocchio, rilascia e cambia lato."
+    ]
+  },
+  "90026": {
+    "name": "estensione dell’anca prona a ginocchio piegato con cuscino",
+    "description": "Un cuscino sostiene il bacino mentre sollevi la coscia a ginocchio piegato.",
+    "instructions": [
+      "Sdraiati a pancia in giù con un cuscino sotto il bacino. Piega un ginocchio ad angolo retto.",
+      "Alza leggermente la coscia senza inarcare la schiena. Scendi lentamente a ginocchio piegato e ripeti dall’altro lato."
+    ]
+  },
+  "90027": {
+    "name": "mezzo squat a corpo libero con pausa",
+    "description": "Uno squat poco profondo con pausa prima della risalita.",
+    "instructions": [
+      "In piedi con i piedi alla larghezza delle spalle, porta indietro il bacino e scendi parzialmente con il petto alto.",
+      "Fermati con i talloni a terra e le ginocchia in linea con i piedi. Spingi sui talloni per risalire."
+    ]
+  },
+  "90028": {
+    "name": "estensione di un ginocchio sulla sedia",
+    "description": "Estensione del ginocchio con la coscia appoggiata sulla sedia.",
+    "instructions": [
+      "Siediti su una sedia stabile con il busto eretto e i piedi a terra. Contrai la parte anteriore di una coscia.",
+      "Estendi lentamente il ginocchio senza alzare la coscia. Fermati, riabbassa il piede e cambia lato."
+    ]
+  },
+  "90029": {
+    "name": "sollevamento della gamba tesa in appoggio sugli avambracci",
+    "description": "Gli avambracci sostengono il busto mentre sollevi una gamba tesa.",
+    "instructions": [
+      "Appoggiati sugli avambracci con i gomiti sotto le spalle. Piega un ginocchio e poggia il piede.",
+      "Contrai l’altra coscia e solleva di poco la gamba tesa. Fermati, abbassala lentamente e cambia lato."
+    ]
+  },
+  "90030": {
+    "name": "sollevamento di una gamba tesa da proni a terra",
+    "description": "Una gamba tesa si solleva dal pavimento con il bacino fermo.",
+    "instructions": [
+      "Sdraiati a pancia in giù con la fronte sulle braccia e le gambe tese.",
+      "Contrai il gluteo e la parte posteriore di una coscia. Alza appena la gamba senza ruotare, fermati e scendi. Cambia lato."
+    ]
+  },
+  "90031": {
+    "name": "pressa a una gamba da supini con elastico",
+    "description": "Un piede spinge contro un elastico tenuto con entrambe le mani.",
+    "instructions": [
+      "Da supino posiziona bene il centro dell’elastico sotto l’arco di un piede. Tieni le estremità a gomiti piegati e avvicina il ginocchio al petto.",
+      "Fletti il piede e spingi lentamente in avanti. Controlla il ritorno senza far scivolare l’elastico. Cambia piede."
+    ]
+  },
+  "90032": {
+    "name": "torsione da seduti con ginocchio accavallato",
+    "description": "Rotazione verso il ginocchio piegato con l’altra gamba tesa.",
+    "instructions": [
+      "Siediti con il busto eretto e le gambe tese. Piega un ginocchio e poggia il piede oltre la coscia opposta.",
+      "Appoggia la mano dello stesso lato dietro di te e l’altro braccio contro la coscia. Ruota verso il ginocchio piegato, mantieni e cambia lato."
+    ]
+  },
+  "90033": {
+    "name": "flessione del ginocchio in piedi con appoggio",
+    "description": "Flessione del ginocchio in piedi con un appoggio per l’equilibrio.",
+    "instructions": [
+      "In piedi dietro una sedia stabile, tieni lo schienale e mantieni le cosce allineate.",
+      "Piega un ginocchio alzando il tallone dietro di te senza inclinarti in avanti. Fermati, scendi e cambia gamba."
+    ]
+  },
+  "90034": {
+    "name": "abduzione sul fianco con gamba inferiore piegata",
+    "description": "La gamba inferiore piegata stabilizza il bacino mentre sollevi quella superiore.",
+    "instructions": [
+      "Sul fianco con le anche allineate, piega il ginocchio inferiore per sostegno e distendi la gamba superiore.",
+      "Alza la gamba superiore senza ruotare le dita verso l’alto né bloccare il ginocchio. Fermati, scendi lentamente e cambia lato."
     ]
   }
 }

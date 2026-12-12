@@ -1,4 +1,7 @@
 {
+  "5998": {
+    "name": "höftadduktion i sidoläge"
+  },
   "90001": {
     "name": "sittande frontlyft med hantlar och neutralt grepp"
   },
@@ -52,5 +55,53 @@
   },
   "90018": {
     "name": "isometrisk axelabduktion mot stöd"
+  },
+  "90019": {
+    "name": "ryggsträckning på alla fyra"
+  },
+  "90020": {
+    "name": "sittande sidostretch med ett böjt ben"
+  },
+  "90021": {
+    "name": "ett och båda knäna mot bröstet"
+  },
+  "90022": {
+    "name": "modifierad sidoplanka med rakt övre ben"
+  },
+  "90023": {
+    "name": "bukspänning i ryggläge"
+  },
+  "90024": {
+    "name": "stretch av iliotibialbandet vid vägg"
+  },
+  "90025": {
+    "name": "liggande baksida lår med böjt stödben"
+  },
+  "90026": {
+    "name": "höftsträckning på mage med böjt knä och kudde"
+  },
+  "90027": {
+    "name": "halv knäböj med paus"
+  },
+  "90028": {
+    "name": "ensidig knästräckning på stol"
+  },
+  "90029": {
+    "name": "rakt benlyft med underarmsstöd"
+  },
+  "90030": {
+    "name": "rakt benlyft i magläge på golv"
+  },
+  "90031": {
+    "name": "liggande enbenspress med gummiband"
+  },
+  "90032": {
+    "name": "sittande rotation med korsat knä"
+  },
+  "90033": {
+    "name": "stående lårcurl med stöd"
+  },
+  "90034": {
+    "name": "höftabduktion i sidoläge med böjt undre ben"
   }
 }

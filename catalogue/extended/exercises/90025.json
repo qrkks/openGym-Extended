@@ -1,0 +1,19 @@
+{
+  "id": "90025",
+  "name": "supine hamstring stretch with bent support leg",
+  "bodyPart": "upper legs",
+  "equipment": "body weight",
+  "target": "hamstrings",
+  "secondaryMuscles": [
+    "calves"
+  ],
+  "category": "rehab",
+  "hold": true,
+  "stillOnly": true,
+  "description": "One foot stays planted while the other leg extends above the hip.",
+  "instructions": [
+    "Lie on your back with both knees bent. Lift one thigh toward you and hold behind it with both hands.",
+    "Ease the knee straight until the back of the thigh stretches. Hold without pulling on the knee, release and switch."
+  ],
+  "textSource": "opengym"
+}

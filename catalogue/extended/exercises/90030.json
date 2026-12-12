@@ -1,0 +1,18 @@
+{
+  "id": "90030",
+  "name": "prone single straight leg raise on floor",
+  "bodyPart": "upper legs",
+  "equipment": "body weight",
+  "target": "glutes",
+  "secondaryMuscles": [
+    "hamstrings"
+  ],
+  "category": "rehab",
+  "stillOnly": true,
+  "description": "One straight leg lifts from the floor while the pelvis remains still.",
+  "instructions": [
+    "Lie face down with your forehead on your arms and both legs straight.",
+    "Tighten the buttock and back of one thigh. Lift that leg slightly without twisting, pause and lower. Switch legs."
+  ],
+  "textSource": "opengym"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "90024",
+  "name": "wall supported iliotibial band stretch",
+  "bodyPart": "upper legs",
+  "equipment": "body weight",
+  "target": "abductors",
+  "secondaryMuscles": [
+    "glutes"
+  ],
+  "category": "rehab",
+  "hold": true,
+  "stillOnly": true,
+  "description": "A standing crossover stretch for the outside of the hip nearest the wall.",
+  "instructions": [
+    "Stand sideways beside a wall and use it for balance. Cross the nearer leg behind the other.",
+    "Shift your hip toward the wall until you feel a gentle stretch. Hold, return upright and turn around to switch."
+  ],
+  "textSource": "opengym"
+}

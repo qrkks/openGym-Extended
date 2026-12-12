@@ -1,0 +1,19 @@
+{
+  "id": "90022",
+  "name": "modified side plank with straight top leg",
+  "bodyPart": "waist",
+  "equipment": "body weight",
+  "target": "obliques",
+  "secondaryMuscles": [
+    "glutes"
+  ],
+  "category": "rehab",
+  "hold": true,
+  "stillOnly": true,
+  "description": "The lower knee supports the side plank while the upper leg stays long.",
+  "instructions": [
+    "Lie on your side with your elbow below the shoulder. Bend the lower knee and extend the upper leg.",
+    "Press through the forearm and lower knee to raise your hips. Hold without rolling, lower and change sides."
+  ],
+  "textSource": "opengym"
+}

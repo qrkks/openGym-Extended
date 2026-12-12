@@ -1,0 +1,18 @@
+{
+  "id": "90026",
+  "name": "prone bent knee hip extension with pillow",
+  "bodyPart": "upper legs",
+  "equipment": "body weight",
+  "target": "glutes",
+  "secondaryMuscles": [
+    "hamstrings"
+  ],
+  "category": "rehab",
+  "stillOnly": true,
+  "description": "A pillow supports the pelvis during a bent-knee thigh lift.",
+  "instructions": [
+    "Lie face down with a pillow under your hips. Bend one knee to a right angle.",
+    "Lift the thigh slightly without arching your back. Lower slowly with the knee bent and repeat on the other side."
+  ],
+  "textSource": "opengym"
+}

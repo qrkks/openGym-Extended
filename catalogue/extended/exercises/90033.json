@@ -1,0 +1,18 @@
+{
+  "id": "90033",
+  "name": "supported standing hamstring curl",
+  "bodyPart": "upper legs",
+  "equipment": "body weight",
+  "target": "hamstrings",
+  "secondaryMuscles": [
+    "calves"
+  ],
+  "category": "rehab",
+  "stillOnly": true,
+  "description": "A standing knee bend with hand support for balance.",
+  "instructions": [
+    "Stand behind a sturdy chair and hold the backrest. Keep your thighs aligned.",
+    "Bend one knee to bring the heel up behind you without leaning forward. Pause, lower and switch legs."
+  ],
+  "textSource": "opengym"
+}

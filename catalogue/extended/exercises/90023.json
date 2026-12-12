@@ -1,0 +1,19 @@
+{
+  "id": "90023",
+  "name": "supine abdominal bracing",
+  "bodyPart": "waist",
+  "equipment": "body weight",
+  "target": "abs",
+  "secondaryMuscles": [
+    "obliques"
+  ],
+  "category": "rehab",
+  "hold": true,
+  "stillOnly": true,
+  "description": "A stationary abdominal contraction with the head and hips resting on the floor.",
+  "instructions": [
+    "Lie on your back with knees bent, feet flat and arms by your sides.",
+    "Gently tighten your abdomen inward. Keep breathing as you hold, then relax."
+  ],
+  "textSource": "opengym"
+}

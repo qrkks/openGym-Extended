@@ -1,0 +1,18 @@
+{
+  "id": "90019",
+  "name": "kneeling back extension",
+  "bodyPart": "back",
+  "equipment": "body weight",
+  "target": "spine",
+  "secondaryMuscles": [
+    "glutes"
+  ],
+  "category": "rehab",
+  "stillOnly": true,
+  "description": "Rock between a gentle back arch and a stretch toward the heels.",
+  "instructions": [
+    "Start on all fours with hands under shoulders. Shift forward slightly and let the lower back dip gently.",
+    "Reach forward as you ease your hips toward your heels. Pause and return to all fours."
+  ],
+  "textSource": "opengym"
+}

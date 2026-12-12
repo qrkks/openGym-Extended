@@ -1,0 +1,18 @@
+{
+  "id": "90031",
+  "name": "supine single leg band press",
+  "bodyPart": "upper legs",
+  "equipment": "resistance band",
+  "target": "quads",
+  "secondaryMuscles": [
+    "glutes"
+  ],
+  "category": "rehab",
+  "stillOnly": true,
+  "description": "One foot presses into a band held in both hands.",
+  "instructions": [
+    "Lie on your back with the middle of a secure band under one arch. Grip both ends with elbows bent and draw that knee in.",
+    "Flex the foot and press forward slowly. Control the return without letting the band slip. Switch feet."
+  ],
+  "textSource": "opengym"
+}

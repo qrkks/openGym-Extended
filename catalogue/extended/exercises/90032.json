@@ -1,0 +1,19 @@
+{
+  "id": "90032",
+  "name": "seated spinal rotation with crossed knee",
+  "bodyPart": "waist",
+  "equipment": "body weight",
+  "target": "obliques",
+  "secondaryMuscles": [
+    "glutes"
+  ],
+  "category": "rehab",
+  "hold": true,
+  "stillOnly": true,
+  "description": "A seated turn toward a bent knee with the other leg straight.",
+  "instructions": [
+    "Sit tall with legs extended. Bend one knee and plant the foot outside the opposite thigh.",
+    "Place the same-side hand behind you and rest the other arm against the thigh. Turn gently toward the bent knee, hold and switch."
+  ],
+  "textSource": "opengym"
+}

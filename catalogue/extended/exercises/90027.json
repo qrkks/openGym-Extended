@@ -1,0 +1,18 @@
+{
+  "id": "90027",
+  "name": "bodyweight half squat with pause",
+  "bodyPart": "upper legs",
+  "equipment": "body weight",
+  "target": "quads",
+  "secondaryMuscles": [
+    "glutes"
+  ],
+  "category": "rehab",
+  "stillOnly": true,
+  "description": "A shallow squat with a pause before standing.",
+  "instructions": [
+    "Stand with feet shoulder-width apart. Keep your chest lifted as you sit your hips back into a partial squat.",
+    "Pause with heels down and knees aligned with your feet. Press through the heels to stand."
+  ],
+  "textSource": "opengym"
+}

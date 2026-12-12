@@ -1,0 +1,18 @@
+{
+  "id": "90029",
+  "name": "forearm supported single straight leg raise",
+  "bodyPart": "upper legs",
+  "equipment": "body weight",
+  "target": "quads",
+  "secondaryMuscles": [
+    "hip flexors"
+  ],
+  "category": "rehab",
+  "stillOnly": true,
+  "description": "The forearms support the torso as one straight leg rises.",
+  "instructions": [
+    "Recline on your forearms with elbows under shoulders. Bend one knee and plant that foot.",
+    "Tighten the other thigh and lift the straight leg a short distance. Pause, lower gently and change sides."
+  ],
+  "textSource": "opengym"
+}

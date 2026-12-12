@@ -44,6 +44,48 @@ afterEach(() => {
 })
 
 describe('AAOS rehab programs', () => {
+  it.each([
+    ['Spine', 11, '90021', 5, 'reps', false],
+    ['Hip', 9, '90025', 4, 'time', true],
+    ['Knee', 12, '90031', 12, 'reps', true],
+  ])('lists and saves the complete %s guide in source order', (region, count, id, number, mode, side) => {
+    openHub([])
+    expect([...host.querySelectorAll('h5')].map(h => h.textContent))
+      .toEqual(['Shoulder joint', 'Spine', 'Hip joint', 'Knee joint'])
+    const title = region + ' conditioning exercises'
+    click(button(title))
+    expect([...host.querySelectorAll('.rehab-number')].map(el => Number(el.textContent)))
+      .toEqual(Array.from({ length: count }, (_, i) => i + 1))
+    for (let i = count; i > 0; i--) click(checkbox(i))
+    click(button('Add to my plan'))
+    click(button('New routine' + count + ' exercises'))
+    const [routine] = useStore.getState().S.routines
+    expect(routine.name).toBe(title)
+    expect(new Set(routine.ex.map(ex => ex.id)).size).toBe(count)
+    expect(routine.ex[number - 1]).toMatchObject({ id, mode, side, prog: 'off' })
+  })
+
+  it('links both sources for a shared stretch and skips it when adding knee exercises', () => {
+    openHub([{ id: 'hip', name: 'Hip practice', ex: [{ id: '90025', mode: 'time', side: true }] }])
+    click(button('Knee conditioning exercises'))
+    click(host.querySelectorAll('.rehab-detail')[2])
+    const sheet = useUI.getState().sheets.at(-1)
+    const detail = document.createElement('div')
+    const detailRoot = createRoot(detail)
+    try {
+      act(() => detailRoot.render(sheet.render(() => {})))
+      expect([...detail.querySelectorAll('a[href*="orthoinfo.org"]')].map(a => a.pathname))
+        .toEqual(['/bodypart/hip-thigh/hip-conditioning-program/', '/bodypart/kneelower-leg/knee-conditioning-program/'])
+    } finally {
+      act(() => { detailRoot.unmount(); useUI.getState().closeSheet(sheet.id) })
+    }
+    click(checkbox(3))
+    click(checkbox(4))
+    click(button('Add to my plan'))
+    click(button('Hip practice1 exercise'))
+    expect(useStore.getState().S.routines[0].ex.map(ex => ex.id)).toEqual(['90025', '90027'])
+  })
+
   it('lists every source number and saves only the checked catalogue exercises', () => {
     openTopic([])
     expect(host.querySelectorAll('.rehab-row')).toHaveLength(18)

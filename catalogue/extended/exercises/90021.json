@@ -1,0 +1,18 @@
+{
+  "id": "90021",
+  "name": "single and double knee to chest sequence",
+  "bodyPart": "upper legs",
+  "equipment": "body weight",
+  "target": "glutes",
+  "secondaryMuscles": [
+    "lower back"
+  ],
+  "category": "rehab",
+  "stillOnly": true,
+  "description": "One cycle includes a stretch on each side and a two-knee stretch.",
+  "instructions": [
+    "Lie on your back. Draw one shin toward your chest, pause gently and release. Repeat on the other side.",
+    "Bring both knees in together, keeping your shoulders relaxed. Hold, then ease your legs back down."
+  ],
+  "textSource": "opengym"
+}

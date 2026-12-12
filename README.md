@@ -20,8 +20,9 @@ Extended builds on the original app's strength routines, workout logging, and se
   calendar, and count how many days you trained at each location this month.
 - **Saved exercise tutorials.** Keep several video links per exercise and open them from exercise
   details or directly from a workout card.
-- **Shoulder exercise guides.** Browse exercises from the AAOS shoulder conditioning and shoulder
-  surgery guides in the exercise library and add selected exercises to a routine.
+- **Rehab programs.** Browse AAOS shoulder, spine, hip and knee conditioning guides and the
+  shoulder surgery guide in the exercise library. Choose exercises with your clinician and add
+  them to a new or existing routine.
 - **AI Coach model settings.** Enter a custom model ID. On mobile, save multiple configurations
   with your own API keys and switch between them in Coach chat.
 

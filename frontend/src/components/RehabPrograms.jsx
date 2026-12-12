@@ -181,16 +181,19 @@ function RehabProgramsSheet({ close }) {
     </header>
     {REHAB_SOURCES.map(source => <section className="rehab-group" key={source.name} aria-label={source.name}>
       <h4 className="sec">{source.name}</h4>
-      <div className="list">
-        {source.programs.map(program => <button key={program.id} type="button" className="item rehab-program"
-          ref={program.id === lastProgram.current ? lastButton : null} onClick={() => {
-            lastProgram.current = program.id
-            setSelected({ program, sourceName: source.name })
-          }}>
-          <span className="tt grow">{t(program.title)}</span>
-          <Icon name="chevronRight" className="chev" />
-        </button>)}
-      </div>
+      {source.regions.map(({ title: region, programs }) => <section key={region} className="rehab-group">
+        <h5 className="sec">{t(region)}</h5>
+        <div className="list">
+          {programs.map(program => <button key={program.id} type="button" className="item rehab-program"
+            ref={program.id === lastProgram.current ? lastButton : null} onClick={() => {
+              lastProgram.current = program.id
+              setSelected({ program, sourceName: source.name })
+            }}>
+            <span className="tt grow">{t(program.title)}</span>
+            <Icon name="chevronRight" className="chev" />
+          </button>)}
+        </div>
+      </section>)}
     </section>)}
   </div>
 }

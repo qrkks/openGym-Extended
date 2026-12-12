@@ -1,0 +1,16 @@
+{
+  "id": "90028",
+  "name": "chair seated single knee extension",
+  "bodyPart": "upper legs",
+  "equipment": "body weight",
+  "target": "quads",
+  "secondaryMuscles": [],
+  "category": "rehab",
+  "stillOnly": true,
+  "description": "A seated knee extension with the thigh supported on a chair.",
+  "instructions": [
+    "Sit upright on a stable chair with feet flat. Tighten the front of one thigh.",
+    "Slowly straighten the knee without lifting the thigh. Pause and lower the foot gently, then switch sides."
+  ],
+  "textSource": "opengym"
+}

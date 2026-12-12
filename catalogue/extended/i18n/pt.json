@@ -1,4 +1,7 @@
 {
+  "5998": {
+    "name": "adução do quadril deitado de lado"
+  },
   "90001": {
     "name": "elevação frontal sentado com halteres e pega neutra"
   },
@@ -52,5 +55,53 @@
   },
   "90018": {
     "name": "abdução isométrica do ombro contra um apoio"
+  },
+  "90019": {
+    "name": "extensão das costas em quatro apoios"
+  },
+  "90020": {
+    "name": "alongamento lateral sentado com uma perna dobrada"
+  },
+  "90021": {
+    "name": "sequência de um e dois joelhos ao peito"
+  },
+  "90022": {
+    "name": "prancha lateral modificada com a perna superior estendida"
+  },
+  "90023": {
+    "name": "contração abdominal em decúbito dorsal"
+  },
+  "90024": {
+    "name": "alongamento da banda iliotibial na parede"
+  },
+  "90025": {
+    "name": "alongamento posterior da coxa deitado com um pé no chão"
+  },
+  "90026": {
+    "name": "extensão do quadril de bruços com joelho dobrado e almofada"
+  },
+  "90027": {
+    "name": "meio agachamento com pausa"
+  },
+  "90028": {
+    "name": "extensão de um joelho na cadeira"
+  },
+  "90029": {
+    "name": "elevação de perna estendida com apoio nos antebraços"
+  },
+  "90030": {
+    "name": "elevação de uma perna estendida de bruços no chão"
+  },
+  "90031": {
+    "name": "leg press unilateral deitado com faixa elástica"
+  },
+  "90032": {
+    "name": "rotação sentada com joelho cruzado"
+  },
+  "90033": {
+    "name": "flexão de joelho em pé com apoio"
+  },
+  "90034": {
+    "name": "abdução lateral com a perna de baixo dobrada"
   }
 }

@@ -1,0 +1,18 @@
+{
+  "id": "90034",
+  "name": "side lying hip abduction with bent lower leg",
+  "bodyPart": "upper legs",
+  "equipment": "body weight",
+  "target": "abductors",
+  "secondaryMuscles": [
+    "glutes"
+  ],
+  "category": "rehab",
+  "stillOnly": true,
+  "description": "The bent lower leg steadies the pelvis as the upper leg lifts.",
+  "instructions": [
+    "Lie on your side with hips stacked. Bend the bottom knee for support and straighten the top leg.",
+    "Raise the top leg without turning the toes upward or locking the knee. Pause, lower slowly and change sides."
+  ],
+  "textSource": "opengym"
+}
