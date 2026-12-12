@@ -209,6 +209,49 @@ test('the build writes pages, the app index, plan files and only the stills it s
   assert.ok(JSON.parse(fs.readFileSync(lite, 'utf8')).ex['0025'])
 })
 
+test('the search index includes Extended exercise names', () => {
+  const root = path.join(tmp, 'extended-search-fixture')
+  const write = (name, contents) => {
+    const file = path.join(root, name)
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, contents)
+  }
+  for (const file of [
+    'catalogue/exercises/0652.json',
+    'catalogue/exercises/0662.json',
+    'catalogue/extended/exercises/90001.json',
+    'catalogue/media/still/0652.webp',
+    'catalogue/media/still/0662.webp',
+    'catalogue/media/NOTICE.md',
+    'frontend/public/exercise-media/still/90001.webp',
+    'website/routines/list.js',
+  ]) write(file, fs.readFileSync(path.join(ROOT, file)))
+  write('website/index.html', fs.readFileSync(path.join(ROOT, 'website/index.html'), 'utf8').replace(/\r\n/g, '\n'))
+
+  const upstream = JSON.parse(fs.readFileSync(path.join(ROOT, 'catalogue/i18n/zh.json'), 'utf8'))
+  const extended = JSON.parse(fs.readFileSync(path.join(ROOT, 'catalogue/extended/i18n/zh.json'), 'utf8'))
+  write('catalogue/i18n/zh.json', JSON.stringify({ '0652': upstream['0652'], '0662': upstream['0662'] }))
+  write('catalogue/extended/i18n/zh.json', JSON.stringify({
+    '0652': { name: '扩展引体动作' },
+    '0662': { description: '只覆盖说明' },
+    '90001': extended['90001'],
+  }))
+  const routine = good()
+  routine.sessions = [{ name: 'Session', exercises: ['90001', '0652', '0662'].map(id => ({ id, sets: 3, reps: 10 })) }]
+  routine.schedule = [[1, 0]]
+  write('routines/community/extended-search.json', JSON.stringify(routine))
+
+  const { out } = build(parseArgs(['--out', path.join(tmp, 'extended-search-site')]), root)
+  const names = JSON.parse(fs.readFileSync(path.join(out, 'names.json'), 'utf8'))
+  assert.match(names['90001'], /哑铃坐姿对握前平举/)
+  assert.equal(names['0652'].split(' | ')[1], '扩展引体动作')
+  assert.equal(names['0662'].split(' | ')[1], upstream['0662'].name)
+
+  const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8')
+  const { routines: [listed] } = JSON.parse(/<script type="application\/json" id="rt-data">([\s\S]*?)<\/script>/.exec(html)[1])
+  assert.ok(F.matches(listed, { ...F.emptyState(), q: '哑铃坐姿对握前平举' }, F.haystack(listed, names)))
+})
+
 test('staging builds are noindex and carry their own base', () => {
   const out = path.join(tmp, 'stage')
   build(parseArgs(['--out', out, '--base', '/routines-staging-x/', '--staging']))
