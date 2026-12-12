@@ -74,9 +74,12 @@ export function loadNames(dir, ids) {
   const want = new Set(ids)
   const out = {}
   for (const lang of LANGS.filter(l => l !== 'en')) {
-    let data
-    try { data = JSON.parse(fs.readFileSync(path.join(dir, 'i18n', lang + '.json'), 'utf8')) } catch { continue }
-    for (const id of want) if (data[id]?.name) (out[id] ||= {})[lang] = data[id].name
+    // Match catalogue precedence. An Extended description alone keeps the upstream name.
+    for (const folder of ['i18n', 'extended/i18n']) {
+      let data
+      try { data = JSON.parse(fs.readFileSync(path.join(dir, folder, lang + '.json'), 'utf8')) } catch { continue }
+      for (const id of want) if (data[id]?.name) (out[id] ||= {})[lang] = data[id].name
+    }
   }
   return out
 }
