@@ -80,7 +80,13 @@ describe('exercise list or cards', () => {
   it('shows the relevant AAOS guides in the catalogue exercise detail', () => {
     const conditioning = 'https://www.orthoinfo.org/bodypart/shoulder/rotator-cuff-and-shoulder-conditioning-program/'
     const surgery = 'https://www.orthoinfo.org/bodypart/shoulder/shoulder-surgery-exercise-guide/'
-    for (const [id, expected] of [['90007', [conditioning]], ['90014', [surgery]], ['90011', [conditioning, surgery]], ['90004', []]]) {
+    const spine = 'https://www.orthoinfo.org/bodypart/back/spine-conditioning-program/'
+    const hip = 'https://www.orthoinfo.org/bodypart/hip-thigh/hip-conditioning-program/'
+    const knee = 'https://www.orthoinfo.org/bodypart/kneelower-leg/knee-conditioning-program/'
+    for (const [id, expected] of [
+      ['90007', [conditioning]], ['90014', [surgery]], ['90011', [conditioning, surgery]],
+      ['90019', [spine]], ['90004', [hip]], ['90027', [knee]], ['90001', []],
+    ]) {
       act(() => exerciseDetailSheet(EXIDX[id]))
       const detail = renderTop()
       const region = detail.querySelector('section[aria-label="Sources"]')
