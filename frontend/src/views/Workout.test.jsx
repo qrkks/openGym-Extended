@@ -4216,6 +4216,9 @@ it('switches just the current rehab exercise to the left without rewriting its p
     extended: { rehab: { version: 1, exerciseId: '1793', programId: 'shoulder-conditioning' } } }
   const sets = [{ side: 'L', sec: 28, done: true }, { side: 'R', sec: 30, done: false }]
   await mount([exercise('1793', [], { target, sets })])
+  const source = container.querySelector('a[href*="orthoinfo.org"]')
+  expect(source.getAttribute('href')).toContain('rotator-cuff-and-shoulder-conditioning-program/#:~:text=2.%20Crossover%20Arm%20Stretch')
+  expect(source.target).toBe('_blank')
   await click(buttonNamed('Side to log'))
   const items = menuItemsOf(mocks.menuSheet.mock.calls.at(-1)[0])
   expect(items.find(item => item.label === 'Right side').disabled).toBe(true)

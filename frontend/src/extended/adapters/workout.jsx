@@ -1,3 +1,5 @@
+import { rehabGuidesFor } from '../plugins/rehab/rehab-programs.js'
+import { isRehabSlot } from '../plugins/rehab/slots.js'
 import { useStore } from '../../store/useStore.js'
 import { useUI } from '../../store/useUI.js'
 import { t } from '../../lib/i18n.js'
@@ -56,3 +58,13 @@ export const workoutMenuItems = active => [
   ...painMenuItems(active, openPain),
 ]
 export const TrainingNotice = props => <PainNotice {...props} open={openPain} />
+
+export function ExerciseSource({ entry }) {
+  if (!isRehabSlot(entry.target, entry.id)) return null
+  const guides = rehabGuidesFor(entry.id)
+  const guide = guides.find(g => g.programId === entry.target.extended.rehab.programId)
+    || (guides.length === 1 ? guides[0] : null)
+  if (!guide) return null
+  return <a className="chip nocap" href={guide.url} target="_blank" rel="noopener noreferrer"
+    title={guide.heading} aria-label={'AAOS · ' + guide.heading}>AAOS ↗</a>
+}

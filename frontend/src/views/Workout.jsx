@@ -70,7 +70,7 @@ import { workoutCoachSheet } from '../components/WorkoutCoachSheet.jsx'
 import { splitLabel } from '../lib/gym-split.js'
 import { hasConsent } from '../lib/coach.js'
 import { fixedTrainingEntry } from '../extended/adapters/training.js'
-import { TrainingAction, workoutMenuItems, TrainingNotice, trainingSideMenu } from '../extended/adapters/workout.jsx'
+import { ExerciseSource, TrainingAction, workoutMenuItems, TrainingNotice, trainingSideMenu } from '../extended/adapters/workout.jsx'
 import { sessionNoProg, setSessionNoProg, setEntryNoProg, joinSessionNoProg } from '../lib/session-noprog.js'
 import { glyphOf } from '../lib/glyphs.js'
 import { markAllSetsDone, sessionHistory } from '../lib/backfill.js'
@@ -1000,6 +1000,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
       {thumb && <WorkoutThumb ex={ex} dense={dense} sayAs={exSay} onExpand={dense ? () => exerciseDetailSheet(ex) : () => update(s => { s.gifSize = 'full' })} />}
       <div className="workout-exercise-heading">
         <div style={{ fontSize: (compact || dense) ? 'var(--fs-body)' : 'var(--fs-title3)', fontWeight: 600, letterSpacing: '-.02em', lineHeight: 1.2 }} className={exerciseNameClass(ex)}>{exerciseNameFor(ex)}{limbLabel(entry.target) && ' · ' + limbLabel(entry.target)}</div>
+        <ExerciseSource entry={entry} />
         <ExerciseTutorialButton ex={ex} />
       </div>
       <div className="row" style={{ gap: 2, flex: 'none' }}>

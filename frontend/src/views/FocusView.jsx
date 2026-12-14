@@ -1,3 +1,4 @@
+import { ExerciseSource } from '../extended/adapters/workout.jsx'
 import { trainingExercise, limbLabel, holdInterval } from '../extended/adapters/training-display.js'
 import { TempoTag, tempoGuideSheet, RepHoldTag, repHoldGuideSheet } from '../components/Tempo.jsx'
 import { repHoldOf } from '../lib/rep-hold.ts'
@@ -339,6 +340,7 @@ export default function FocusView({
         <button className="iconbtn" aria-label={t('More')} onClick={openExerciseMenu}><Icon name="more" /></button>
       </header>
 
+      <ExerciseSource entry={entry} />
       <div className="focus-context">
         <div className="focus-tags">
           {mode === 'cardio' && <span className="tag acc">{t('Cardio')}</span>}
