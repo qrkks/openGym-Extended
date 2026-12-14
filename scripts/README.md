@@ -47,6 +47,22 @@ Use Node.js, JDK 21, Android SDK Platform 36, and Build Tools 35.0.0 and 36.0.0.
 The script builds the frontend and exercise media, syncs Android, then builds, signs, and verifies
 the APK. Signed builds go in `frontend/android/app/build/local-apks/`.
 
+Enable USB debugging and authorize the computer on the phone. Check `adb devices`
+for a device in the `device` state. From the repository root in PowerShell, choose one command.
+
+```powershell
+# Install the most recently written signed local APK without rebuilding
+.\scripts\android\install-extended.ps1
+# Install a specific local build on one device
+.\scripts\android\install-extended.ps1 -Version 1.4.7.1 -Serial YOUR_SERIAL
+# Build, sign, verify and install
+.\scripts\android\build-extended.ps1 -Revision 12 -Patch 1 -Install
+```
+
+Both commands accept `-Serial` and require it when multiple devices are online.
+The installer uses `adb install -r` to keep app data and never uninstalls or forces a downgrade.
+Add `-WhatIf` to the standalone installer to check the selected APK and device without installing.
+
 Run under the Windows account that saved `password.dpapi`. By default the release keystore and
 password file are in the sibling directory `OpenGym-android-signing`. Use `-SigningDirectory`
 for another location or `-KeyAlias` if the keystore basename and key alias differ from

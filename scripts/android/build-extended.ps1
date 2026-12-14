@@ -8,10 +8,14 @@ param(
     [string]$KeyAlias = 'opengym-personal',
     [switch]$Unsigned,
     [ValidateRange(1, 2099000000)]
-    [int]$Patch = $Revision
+    [int]$Patch = $Revision,
+    [switch]$Install,
+    [string]$Serial
 )
 
 $ErrorActionPreference = 'Stop'
+if ($Install -and $Unsigned) { throw 'Installation requires a signed APK. Remove -Unsigned.' }
+if ($Serial -and -not $Install) { throw 'Use -Serial with -Install.' }
 
 function Invoke-BuildTool {
     param([string]$Tool, [string[]]$Arguments)
@@ -160,4 +164,8 @@ try {
     foreach ($name in $originalEnvironment.Keys) {
         [Environment]::SetEnvironmentVariable($name, $originalEnvironment[$name], 'Process')
     }
+}
+
+if ($Install) {
+    & (Join-Path $PSScriptRoot 'install-extended.ps1') -Version $version -Serial $Serial
 }
