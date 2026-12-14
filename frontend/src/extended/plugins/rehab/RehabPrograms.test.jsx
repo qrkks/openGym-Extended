@@ -6,7 +6,11 @@ import { DEF, useStore } from '../../../store/useStore.js'
 import { useUI } from '../../../store/useUI.js'
 import { setNav } from '../../../lib/nav.js'
 import { RehabProgramsEntry } from './index.js'
-import { exConfigSheet } from '../../../sheets.jsx'
+import { todayISO } from '../../../lib/format.ts'
+import { markAllSetsDone } from '../../../lib/backfill.js'
+import { buildCompletedWorkout } from '../../../lib/finish-workout.ts'
+import { hasStrengthWork, rehabSummary } from './activity.js'
+import { exConfigSheet, repeatWorkout } from '../../../sheets.jsx'
 import { EXIDX } from '../../../lib/exercises.ts'
 import { planMenuItems } from '../../adapters/plan.js'
 import { asRehabSlot, isRehabSlot } from './slots.js'
@@ -45,6 +49,82 @@ afterEach(() => {
   act(() => { root.unmount(); useUI.getState().closeAll() })
   host.remove()
   setNav(() => {})
+})
+
+describe('one-off rehab from a guide', () => {
+  const select = () => {
+    openTopic([])
+    act(() => useStore.getState().update(s => { s.weighIn = false }))
+    expect(button('Start now').disabled).toBe(true)
+    click(checkbox(7))
+    click(checkbox(2))
+  }
+
+  it('starts in guide order without a routine and preserves an existing booking and rehab history', () => {
+    select()
+    const today = todayISO()
+    act(() => useStore.getState().update(s => { s.scheduledWorkouts = { [today]: { id: 'booked', ex: [{ id: '0025' }] } } }))
+    click(button('Start now'))
+    const { active, routines, scheduledWorkouts } = useStore.getState().S
+    expect(routines).toEqual([])
+    expect(scheduledWorkouts[today].id).toBe('booked')
+    expect(active.scheduledWorkoutId).toBeUndefined()
+    expect(active.routineIds).toEqual([])
+    expect(active.entries.map(e => e.id)).toEqual(['1793', '8363'])
+    expect(active.entries.every(e => e.noProg && isRehabSlot(e.target))).toBe(true)
+    expect(navigate).toHaveBeenCalledWith('/workout')
+    const logged = structuredClone(active)
+    logged.entries = markAllSetsDone(logged.entries)
+    const workout = buildCompletedWorkout(logged)
+    expect(hasStrengthWork(workout)).toBe(false)
+    expect(rehabSummary([workout], today, today)).toMatchObject({ days: 1, exercises: 2 })
+    act(() => {
+      useStore.getState().update(s => { s.active = null })
+      repeatWorkout(workout)
+    })
+    expect(useStore.getState().S.active.entries).toHaveLength(2)
+    expect(useStore.getState().S.active.entries.every(e => e.noProg && isRehabSlot(e.target))).toBe(true)
+  })
+
+  it('carries the selection through the normal weigh-in and does not overwrite a newer session', () => {
+    select()
+    act(() => useStore.getState().update(s => { s.weighIn = true }))
+    click(button('Start now'))
+    const sheet = useUI.getState().sheets.at(-1)
+    act(() => root.render(sheet.render(() => useUI.getState().closeSheet(sheet.id))))
+    expect(useStore.getState().S.active).toBeFalsy()
+    act(() => useStore.getState().update(s => { s.active = { id: 'watch', entries: [] } }))
+    click(button('Start without weighing in'))
+    expect(useStore.getState().S.active).toEqual({ id: 'watch', entries: [] })
+  })
+
+  it('adds to the live workout without changing the original strength entry or duplicating rehab', () => {
+    select()
+    const strength = { id: '1793', target: { id: '1793' }, sets: [{ w: 10, done: true }] }
+    act(() => useStore.getState().update(s => { s.active = { id: 'current', entries: [strength], cur: 0 } }))
+    click(button('Add to current workout'))
+    const active = useStore.getState().S.active
+    expect(active.id).toBe('current')
+    expect(active.entries[0]).toEqual(strength)
+    expect(active.entries).toHaveLength(3)
+    expect(active.entries.slice(1).every(e => e.noProg && isRehabSlot(e.target))).toBe(true)
+    expect(hasStrengthWork(active)).toBe(true)
+    click(button('Add to current workout'))
+    expect(useStore.getState().S.active.entries).toHaveLength(3)
+  })
+
+  it('schedules the selection directly without saving a routine and refuses an occupied day', () => {
+    select()
+    click(button('Schedule rehab'))
+    const confirm = () => host.querySelector('.rehab-actions .primary')
+    expect(host.querySelector('[data-datefield]').value).toBe(todayISO())
+    click(confirm())
+    const state = useStore.getState().S
+    expect(state.routines).toEqual([])
+    expect(state.active).toBeFalsy()
+    expect(state.scheduledWorkouts[todayISO()].ex.map(e => e.id)).toEqual(['1793', '8363'])
+    expect(confirm().disabled).toBe(true)
+  })
 })
 
 describe('AAOS rehab programs', () => {

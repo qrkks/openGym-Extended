@@ -23,10 +23,11 @@
 .rehab-unavailable{padding:3px 8px}
 .rehab-select{display:grid;place-items:center;flex:none;min-height:44px;min-width:44px;cursor:pointer}
 .rehab-select input{width:20px;height:20px;margin:0;accent-color:var(--acc);cursor:pointer}
-.rehab-actions{position:sticky;bottom:calc(-20px - var(--sab));z-index:1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+.rehab-actions{position:sticky;bottom:calc(-20px - var(--sab));z-index:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:8px;
   margin-bottom:calc(-20px - var(--sab));padding:8px 0 calc(14px + var(--sab));background:var(--bg-el);border-top:1px solid var(--sep)}
 :root[data-theme="light"] .rehab-actions{background:var(--bg)}
-.rehab-actions .btn{min-height:44px}
-.rehab-row :is(button,input){scroll-margin-block-end:calc(100px + var(--sab))}
+.rehab-actions .btn{min-height:44px;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.rehab-actions .rehab-occupied{grid-column:1/-1;overflow-wrap:anywhere}
+.rehab-row :is(button,input){scroll-margin-block-end:calc(160px + var(--sab))}
 .rehab-destination:disabled{opacity:.65;cursor:default}
 .rehab-variant{display:inline-flex;align-items:center;gap:4px;min-height:44px;text-align:start;color:var(--acc-ink);font-size:var(--fs-footnote)}

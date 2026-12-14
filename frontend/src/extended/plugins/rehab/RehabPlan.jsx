@@ -2,25 +2,21 @@ import { useState } from 'react'
 import { useStore } from '../../../store/useStore.js'
 import { useUI } from '../../../store/useUI.js'
 import { t } from '../../../lib/i18n.js'
-import { exCount, fmtDate, todayISO, uid } from '../../../lib/format.ts'
+import { exCount, fmtDate, todayISO } from '../../../lib/format.ts'
 import { closeThenNav, nav } from '../../../lib/nav.js'
 import { Button, Row } from '../../../components/ui.jsx'
 import DateField from '../../../components/DateField.jsx'
 import { startFlow, startScheduledWorkout, dayOverrideSheet } from '../../../sheets.jsx'
-import { scheduledWorkoutOf, withScheduledWorkout, completedScheduledWorkout } from '../../lib/scheduled-workouts.js'
+import { scheduledWorkoutOf, completedScheduledWorkout } from '../../lib/scheduled-workouts.js'
 import { hasRehab, rehabSlots } from './activity.js'
+import { scheduleSelection } from './selection.js'
 import RehabProgramsEntry from './RehabPrograms.jsx'
 
 // A dated copy uses the existing one-off workout slot, including its sync stamp
 // and completion ID. Never replace another workout, even after a stale sheet.
 export function scheduleRehab(state, iso, routineId, today = todayISO()) {
   const routine = state.routines.find(r => r.id === routineId)
-  const slots = rehabSlots(routine)
-  if (!slots.length || !iso || iso < today || scheduledWorkoutOf(state, iso)) return false
-  const ex = slots.map(({ sg, sgName, sgCircuit, sgRest, ...cfg }) => structuredClone(cfg))
-  const plan = { id: uid(), name: t('Rehab') + ' · ' + routine.name, ex }
-  state.scheduledWorkouts = withScheduledWorkout(state.scheduledWorkouts, iso, plan)
-  return true
+  return !!routine && scheduleSelection(state, iso, t('Rehab') + ' · ' + routine.name, rehabSlots(routine), today)
 }
 
 export function RehabPlan({ close, date }) {
@@ -50,10 +46,10 @@ export function RehabPlan({ close, date }) {
   return <section className="rehab-plan">
     <div className="row between">
       <h3>{t('Rehab')}</h3>
-      <RehabProgramsEntry beforeOpen={close} />
+      <RehabProgramsEntry beforeOpen={close} date={iso} />
     </div>
-    {!routines.length && <p className="small muted">{t('Add exercises from Rehab programs or mark exercises as rehab in a routine.')}</p>}
-    <div className="list">
+    {!routines.length && <p className="small muted">{t('Choose exercises in Rehab programs to start now or schedule for later.')}</p>}
+    {(!!routines.length || scheduled || upcoming.length > 0) && <div className="list">
       <Row title={t('Schedule rehab')} icon="calendar">
         <DateField compact label={t('Schedule rehab')} min={today} value={iso} onChange={d => { setIso(d); setChoosing(true) }} />
       </Row>
@@ -65,7 +61,7 @@ export function RehabPlan({ close, date }) {
       </> : !!routines.length && <Button variant="tinted" onClick={() => setChoosing(!choosing)}>
         {choosing ? t('Cancel') : t('Schedule rehab')}
       </Button>}
-    </div>
+    </div>}
     {!picking && upcoming.length > 0 && <div className="list">
       {upcoming.map(day => <Row key={day} icon="heart" title={S.scheduledWorkouts[day].name}
         subtitle={fmtDate(day, true, true)} accessory="chevron" onClick={() => { setIso(day); setChoosing(false) }} />)}

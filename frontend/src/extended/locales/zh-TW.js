@@ -1,4 +1,10 @@
 export default {
+  "Start now": "現在開始",
+  "Add to current workout": "加入本次訓練",
+  "Already in this workout": "本次訓練已包含所選復健動作",
+  "Already scheduled: {0}": "當天已有安排：{0}",
+  "Choose exercises in Rehab programs to start now or schedule for later.": "從康復專題選擇動作，可以立即開始，也可以安排到其他日期。",
+  "Scheduled for {0}": "已安排到 {0}",
   "Rehab": "康復",
   "Schedule rehab": "安排康復",
   "Schedule for {0}": "安排到 {0}",

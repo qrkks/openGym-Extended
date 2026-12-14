@@ -14,7 +14,8 @@ export function scheduledStart(state, iso, today) {
   return plan ? { scheduled: { iso, id: plan.id } } : null
 }
 
-export function resolveStart(state, scheduled, today) {
+export function resolveStart(state, scheduled, today, oneOff = null) {
+  if (oneOff) return state.active ? { error: 'Finish the current workout first.' } : { plan: oneOff }
   if (!scheduled) return { plan: null }
   const plan = scheduled.iso === today && pendingScheduledWorkout(state, today)
   if (!plan || plan.id !== scheduled.id) return { error: 'The scheduled workout is no longer available.' }
@@ -36,7 +37,7 @@ export function startLocation(state, routineIds, opts) {
 export function applyStartDetails(state, plan, location) {
   if (plan) {
     state.active.name = plan.name
-    state.active.scheduledWorkoutId = plan.id
+    if (plan.id) state.active.scheduledWorkoutId = plan.id
   }
   const value = location ?? plannedWorkoutLocation(state, state.active.routineIds, plan) ?? state.lastWorkoutLocation
   setActiveWorkoutLocation(state, value, location != null || isKnownWorkoutLocation(value))

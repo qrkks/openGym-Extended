@@ -4426,7 +4426,7 @@ function dailyCheckinSheet(routineIds, opts) {
   const st = S()
   const today = todayISO()
   // Which ways of going lighter this session can take, worked out on the entries it will start with.
-  const plan = opts.scheduled && scheduledWorkoutOf(st, today)
+  const plan = opts.oneOff ?? (opts.scheduled && scheduledWorkoutOf(st, today))
   const preview = startEntries(st, routineIds, plan)
   const lighter = LIGHTER_KINDS.filter(k => canGoLighter(preview, k))
   // Last night's sleep from the phone's health store, when its vitals are read (lib/vitals.js) and
@@ -4444,9 +4444,9 @@ function dailyCheckinSheet(routineIds, opts) {
 }
 // `opts` from the Apple Watch (lib/watch-sync.js): a session started there keeps the watch's id,
 // so the sets ticked on it find it, and its start time, however late the phone hears of it.
-export function beginWorkout(routineIds, bw, { id = null, start = null, lead = null, lighter = null, scheduled = null, location = null } = {}) {
+export function beginWorkout(routineIds, bw, { id = null, start = null, lead = null, lighter = null, scheduled = null, oneOff = null, location = null } = {}) {
   const st = S()
-  const { plan, error } = resolveStart(st, scheduled, todayISO())
+  const { plan, error } = resolveStart(st, scheduled, todayISO(), oneOff)
   if (error) { toast(t(error)); return }
   if (st.active && !id) { navToWorkout(); return }
   const built = startEntries(st, routineIds, plan)
@@ -4492,6 +4492,7 @@ export function repeatWorkout(w, close) {
   const st = S()
   if (st.active) { toast(t('Finish the current workout first.')); return }
   const { entries, skipped } = repeatSessionEntries(st, w)
+  for (const entry of entries) if (fixedTrainingSlot(entry.target, entry.id)) entry.noProg = true
   if (!entries.length) { toast(t('Nothing to repeat. Its exercises no longer exist.')); return }
   const go = (bw, location) => {
     if (S().active) { toast(t('Finish the current workout first.')); return }

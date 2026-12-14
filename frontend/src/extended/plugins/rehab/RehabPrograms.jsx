@@ -2,15 +2,18 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { useStore } from '../../../store/useStore.js'
 import { useUI } from '../../../store/useUI.js'
 import { CATALOGUE, canonicalExId } from '../../../lib/exercises.ts'
-import { exCount, exerciseNameText, fmtDate, fmtNum, uid } from '../../../lib/format.ts'
+import { exCount, exerciseNameText, fmtDate, fmtNum, todayISO, uid } from '../../../lib/format.ts'
 import { DEFAULT_GLYPH, glyphOf } from '../../../lib/glyphs.js'
-import { pickedExerciseConfig } from '../../../lib/history.ts'
+import DateField from '../../../components/DateField.jsx'
+import { scheduledWorkoutOf } from '../../lib/scheduled-workouts.js'
+import { scheduledEntries } from '../../lib/workout-start.js'
+import { scheduleSelection, selectedSlots } from './selection.js'
 import { exerciseNameClass, exerciseNameFor, t } from '../../../lib/i18n.js'
 import { closeThenNav } from '../../../lib/nav.js'
 import { addToRoutine } from '../../../lib/session-routines.js'
 import { REHAB_SOURCES } from './rehab-programs.js'
-import { asRehabSlot, isRehabSlot } from './slots.js'
-import { exerciseDetailSheet, workoutDetailSheet } from '../../../sheets.jsx'
+import { isRehabSlot } from './slots.js'
+import { exerciseDetailSheet, workoutDetailSheet, startFlow } from '../../../sheets.jsx'
 import { openExternal } from '../../../components/CustomMedia.jsx'
 import Icon from '../../../components/Icon.jsx'
 import { Thumb } from '../../../components/Media.jsx'
@@ -54,11 +57,15 @@ function ProgramExerciseGroup({ title, items, S, selected, toggle }) {
   </section>
 }
 
-function ProgramExerciseSheet({ program, sourceName, back, close }) {
+function ProgramExerciseSheet({ program, sourceName, back, close, date }) {
   const title = t(program.title)
   const S = useStore(s => s.S)
   const [selected, setSelected] = useState(() => new Set())
   const [choosingRoutine, setChoosingRoutine] = useState(false)
+  const [scheduling, setScheduling] = useState(false)
+  const [iso, setIso] = useState(date || todayISO())
+  const occupied = scheduledWorkoutOf(S, iso)
+  const active = S.active
   const step = useRef(null)
   const scroll = useRef(null)
   const action = useRef(null)
@@ -89,6 +96,34 @@ function ProgramExerciseSheet({ program, sourceName, back, close }) {
   })
   const chosen = program.groups.flatMap(group => group.items).filter(item => selected.has(item.id) && visibleExercise(item, S))
 
+  const start = () => {
+    const { S: current, update } = useStore.getState()
+    const { toast } = useUI.getState()
+    const ex = selectedSlots(chosen, program.id, current)
+    if (!ex.length || current.active?.id !== active?.id) return toast(t('Not available right now.'))
+    if (!current.active) {
+      close()
+      startFlow([], { oneOff: { name: title, ex } })
+      return
+    }
+    if (current.active.editingWorkoutId || current.active.backfill) return
+    // A strength slot with the same ID is independent. Skip only existing rehab slots.
+    const existing = new Set(current.active.entries.filter(e => isRehabSlot(e.target, e.id)).map(e => e.id))
+    const entries = scheduledEntries(current, { ex: ex.filter(cfg => !existing.has(cfg.id)) })
+    if (!entries.length) return toast(t('Already in this workout'))
+    update(state => { state.active.entries.push(...entries) })
+    closeThenNav(close, '/workout')
+  }
+
+  const schedule = () => {
+    let saved = false
+    useStore.getState().update(state => {
+      saved = scheduleSelection(state, iso, title, selectedSlots(chosen, program.id, state))
+    })
+    if (saved) close()
+    useUI.getState().toast(saved ? t('Scheduled for {0}', fmtDate(iso, true)) : t('Not available right now.'))
+  }
+
   const save = routineId => {
     const { update } = useStore.getState()
     let result
@@ -98,11 +133,7 @@ function ProgramExerciseSheet({ program, sourceName, back, close }) {
         : state.routines.find(r => r.id === routineId)
       if (!routine) return
       const existing = routineIds(routine)
-      const configs = chosen.filter(item => !existing.has(item.id) && visibleExercise(item, state)).map(({ id, mode, side = true }) => {
-        const cfg = pickedExerciseConfig(id, mode, state)
-        const reps = side && mode === 'reps' && !cfg.side ? { reps: cfg.reps * 2 } : {}
-        return asRehabSlot({ id, ...cfg, ...reps, side }, program.id)
-      })
+      const configs = selectedSlots(chosen.filter(item => !existing.has(item.id)), program.id, state)
       const count = addToRoutine(routine, configs)
       if (count && routineId == null) state.routines.push(routine)
       result = { id: routine.id, name: routine.name, count }
@@ -154,10 +185,25 @@ function ProgramExerciseSheet({ program, sourceName, back, close }) {
         title={t(group.title)} items={group.items} S={S} selected={selected} toggle={toggle} />)}
       <footer className="rehab-actions">
         <span className="small muted" role="status">{t('{0} selected', fmtNum(chosen.length))}</span>
-        <Button variant="primary" icon="plus" type="button" ref={action} disabled={!chosen.length} onClick={e => {
-          scroll.current = e.currentTarget.closest('.sheet')?.scrollTop || 0
-          setChoosingRoutine(true)
-        }}>{t('Add to my plan')}</Button>
+        {scheduling ? <>
+          <DateField compact label={t('Schedule rehab')} min={todayISO()} value={iso} onChange={setIso} />
+          {occupied && <span className="small muted rehab-occupied" role="status">{t('Already scheduled: {0}', occupied.name)}</span>}
+          <Button variant="ghost" type="button" onClick={() => setScheduling(false)}>{t('Cancel')}</Button>
+          <Button variant="primary" type="button" disabled={!iso || iso < todayISO() || !!occupied || !chosen.length}
+            onClick={schedule}>{iso ? t('Schedule for {0}', fmtDate(iso, true)) : t('Schedule rehab')}</Button>
+        </> : <>
+          <Button variant="primary" icon={active ? 'plus' : 'play'} type="button"
+            disabled={!chosen.length || !!active?.editingWorkoutId || !!active?.backfill} onClick={start}>
+            {active ? t('Add to current workout') : t('Start now')}
+          </Button>
+          <Button variant="tinted" size="sm" type="button" ref={action} disabled={!chosen.length} onClick={e => {
+            scroll.current = e.currentTarget.closest('.sheet')?.scrollTop || 0
+            setChoosingRoutine(true)
+          }}>{t('Add to my plan')}</Button>
+          <Button variant="tinted" size="sm" type="button" disabled={!chosen.length} onClick={() => setScheduling(true)}>
+            {t('Schedule rehab')}
+          </Button>
+        </>}
       </footer>
     </>}
   </div>
@@ -201,7 +247,7 @@ function MyRehab({ close }) {
   </>
 }
 
-function RehabProgramsSheet({ close }) {
+function RehabProgramsSheet({ close, date }) {
   const [selected, setSelected] = useState(null)
   const lastProgram = useRef(null)
   const lastButton = useRef(null)
@@ -211,7 +257,7 @@ function RehabProgramsSheet({ close }) {
   }, [selected])
 
   if (selected) return <ProgramExerciseSheet key={selected.program.id} program={selected.program}
-    sourceName={selected.sourceName} back={() => setSelected(null)} close={close} />
+    sourceName={selected.sourceName} date={date} back={() => setSelected(null)} close={close} />
 
   return <div className="rehab-topic">
     <header className="rehab-heading">
@@ -238,11 +284,12 @@ function RehabProgramsSheet({ close }) {
   </div>
 }
 
-export const openRehabPrograms = () => useUI.getState().openSheet(close => <RehabProgramsSheet close={close} />)
+export const openRehabPrograms = date => useUI.getState().openSheet(close =>
+  <RehabProgramsSheet close={close} date={typeof date === 'string' ? date : undefined} />)
 
-export default function RehabProgramsEntry({ beforeOpen } = {}) {
+export default function RehabProgramsEntry({ beforeOpen, date } = {}) {
   return <Button size="sm" variant="tinted" icon="heart" type="button" aria-haspopup="dialog"
-    onClick={() => { beforeOpen?.(); openRehabPrograms() }}>
+    onClick={() => { beforeOpen?.(); openRehabPrograms(date) }}>
     {t('Rehab programs')}
   </Button>
 }
