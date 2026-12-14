@@ -35,7 +35,12 @@ export function reviewPlan(workouts, cfg, mode, plan, last, assisted) {
       return syncSideAggregate({ ...row, sides: { L: side('L'), R: side('R') } })
     })
   }
-  return { seed, held, limit }
+  // Reflect the actual first work set after equipment rounding, not a warm-up.
+  function summary(sets) {
+    const first = sets.find(s => !isWarmupRow(s))
+    return { ...held, sets: seed.sets, weight: first?.w, reps: first?.r, sec: first?.sec }
+  }
+  return { seed, held, limit, summary, buildOptions: { preferLast: true, useTarget: false } }
 }
 
 // Dated targets replace all rows. Accept a lower target only as a whole,

@@ -3,13 +3,13 @@
 // to identical entries, or the two paths drift apart the first time a prescription rule changes.
 // Imports both history.js and progression.js (which itself imports history.js); nothing in
 // either imports this file, so there is no cycle.
-import { fixedTrainingSlot, protectTrainingTarget, trainingReview } from '../extended/adapters/training.js'
+import { buildTrainingEntry, protectTrainingTargets, trainingReview } from '../extended/adapters/training.js'
 import { buildSets, applyIntensifierPlan, modeOf, barFloor, isBw, isPerSide, lastEntryFor, insertWarmupRow, bandClimbReps } from './history.ts'
 import { isWarmupRow, isSideSet, syncSideAggregate } from './workout-model.ts'
 import { nextPrescription, applyPrescription, defaultIncrement, weightIncrement, plannedOf, deloadTo, DELOAD_FACTOR, sessionsFor } from './progression.ts'
 import { dropGrid } from './plates.ts'
 import { backoffStepOf, applyBackoff, backoffPctOf, backoffRepsOf, applyBackoffReps } from './backoff.js'
-import { dbLoadFor, historyAs, ownedFloor, ownedWeightsFor, rowsOnOwned, withMeaning, dbLoadOf } from './dumbbells.ts'
+import { dbLoadFor, dbLoadOf, historyAs, ownedFloor, ownedWeightsFor, rowsOnOwned, withMeaning } from './dumbbells.ts'
 import { isAssisted } from './exercises.ts'
 import { sessionHistory } from './backfill.js'
 import { programmeSlot, pctWeight, programmeStatus } from './programmes.js'
@@ -100,14 +100,8 @@ function carriedWarmups(st, cfg, routine, noProg) {
  * `noProg` builds the routine's own numbers with no prescription, as an excluded routine does.
  */
 export function buildPlannedEntry(stored, cfg, routine, opts) {
-  // A fixed slot with zero load must stay unloaded. The ordinary deload
-  // fallback would otherwise seed it from the last strength session.
-  if (fixedTrainingSlot(cfg)) {
-    const isolated = { ...stored, workouts: [], exWeights: {} }
-    const built = inExUnit(isolated, cfg, (st, c) => planEntry(st, c, routine, { ...opts, noProg: true }))
-    return { ...built, noProg: true }
-  }
-  return inExUnit(stored, cfg, (st, c) => planEntry(st, c, routine, opts))
+  return buildTrainingEntry(stored, cfg, opts, (state, options) =>
+    inExUnit(state, cfg, (st, c) => planEntry(st, c, routine, options)))
 }
 
 function planEntry(stored, cfg, routine, { noProg = false } = {}) {
@@ -175,7 +169,7 @@ function planEntry(stored, cfg, routine, { noProg = false } = {}) {
   // first work set really opens at, on the active gym's plates and dumbbells.
   const block = !warmCarry && ['auto', 'own'].includes(warmupSource(st, cfg).kind)
   const buildOpts = { step: ramp, rid: routine?.id, useTarget: policyKind === 'off' && !fromLast, planReps, fromLast }
-  if (review) Object.assign(buildOpts, { preferLast: true, useTarget: false })
+  if (review) Object.assign(buildOpts, review.buildOptions)
   // Bands that go up start the reps again from the bottom (history.js seedBands): the heavier band
   // is this session's progress, not one rep more on top of it.
   const climbReps = plan.reps != null ? bandClimbReps(st, rowCfg, buildOpts) : 0
@@ -186,10 +180,7 @@ function planEntry(stored, cfg, routine, { noProg = false } = {}) {
   const built = rowsOnOwned(applyPrescription(review ? review.limit(seeded) : seeded, plan, ramp, barFloor(st, cfg.id), isAssisted(cfg)), owned)
   const stepped = withAmrap(backoffStep && !review ? applyBackoff(built, backoffStep, backoffPct, backoffPct ? dropGrid(st, cfg) : null) : built, plan.rowAmrap)
   const rows = backoffReps && !review ? applyBackoffReps(stepped, backoffReps) : stepped
-  if (review) {
-    const first = rows.find(s => !isWarmupRow(s))
-    plan = { ...plan, sets: rowCfg.sets, weight: first?.w, reps: first?.r, sec: first?.sec }
-  }
+  if (review) plan = review.summary(rows)
   const shaped = applyIntensifierPlan(rows, cfg, dropGrid(st, cfg))
   const sets = warmCarry ? withCarriedWarmups(shaped, warmCarry, modeOf(cfg), cfg, ramp, barFloor(st, cfg.id))
     : block ? withWarmupBlock(st, cfg, shaped, { grid: dropGrid(st, cfg), floor: barFloor(st, cfg.id), unit: st.unit })
@@ -389,7 +380,6 @@ export function buildSessionEntries(st, r) {
   // The rows a coach or planner set for this routine on this day (#972, lib/session-targets.js),
   // in place of the prescription's; the routine and its targets stay what they built.
   const targeted = withSessionTarget(st, r, entries, st?.active?.d || todayISO(), TARGET_HELPERS)
-  return targeted === entries ? entries : targeted.map((entry, i) =>
-    protectTrainingTarget(entries[i], entry, isAssisted(entries[i].target)) ? entries[i] : entry)
+  return protectTrainingTargets(entries, targeted, isAssisted)
 }
 const TARGET_HELPERS = { modeOf, isPerSide }

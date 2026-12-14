@@ -2,7 +2,7 @@ import { tempoSheet } from './components/Tempo.jsx'
 import { useCircuit } from './store/useCircuit.js'
 import { CircuitResults } from './components/CircuitCard.jsx'
 import { normalizeTempo, repSec } from './lib/tempo.js'
-import { Fragment, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { cleanRepHold, REP_HOLD_MAX } from './lib/rep-hold.ts'
 import { useStore } from './store/useStore.js'
 import { exView, exUnitPin, exUnitOf, exUnitTag, withExUnit, profileUnit, viewTarget, storedTarget, storedBar, viewEntry, viewRow, shownWeight } from './lib/ex-unit.js'
@@ -116,9 +116,6 @@ import { saveSessionAsRoutine, routineFromSession, routineAdditions, addToRoutin
 import { routineOffers, applyRoutineOffer, offersMoreThanAdditions } from './lib/routine-update.ts'
 import { shareRoutineSheet } from './components/RoutineShare.jsx'
 import { youtubeSearchUrl } from './lib/youtube.js'
-import { chineseTutorialQuery, tutorialWebUrl, openAndroidTutorialSearch, parseTutorialShare, tutorialProvider, tutorialLinksOf, setTutorialLink } from './lib/exercise-tutorials.js'
-import { platformNow } from './lib/platform-now.js'
-import { openExternal } from './components/CustomMedia.jsx'
 import { fixedTrainingSlot, saveTrainingSlot } from './extended/adapters/training.js'
 import { repeatSessionEntries } from './lib/session-repeat.js'
 import { swapActiveExercise } from './lib/active-exercise-swap.js'
@@ -136,8 +133,8 @@ import { dayPicks, setDayPick } from './lib/day-pick.ts'
 import { leadEntries } from './lib/leftovers.js'
 import { workoutsOn, backfillStart, backfillEnd, completeBackfill, historyAsOf, sessionHistory } from './lib/backfill.js'
 import { moveWorkout, sameWorkout, startTimeOf, durationMinOf, setWorkoutDuration, rebuildPrHistory, MAX_DURATION_MIN, endsInFuture, legacySyncKey } from './lib/workout-date.ts'
-import { WORKOUT_LOCATION_LABELS, workoutLocationOf, workoutLocationsByDay, setActiveWorkoutLocation, normalizeWorkoutLocation, isKnownWorkoutLocation, plannedWorkoutLocation } from './lib/workout-location.js'
-import { WorkoutLocationField, WorkoutLocationLegend } from './components/WorkoutLocation.jsx'
+import { workoutLocationOf, setActiveWorkoutLocation, normalizeWorkoutLocation } from './lib/workout-location.js'
+import { WorkoutLocationField } from './components/WorkoutLocation.jsx'
 import { editCompletedSession, editLeftEmpty, editedRecord, editChangesNothing } from './lib/session-edit.js'
 import { stampWorkout } from './lib/sync-merge.ts'
 import { hrLabel } from './lib/heart-rate.js'
@@ -147,9 +144,8 @@ import ShareWorkout from './components/ShareWorkout.jsx'
 import { streakInfo } from './lib/streak.ts'
 import { streakWeeks } from './lib/streak-explain.js'
 import { gymNoteText, withGymNote } from './lib/journal.js'
-import { recoveryDays } from './lib/recovery-sessions.js'
 import { workoutTimeParts } from './lib/session-time.js'
-import { activityDays, mergeImportedActivities } from './lib/activities.js'
+import { mergeImportedActivities } from './lib/activities.js'
 import { StreakSummary, StreakLegend, WeekMark, WeekNote } from './components/StreakCalendar.jsx'
 import { copyText } from './lib/clipboard.js'
 import { queueRemaining } from './lib/queue.ts'
@@ -158,9 +154,9 @@ import { isOn } from './lib/modules.js'
 import { checkinMode, withForm, readForm, goLighter, canGoLighter, LIGHTER_KINDS } from './lib/daily-form.js'
 import { sleepHoursOn } from './lib/vitals.js'
 import {
-  rehabGuidesFor, TrainingSlotFields, DayAssignSports, DayOverrideSchedule, DayOverrideActivityLog, openPlannedActivityOptions,
-  openDatedActivitySheet, openScheduledWorkoutSheet, calendarActivityStatus, rehabCalendar,
-  scheduledWorkoutOf, pendingScheduledWorkout, scheduledEntries,
+  ExerciseTutorialMenu, rehabGuidesFor, TrainingSlotFields, DayAssignSports, DayOverrideSchedule, DayOverrideActivityLog, openPlannedActivityOptions,
+  openDatedActivitySheet, openScheduledWorkoutSheet, useCalendarMarks, CalendarMarks, CalendarLegend,
+  scheduledStart, resolveStart, startEntries, startLocation, applyStartDetails, scheduledWorkoutOf,
 } from './extended/adapters/sheets.js'
 import DailyCheckin from './components/DailyCheckin.jsx'
 
@@ -277,126 +273,9 @@ export function menuSheet(opts) {
   ui().openSheet(close => <MenuSheet {...opts} close={close} />)
 }
 
-function ExerciseTutorialLinkEditor({ ex, saved, close }) {
-  const id = useId()
-  const field = useRef(null)
-  const onFocus = useSheetKeyboard(field, true, { reveal: true })
-  const [draft, setDraft] = useState(saved?.url || '')
-  const [title, setTitle] = useState(saved?.title || '')
-  const preserveTitle = useRef(!!saved?.title)
-  const [error, setError] = useState('')
-  const update = useStore(s => s.update)
-
-  const changeLink = (value, suggestedTitle) => {
-    setDraft(value)
-    setError('')
-    if (!preserveTitle.current) setTitle(suggestedTitle)
-  }
-
-  const commit = link => {
-    const key = saved ? saved.id : uid()
-    update(s => setTutorialLink(s, ex, key, link))
-    close()
-  }
-  const showError = message => {
-    setError(message)
-    field.current?.focus()
-  }
-
-  return <form onSubmit={e => {
-    e.preventDefault()
-    const url = parseTutorialShare(draft)?.url
-    if (!url) return showError(t('Paste a valid video link.'))
-    if (tutorialLinksOf(S(), ex).some(link => link.id !== saved?.id && link.url === url)) {
-      return showError(t('This tutorial link is already saved.'))
-    }
-    commit({ url, title })
-  }}>
-    <h3>{saved ? t('Edit tutorial link') : t('Add tutorial link')}</h3>
-    <label className="small muted" htmlFor={id}>{t('Tutorial link')}</label>
-    <TextField id={id} ref={field} type="text" inputMode="url" dir="ltr"
-      autoCapitalize="off" autoCorrect="off" spellCheck={false} value={draft} onFocus={onFocus}
-      aria-invalid={!!error || undefined} aria-describedby={error ? id + '-error' : undefined}
-      onPaste={e => {
-        const share = parseTutorialShare(e.clipboardData.getData('text/plain'))
-        if (!share) return
-        e.preventDefault()
-        changeLink(share.url, share.title)
-      }}
-      onChange={e => {
-        const value = e.target.value
-        changeLink(value, parseTutorialShare(value)?.title || '')
-      }} />
-    {error && <div id={id + '-error'} className="small" role="alert" style={{ color: 'var(--red)' }}>
-      {error}
-    </div>}
-    <label className="small muted" htmlFor={id + '-title'} style={{ display: 'block', marginTop: 10 }}>{t('Tutorial title (optional)')}</label>
-    <TextField id={id + '-title'} type="text" maxLength={100} value={title} onFocus={onFocus}
-      onChange={e => { preserveTitle.current = true; setTitle(e.target.value) }} />
-    <Button type="submit" variant="primary" style={{ marginTop: 14 }}>{t('Save')}</Button>
-    {saved && <Button type="button" variant="ghost" icon="trash" style={{ marginTop: 6 }} onClick={() => commit(null)}>{t('Remove')}</Button>}
-  </form>
-}
-
-function tutorialLinkItem(link) {
-  const host = new URL(link.url).hostname
-  const provider = tutorialProvider(host)
-  const platform = provider === 'bilibili' ? t('Bilibili') : provider === 'douyin' ? t('Douyin') : host
-  return { label: link.title || platform, sub: link.title ? platform : <bdi dir="ltr" style={{ overflowWrap: 'anywhere' }}>{link.url}</bdi> }
-}
-
-function EditExerciseTutorials({ ex, close }) {
-  const links = tutorialLinksOf(useStore(s => s.S), ex)
-  return <MenuSheet close={close} title={t('Manage tutorial links')} items={links.map(link => ({
-    ...tutorialLinkItem(link), icon: 'pencil', chevron: true,
-    onClick: () => ui().openSheet(close => <ExerciseTutorialLinkEditor ex={ex} saved={link} close={close} />),
-  }))} />
-}
-
-function ExerciseTutorialMenu({ ex, youtubeUrl, close }) {
-  const links = tutorialLinksOf(useStore(s => s.S), ex)
-  const [names, setNames] = useState(null)
-  useEffect(() => {
-    let active = true
-    import('./exercise-names/zh.js').then(pack => {
-      if (active) setNames(pack.default)
-    }, () => {
-      if (active) setNames({})
-    })
-    return () => { active = false }
-  }, [])
-
-  const open = provider => {
-    const query = chineseTutorialQuery(ex, names)
-    const openWeb = () => openExternal(tutorialWebUrl(provider, query))
-    if (platformNow() !== 'android') {
-      openWeb()
-      return
-    }
-    openAndroidTutorialSearch(provider, query).then(opened => { if (!opened) openWeb() })
-  }
-
-  return <MenuSheet close={close} title={t('Video tutorials')} sections={[
-    { title: t('Saved tutorials'), items: links.map(link => ({
-      ...tutorialLinkItem(link), icon: 'play', onClick: () => openExternal(link.url),
-    })) },
-    { items: [
-      { icon: 'link', label: t('Add tutorial link'),
-        onClick: () => ui().openSheet(close => <ExerciseTutorialLinkEditor ex={ex} close={close} />) },
-      !!links.length && { icon: 'pencil', label: t('Manage tutorial links'), chevron: true,
-        onClick: () => ui().openSheet(close => <EditExerciseTutorials ex={ex} close={close} />) },
-    ] },
-    { title: t('Search for exercise tutorials'), items: [
-      { icon: 'play', label: t('Bilibili'), disabled: names === null, onClick: () => open('bilibili') },
-      { icon: 'play', label: t('Douyin'), disabled: names === null, onClick: () => open('douyin') },
-      { icon: 'play', label: 'YouTube', onClick: () => openExternal(youtubeUrl) },
-    ] },
-  ]} />
-}
-
 export function exerciseTutorialSheet(ex) {
   const youtubeUrl = youtubeSearchUrl(ex)
-  if (youtubeUrl) ui().openSheet(close => <ExerciseTutorialMenu ex={ex} youtubeUrl={youtubeUrl} close={close} />)
+  if (youtubeUrl) ui().openSheet(close => <ExerciseTutorialMenu MenuSheet={MenuSheet} ex={ex} youtubeUrl={youtubeUrl} close={close} />)
 }
 
 // Themed replacement for window.confirm — callback-based (no blocking).
@@ -4408,12 +4287,7 @@ function Calendar({ start, close, help = false }) {
   // to count: a mark at the end of each row, the frozen weeks washed, one tapped week explained.
   const streakOn = isOn(st, 'motivation') && st.workouts.length > 0
   const weeks = useMemo(() => (streakOn ? streakWeeks(st) : null), [streakOn, st.workouts, st.weekStart, st.streakRule, st.recoverySessions, st.recoveryStreak, st.activities, st.activityStreak]) // eslint-disable-line react-hooks/exhaustive-deps
-  // Days with a sauna, an ice bath, a massage (lib/recovery-sessions.js): a teal dot of their own.
-  const recDays = useMemo(() => recoveryDays(st), [st.recoverySessions]) // eslint-disable-line react-hooks/exhaustive-deps
-  // Days with a run or a match (lib/activities.js): a blue dot of their own.
-  const actDays = useMemo(() => activityDays(st), [st.activities]) // eslint-disable-line react-hooks/exhaustive-deps
-  const rehabOn = useMemo(() => rehabCalendar(st.workouts, st.routines), [st.workouts, st.routines])
-  const rehabMarks = new Set()
+  const marksFor = useCalendarMarks(st)
   const [selWk, setSelWkRaw] = useState(null)
   // A tapped missed planned day (its line in WeekNote); a week and a day are never both picked.
   const [selDay, setSelDay] = useState(null)
@@ -4424,7 +4298,6 @@ function Calendar({ start, close, help = false }) {
   // weekly run in America/Los_Angeles, .github/workflows/audit.yml).
   const [cur, setCur] = useState(() => { const d = start ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(start) ? start + 'T12:00:00' : start) : new Date(); d.setDate(1); return d })
   const y = cur.getFullYear(), mo = cur.getMonth()
-  const locationsByDay = useMemo(() => workoutLocationsByDay(st.workouts), [st.workouts])
   // Which column the 1st sits in, and therefore how many blanks come before it.
   const ws = weekStartOf(st)
   const startOffset = weekDayOffset(new Date(y, mo, 1).getDay(), ws)
@@ -4433,20 +4306,14 @@ function Calendar({ start, close, help = false }) {
   const monthVol = monthWs.reduce((a, w) => a + sessionVolume(w, st), 0)
   const monthMs = monthWs.reduce((a, w) => a + Math.max(0, (w.end || w.start) - w.start), 0)
   const cells = []
-  let showPlannedSport = false
-  let showPlannedRecovery = false
-  let showUnspecified = false
+  const days = []
   for (let i = 0; i < startOffset; i++) cells.push(<div key={'e' + i} />)
   for (let d = 1; d <= daysIn; d++) {
     const iso = y + '-' + String(mo + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0')
     // A fulfilled pin (a coach session pinned here and since done) reads as no override, as it does everywhere else.
-    const locations = locationsByDay.get(iso) || []
-    const trained = locations.length > 0
-    const ids = effectiveRoutineIds(st, iso)
-    const extra = scheduledWorkoutOf(st, iso)
-    const planned = ids.length > 0 || !!extra
-    const rehab = rehabOn(iso, ids, extra)
-    if (rehab) rehabMarks.add(rehab)
+    const day = marksFor(iso, effectiveRoutineIds(st, iso))
+    days.push(day)
+    const { trained, planned } = day
     const ovr = dayOverridden(st, iso, today)
     // A day off with a note on it (#261) shows the note's dot instead of the plan's, and its
     // note as the tooltip; tapping it opens the day sheet, where the note is.
@@ -4456,14 +4323,8 @@ function Calendar({ start, close, help = false }) {
     const missed = !trained && !note && planned && iso < today
     // A trained day that was moved keeps a hint of the orange (index.css .cal-d i.moved).
     const moved = trained && ovr && st.dayPlan[iso] !== 'rest'
-    const { rec, act } = calendarActivityStatus(st, iso, recDays, actDays)
-    showPlannedSport ||= act === 'planned'
-    showPlannedRecovery ||= rec === 'planned'
-    showUnspecified ||= locations.includes('unspecified')
     const dotCls = trained ? '' : note ? 'noted' : missed ? 'miss' : ovr && planned ? 'ovr' : planned ? 'plan' : ''
-    const label = [fmtDate(iso, true), ...locations.map(location => t(WORKOUT_LOCATION_LABELS[location])), act && t(act === 'done' ? 'Sport logged' : 'Planned sport'),
-      rec && t(rec === 'done' ? 'Recovery logged' : 'Planned recovery'),
-      rehab && t(rehab === 'done' ? 'Rehab logged' : 'Planned rehab'), missed && t('Missed plan')].filter(Boolean).join(', ')
+    const label = [fmtDate(iso, true), ...day.labels, missed && t('Missed plan')].filter(Boolean).join(', ')
     const wkOf = weeks ? weekKey(iso, weekStartOf(st)) : null
     const frozenDay = !!wkOf && weeks.log.get(wkOf)?.s === 'frozen'
     const excusedDay = !!wkOf && weeks.log.get(wkOf)?.s === 'excused'
@@ -4474,13 +4335,7 @@ function Calendar({ start, close, help = false }) {
       if (missed && weeks) { setSelWkRaw(null); setSelDay(selDay === iso ? null : iso); return }
       close()
       dayOverrideSheet(iso)
-    }}><span>{d}</span><span className="wday-marks" aria-hidden="true">
-      {locations.map((location, i) => <i key={location} className={'done workout-mark ' + location + (moved && i === 0 ? ' moved' : '')} />)}
-      {(dotCls || (!trained && !act && !rec)) && <i className={dotCls} />}
-      {act && <span className={'sport-mark ' + act} />}
-      {rec && <span className={'recovery-mark ' + rec} />}
-      {rehab && <span className={'rehab-mark ' + rehab} />}
-    </span></button>)
+    }}><span>{d}</span><CalendarMarks day={day} dot={dotCls} moved={moved} /></button>)
     // The week's mark closes its row (the last row too, short as it may be: it sits in column 8).
     if (weeks && ((startOffset + d) % 7 === 0 || d === daysIn)) {
       cells.push(<WeekMark key={'w' + wkOf} wk={wkOf} entry={weeks.log.get(wkOf)} selected={selWk === wkOf} onSelect={setSelWk} />)
@@ -4495,22 +4350,13 @@ function Calendar({ start, close, help = false }) {
     </div>
     <div className="small muted" style={{ textAlign: 'center' }}>{monthWs.length ? `${tn('{0} workout', '{0} workouts', monthWs.length)} · ${fmtDur(monthMs)} · ${fmtVol(monthVol, st.unit)}` : t('No workouts this month')}</div>
     <div className={'cal-grid' + (weeks ? ' with-wk' : '')}>{weekOrder(ws).map(d => <div key={d} className="cal-h">{t(DAYS[d])}</div>)}{weeks && <div className="cal-h" aria-hidden="true" />}{cells}</div>
-    <div className="cal-legend">
-      <WorkoutLocationLegend showUnspecified={showUnspecified} />
+    <CalendarLegend days={days}>
       <span><i style={{ background: 'var(--label-3)' }} />{t('Planned')}</span>
       <span><i style={{ background: 'var(--orange)' }} />{t('Rescheduled')}</span>
       <span><i className="miss" />{t('Missed plan')}</span>
       {Object.keys(st.dayNotes || {}).some(k => k.startsWith(y + '-' + String(mo + 1).padStart(2, '0')) && dayNoteOf(st, k)) &&
         <span><i style={{ background: 'var(--indigo)' }} />{t('Day note')}</span>}
-      {[...recDays].some(k => k.startsWith(y + '-' + String(mo + 1).padStart(2, '0'))) &&
-        <span><i style={{ background: 'var(--teal)' }} />{t('Recovery')}</span>}
-      {[...actDays].some(k => k.startsWith(y + '-' + String(mo + 1).padStart(2, '0'))) &&
-        <span><i style={{ background: 'var(--blue)' }} />{t('Sport')}</span>}
-      {showPlannedSport && <span><span className="sport-mark planned" />{t('Planned sport')}</span>}
-      {showPlannedRecovery && <span><span className="recovery-mark planned" />{t('Planned recovery')}</span>}
-      {rehabMarks.has('planned') && <span><span className="rehab-mark planned" />{t('Planned rehab')}</span>}
-      {rehabMarks.has('done') && <span><span className="rehab-mark done" />{t('Rehab logged')}</span>}
-    </div>
+    </CalendarLegend>
     {weeks && <><StreakLegend /><WeekNote wk={selWk} day={selDay}
       entry={selDay ? weeks.log.get(weekKey(selDay, weekStartOf(st))) : selWk ? weeks.log.get(selWk) : null}
       onOpenDay={iso => { close(); dayOverrideSheet(iso) }}
@@ -4550,18 +4396,17 @@ export function DayNoteRow({ iso, note }) {
 }
 
 /* ============================ workout lifecycle ============================ */
+export function startScheduledWorkout(iso, close) {
+  const opts = scheduledStart(S(), iso, todayISO())
+  if (!opts) return
+  if (opts.error) { toast(t(opts.error)); return }
+  close?.()
+  startFlow([], opts)
+}
+
 // `routineIds` accepts `string | string[] | null` — `[r.id]` for one routine,
 // `effectiveRoutineIds(...)` for today's planned session, `[]` / null for explicit freestyle.
 // `opts.lead`: exercises a last session did not get to (lib/leftovers.js, #985), done first.
-export function startScheduledWorkout(iso, close) {
-  const st = S()
-  if (st.active) { toast(t('Finish the current workout first.')); return }
-  const plan = pendingScheduledWorkout(st, iso)
-  if (iso !== todayISO() || !plan) return
-  close?.()
-  startFlow([], { scheduled: { iso, id: plan.id } })
-}
-
 export function startFlow(routineIds, opts = {}) {
   // The daily-form check-in comes first (v1.4.5, lib/daily-form.js): only when switched on
   // (Settings → Workout), never with the Health module off, once a day.
@@ -4571,10 +4416,9 @@ export function startFlow(routineIds, opts = {}) {
   // Off in Settings → Workout, or with the Body module (Settings → Modules): straight into the session.
   const st = S()
   if (st.weighIn === false || !isOn(st, 'body')) { beginWorkout(routineIds, null, opts); return }
-  const plan = opts.scheduled && scheduledWorkoutOf(st, opts.scheduled.iso)
   bwSheet({
     required: true,
-    plannedLocation: opts.location ?? plannedWorkoutLocation(st, routineIds, plan),
+    plannedLocation: startLocation(st, routineIds, opts),
     onDone: (bw, location) => beginWorkout(routineIds, bw, { ...opts, location: location ?? opts.location }),
   })
 }
@@ -4583,7 +4427,7 @@ function dailyCheckinSheet(routineIds, opts) {
   const today = todayISO()
   // Which ways of going lighter this session can take, worked out on the entries it will start with.
   const plan = opts.scheduled && scheduledWorkoutOf(st, today)
-  const preview = { entries: plan ? scheduledEntries(st, plan) : buildCombinedEntries(st, routineIds).entries }
+  const preview = startEntries(st, routineIds, plan)
   const lighter = LIGHTER_KINDS.filter(k => canGoLighter(preview, k))
   // Last night's sleep from the phone's health store, when its vitals are read (lib/vitals.js) and
   // this build may read them at all (lib/health-caps.ts: not the Play build).
@@ -4602,14 +4446,10 @@ function dailyCheckinSheet(routineIds, opts) {
 // so the sets ticked on it find it, and its start time, however late the phone hears of it.
 export function beginWorkout(routineIds, bw, { id = null, start = null, lead = null, lighter = null, scheduled = null, location = null } = {}) {
   const st = S()
-  const plan = scheduled && pendingScheduledWorkout(st, scheduled.iso)
-  if (scheduled && (scheduled.iso !== todayISO() || !plan || plan.id !== scheduled.id)) {
-    toast(t('The scheduled workout is no longer available.'))
-    return
-  }
-  if (scheduled && st.active) { toast(t('Finish the current workout first.')); return }
+  const { plan, error } = resolveStart(st, scheduled, todayISO())
+  if (error) { toast(t(error)); return }
   if (st.active && !id) { navToWorkout(); return }
-  const built = plan ? { routineIds: [], routines: [], entries: scheduledEntries(st, plan) } : buildCombinedEntries(st, routineIds)
+  const built = startEntries(st, routineIds, plan)
   const { routineIds: rids, routines } = built
   // The leftovers keep their own routine's `rid`, so the history reads them back per routine;
   // the session stays today's (routineIds), so the plan and the queue count today only.
@@ -4622,15 +4462,13 @@ export function beginWorkout(routineIds, bw, { id = null, start = null, lead = n
       // A session tracks its routines as a list; per-entry `rid` carries which one each
       // exercise came from. No top-level `excludeFromProgression` — per-entry `noProg` does it.
       routineIds: rids,
-      name: plan ? plan.name : routines.length ? deriveSessionName(routines.map(r => r.name)) : first.length ? deriveSessionName(lead.routines.map(r => r.name)) : t('Freestyle'),
-      ...(plan ? { scheduledWorkoutId: plan.id } : {}),
+      name: routines.length ? deriveSessionName(routines.map(r => r.name)) : first.length ? deriveSessionName(lead.routines.map(r => r.name)) : t('Freestyle'),
       bw: bw || null, cur: 0, entries,
       // Snapshot the layout at start so the header ⋮ can change it for this session only —
       // changing the saved default (Settings → Workout view) mid-session leaves it alone.
       workoutView: st.workoutView || 'cards',
     }
-    const startingLocation = location ?? plannedWorkoutLocation(st, rids, plan) ?? s.lastWorkoutLocation
-    setActiveWorkoutLocation(s, startingLocation, location != null || isKnownWorkoutLocation(startingLocation))
+    applyStartDetails(s, plan, location)
   })
   // "Go lighter" from the check-in (lib/daily-form.js): today's numbers only, said so.
   if (lighter) {
