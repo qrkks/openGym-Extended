@@ -7,7 +7,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import RoutineEdit from './RoutineEdit.jsx'
 import { DEF, useStore } from '../store/useStore.js'
-import { POLICY_DESC } from '../lib/progression.js'
+import { POLICY_DESC } from '../lib/progression.ts'
 import { useUI } from '../store/useUI.js'
 import { bindUI } from '../components/ui.jsx'
 

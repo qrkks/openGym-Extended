@@ -5,8 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CoachChat from './CoachChat.jsx'
 import { resolvePending } from '../lib/coach-api.js'
 import { CONSENT_VERSION } from '../lib/coach.js'   // the consent a fixture grants is the current one, whatever its number
-import { effectiveRoutine } from '../lib/history.js'
-import { todayISO } from '../lib/format.js'
+import { effectiveRoutine } from '../lib/history.ts'
+import { todayISO } from '../lib/format.ts'
 import { bindUI } from '../components/ui.jsx'
 
 // The chat is where a plan is imported. These pin that the Import button applies the pending
@@ -47,14 +47,15 @@ vi.mock('../lib/coach-secrets.js', async importOriginal => ({
   ...(await importOriginal()), getApiKey: mocks.getApiKey,
 }))
 vi.mock('../lib/coach-api.js', () => ({
-  useCoachStatus: () => ({ pending: mocks.pending, job: mocks.job, cap: null, loading: false, lastError: null, last: null, refresh: mocks.refresh, maxMessageLen: mocks.maxMessageLen, model: mocks.model, activePresetId: mocks.polledPresetId }),
+  useCoachStatus: () => ({ pending: mocks.pending, job: mocks.job, cap: null, loading: false, lastError: mocks.lastError, last: mocks.last, refresh: mocks.refresh, maxMessageLen: mocks.maxMessageLen, model: mocks.model, activePresetId: mocks.polledPresetId }),
   resolvePending: vi.fn(() => Promise.resolve({})),
   refinePlan: vi.fn(() => Promise.resolve({})),
   requestReview: vi.fn(() => Promise.resolve({})),
   requestDebrief: vi.fn(() => Promise.resolve({})),
   cohortStats: vi.fn(() => Promise.resolve({ ok: false, enabled: true, sharing: false })),
   setCohortShare: vi.fn(() => Promise.resolve({ ok: true, sharing: true })),
-  JOB_ERRORS: { internal: 'x' },
+  JOB_ERRORS: { internal: 'x', provider: 'Provider setup error' },
+  jobErrorText: (cls, detail, message) => message || detail || cls,
   ensureAiConsent: vi.fn(() => Promise.resolve(true)),
   agreeCadence: vi.fn(() => Promise.resolve('openai|api.openai.com')),
   recheckCadence: vi.fn(() => Promise.resolve()),
@@ -135,7 +136,7 @@ async function openModelPicker() {
 }
 
 beforeEach(() => {
-  vi.clearAllMocks()
+  vi.clearAllMocks(); mocks.last = null; mocks.lastError = null
   mocks.model = null
   mocks.coachLocal = null
   mocks.mobile = false
@@ -388,5 +389,19 @@ describe('the Coach chat', () => {
     expect(byText(/^Compare$/)).toBeFalsy()
     await mount(null, null, { community: true })
     expect(byText(/^Compare$/)).toBeTruthy()
+  })
+
+  it('posts a job error into chat even when a previous suggestion card is still pending', async () => {
+    const pending = {
+      id: 'r1', kind: 'review', summary: 's',
+      changes: [{ id: 'a', type: 'week', target: { weekday: 1 }, before: null, after: null, why: 'rest' }]
+    }
+    mocks.last = { id: 'r1', kind: 'review', outcome: 'ready' }
+    await mount(pending, { id: 'j2', kind: 'ask', state: 'running', startedAt: Date.now() })
+    mocks.job = null
+    mocks.last = { id: 'j2', kind: 'ask', outcome: 'failed', errorClass: 'provider', message: 'Provider setup error' }
+    await act(async () => { root.render(React.createElement(CoachChat)) })
+    expect(mocks.S.coach.chat.at(-1)).toMatchObject({ role: 'coach', kind: 'error', text: 'Provider setup error' })
+    expect(container.querySelector('.pcard')).toBeTruthy()
   })
 })

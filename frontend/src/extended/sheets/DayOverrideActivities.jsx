@@ -1,5 +1,5 @@
 import { t } from '../../lib/i18n.js'
-import { exCount } from '../../lib/format.js'
+import { exCount } from '../../lib/format.ts'
 import { tappable } from '../../lib/use-sheet-keyboard.js'
 import { activitiesOn, SPORT_ICON, SPORT_LABEL } from '../../lib/activities.js'
 import { recoveryOn, RECOVERY_ICON, RECOVERY_LABEL } from '../../lib/recovery-sessions.js'

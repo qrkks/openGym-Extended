@@ -1,5 +1,5 @@
 import { needsReview } from './records.js'
-import { isSideSet, isWarmupRow, syncSideAggregate } from '../../../lib/workout-model.js'
+import { isSideSet, isWarmupRow, syncSideAggregate } from '../../../lib/workout-model.ts'
 
 // Seed from the last counting work rows with progression disabled. Drop automatic
 // steps (including band climbs and shorter rests), keeping lighter prescriptions.

@@ -1,6 +1,6 @@
 import { useStatsExtension, StatsExtensionPanels } from '../components/StatsExtension.jsx'
 import { hasRehabWork } from '../plugins/rehab/activity.js'
-import { workoutDay } from '../../lib/history.js'
+import { workoutDay } from '../../lib/history.ts'
 import { isInSessionMonth } from '../../lib/session-stats-period.js'
 export { hasStrengthWork } from '../plugins/rehab/activity.js'
 

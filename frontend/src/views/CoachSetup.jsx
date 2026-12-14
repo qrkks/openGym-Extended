@@ -130,7 +130,7 @@ export default function CoachSetup() {
   // An explicitly selected compatible endpoint takes precedence over the key heuristic.
   const onKey = v => {
     const before = key
-    const other = provider === 'compatible' ? null : providerOfKey(v)
+    const other = provider === 'compatible' || meta.regionalBases ? null : providerOfKey(v)
     if (other && other !== provider && HTTP_PROVIDERS[other]) {
       pickProvider(other, cardFor(other))
       setKey(v)
@@ -256,6 +256,15 @@ export default function CoachSetup() {
         <Row icon="magnifier" iconTint="var(--teal)" title={t('Find it for me')} accessory="chevron" onClick={busy ? undefined : findLocal} />
         {found && !found.length && <div className="muted small" style={{ padding: '4px 12px 10px' }}>{t('Nothing answered. Type its address below, like http://192.168.1.20:11434.')}</div>}
         {(found || []).map(f => <Row key={f.base} icon="check" iconTint="var(--green)" title={f.kind} subtitle={f.base + ' · ' + tn('{0} model', '{0} models', f.models.length)} accessory="chevron" onClick={() => useFound(f)} />)}
+      </Section>}
+
+      {meta.regionalBases && <Section title={t('Endpoint')}>
+        <div className="row" style={{ flexWrap: 'wrap', gap: 7, padding: '8px 12px' }}>
+          {[meta.defaultBase, ...meta.regionalBases].map(url => <button key={url} type="button" className={'chip' + (url === (baseUrl || meta.defaultBase) ? ' on' : '')}
+            aria-pressed={url === (baseUrl || meta.defaultBase)} disabled={busy} onClick={() => {
+              setBaseUrl(url === meta.defaultBase ? '' : url); discoveredModels(null); setStep(-1)
+            }}>{hostOf(url)}</button>)}
+        </div>
       </Section>}
 
       {meta.baseUrl && <Section title={t('Endpoint')}

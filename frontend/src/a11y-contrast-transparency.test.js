@@ -171,8 +171,8 @@ describe('status colours as words use their ink shade (light theme, QA 1.4.5)', 
     const css = read('index.css')
     expect(home).toContain('className="tag home-day-action home-day-resume"')
     expect(rule(css, '.home-day-resume')).toContain('color:var(--orange-ink)')
-    expect(home).toContain('className="tag home-day-done"')
-    expect(rule(css, '.home-day-done')).toContain('color:var(--green-ink)')
+    expect(home).toContain('className="tag today-done-tag"')
+    expect(rule(css, '.today-row .today-done-tag')).toContain('color:var(--label)')
   })
   it('the balance check\'s verdicts use the ink colours', () => {
     const sb = src('views/StructuralBalance.jsx')

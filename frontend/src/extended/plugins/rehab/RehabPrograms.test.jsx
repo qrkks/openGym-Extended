@@ -7,7 +7,7 @@ import { useUI } from '../../../store/useUI.js'
 import { setNav } from '../../../lib/nav.js'
 import { RehabProgramsEntry } from './index.js'
 import { exConfigSheet } from '../../../sheets.jsx'
-import { EXIDX } from '../../../lib/exercises.js'
+import { EXIDX } from '../../../lib/exercises.ts'
 import { planMenuItems } from '../../adapters/plan.js'
 import { asRehabSlot, isRehabSlot } from './slots.js'
 

@@ -5,7 +5,7 @@ import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { useStore } from '../store/useStore.js'
-import { todayISO } from '../lib/format.js'
+import { todayISO } from '../lib/format.ts'
 import { presetModules } from '../lib/modules.js'
 import Home from './Home.jsx'
 

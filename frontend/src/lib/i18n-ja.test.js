@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
+import { readdirSync } from 'node:fs'
+import { resolve } from 'node:path'
+import enDesc from '../exercise-desc/en.js'
 import ja from '../locales/ja.js'
 import jaExerciseNames from '../exercise-names/ja.js'
-import { DATE_LOCALES, LANGS } from './i18n-core.js'
+import jaDesc from '../exercise-desc/ja.js'
+import jaInstr from '../instr/ja.js'
+import enInstr from '../instr/en.js'
+import { EXDB } from './exercises-data.js'
+import { DATE_LOCALES, INSTR_LANGS, LANGS } from './i18n-core.ts'
 import { matchLocale } from './default-lang.js'
 
 describe('Japanese localization', () => {
@@ -51,5 +58,25 @@ describe('Japanese localization', () => {
   it('translates common lifts using catalogue exercise IDs', () => {
     expect(jaExerciseNames['0025']).toContain('ベンチプレス')
     expect(jaExerciseNames['0031']).toContain('カール')
+  })
+
+  it('covers the upstream catalogue in Japanese and keeps English fallback for Extended additions', () => {
+    expect(INSTR_LANGS.includes('ja')).toBe(true)
+    const extended = new Set(readdirSync(resolve(import.meta.dirname, '../../../catalogue/extended/exercises')))
+    for (const ex of EXDB) {
+      if (extended.has(ex.id + '.json') && !jaExerciseNames[ex.id]) {
+        expect(ex.n?.trim()).toBeTruthy()
+        expect(enDesc[ex.id]?.trim()).toBeTruthy()
+        expect(enInstr[ex.id]?.length).toBeGreaterThan(0)
+        continue
+      }
+      expect(jaExerciseNames[ex.id]?.trim()).toBeTruthy()
+      expect(jaDesc[ex.id]?.trim()).toBeTruthy()
+      expect(Array.isArray(jaInstr[ex.id])).toBe(true)
+      expect(jaInstr[ex.id].length).toBe(enInstr[ex.id].length)
+      for (const step of jaInstr[ex.id]) {
+        expect(step.trim()).toBeTruthy()
+      }
+    }
   })
 })

@@ -1,5 +1,5 @@
 import { cleanUrl } from './media-refs.js'
-import { isCustomEx } from './exercises.js'
+import { isCustomEx } from './exercises.ts'
 
 const isDomain = (host, domain) => host === domain || host.endsWith('.' + domain)
 

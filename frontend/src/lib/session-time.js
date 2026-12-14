@@ -1,5 +1,5 @@
-import { fmtClock, fmtDate, isoOf, durPart } from './format.js'
-import { workoutDuration } from './history.js'
+import { fmtClock, fmtDate, isoOf, durPart } from './format.ts'
+import { workoutDuration } from './history.ts'
 import { readingAt, timeOf } from './weigh-ins.js'
 
 export function sessionTimestamp(value) {

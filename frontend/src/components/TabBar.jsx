@@ -1,8 +1,9 @@
 import { useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
-import { effectiveRoutineIds, effectiveRoutines } from '../lib/history.js'
-import { todayISO } from '../lib/format.js'
+import { effectiveRoutineIds, effectiveRoutines } from '../lib/history.ts'
+import { todayISO } from '../lib/format.ts'
+import { planDoneOn } from '../lib/today-done.js'
 import { dayApart, nextSessionIds } from '../lib/day-sessions.js'
 import { pendingScheduledWorkout } from '../extended/lib/scheduled-workouts.js'
 import { t } from '../lib/i18n.js'
@@ -68,7 +69,9 @@ export default function TabBar({ onStart, onStartScheduled, onPick }) {
         if (ids) { onStart(ids); return }
       // A weekday can hold several routines; start the combined session if any of them has
       // exercises, otherwise fall through to the picker.
-      } else if (effectiveRoutines(S, today).some(r => r.ex.length)) { onStart(effectiveRoutineIds(S, today)); return }
+      // Today's plan done already: ask what to train instead of starting the same routine again.
+      } else if (planDoneOn(S, todayISO())) { if (onPick) { onPick(); return } }
+      else if (effectiveRoutines(S, todayISO()).some(r => r.ex.length)) { onStart(effectiveRoutineIds(S, todayISO())); return }
       if (onPick) { onPick(); return }
     }
     nav('/workout')

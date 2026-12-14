@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from 'react'
 import { t } from '../../../lib/i18n.js'
-import { exCount, fmtDate, fmtNum, todayISO, weekStartOf } from '../../../lib/format.js'
+import { exCount, fmtDate, fmtNum, todayISO, weekStartOf } from '../../../lib/format.ts'
 import { sessionStatsRange } from '../../../lib/session-stats-period.js'
 import { Button, Row } from '../../../components/ui.jsx'
 import { workoutDetailSheet } from '../../../sheets.jsx'

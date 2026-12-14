@@ -1,5 +1,5 @@
 import { useId, useMemo, useState } from 'react'
-import { fmtDur, fmtNum, todayISO, weekStartOf } from '../../lib/format.js'
+import { fmtDur, fmtNum, todayISO, weekStartOf } from '../../lib/format.ts'
 import { t, tn } from '../../lib/i18n.js'
 import { RECOVERY_KINDS, RECOVERY_ICON, RECOVERY_LABEL } from '../../lib/recovery-sessions.js'
 import { recoveryStatistics } from '../lib/recovery-statistics.js'

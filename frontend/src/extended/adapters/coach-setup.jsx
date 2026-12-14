@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { uid } from '../../lib/format.js'
+import { uid } from '../../lib/format.ts'
 import { t } from '../../lib/i18n.js'
 import { getApiKey, setApiKey, clearApiKey } from '../../lib/coach-secrets.js'
 import { coachPresets } from '../../lib/coach-device.js'
@@ -46,7 +46,7 @@ export function useCoachPresets({
 
   const meta = HTTP_PROVIDERS[provider] || {}
   const selectedModel = model.trim()
-  const endpoint = validateBaseUrl(meta.baseUrl ? baseUrl : '')
+  const endpoint = validateBaseUrl(meta.baseUrl || meta.regionalBases ? baseUrl : '')
   const host = hostOf(endpointFor(provider, baseUrl))
   // A saved credential belongs to this provider and exact base URL, including its path.
   const reusableKeyId = endpoint.ok && draft?.provider === provider &&

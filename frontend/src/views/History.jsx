@@ -6,10 +6,10 @@ import { WorkoutRow, DayNoteRow, workoutDetailSheet, logPastWorkoutSheet } from 
 import { Button, Segmented, SelectRow } from '../components/ui.jsx'
 import Icon from '../components/Icon.jsx'
 import EmptyState from '../components/EmptyState.jsx'
-import { todayISO } from '../lib/format.js'
+import { todayISO } from '../lib/format.ts'
 import { isInSessionMonth } from '../lib/session-stats-period.js'
 import { dayNoteOf } from '../lib/day-notes.js'
-import { workoutDay } from '../lib/history.js'
+import { workoutDay } from '../lib/history.ts'
 import { reportSheet } from '../components/ReportSheet.jsx'
 import {
   extendedHistoryRows, renderHistoryExtensionRow, HistoryRecoveryAction,

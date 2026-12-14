@@ -6,7 +6,7 @@ import { afterEach, beforeEach, it, expect, vi } from 'vitest'
 import Workout from '../../../views/Workout.jsx'
 import { useStore, DEF } from '../../../store/useStore.js'
 import { useUI } from '../../../store/useUI.js'
-import { buildCompletedWorkout } from '../../../lib/finish-workout.js'
+import { buildCompletedWorkout } from '../../../lib/finish-workout.ts'
 import { buildSessionEntries } from '../../../lib/session-start.js'
 import { reports, setReport } from './records.js'
 

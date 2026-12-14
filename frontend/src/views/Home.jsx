@@ -3,11 +3,11 @@ import { lookOnStart } from '../components/WhatsNew.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
-import { effectiveRoutines, nextTrainingDay, lastBW } from '../lib/history.js'
-import { streakInfo } from '../lib/streak.js'
+import { effectiveRoutines, nextTrainingDay, lastBW, effectiveRoutineIds, dayOverridden, setsDoneActive } from '../lib/history.ts'
+import { streakInfo } from '../lib/streak.ts'
 import { StreakFlame, StreakMeta, StreakParty } from '../components/Streak.jsx'
 import { StreakRuleWelcome } from '../components/StreakRule.jsx'
-import { fmtNum, fmtDate, todayISO, weekStartOf, DAYN } from '../lib/format.js'
+import { fmtNum, fmtDate, todayISO, weekStartOf, DAYN, isoOf, weekDayOffset, DAYS } from '../lib/format.ts'
 import { t, tn, dateLocale } from '../lib/i18n.js'
 import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, starterPlanSheet, bwDeltaColor, weighInsSheet, startScheduledWorkout, plannedActivityOptionsSheet, workoutDetailSheet } from '../sheets.jsx'
 import { startOrPreview, startPickerSheet } from '../components/StartSheets.jsx'
@@ -19,7 +19,7 @@ import CardHead from '../components/CardHead.jsx'
 import QueueRow from '../components/QueueRow.jsx'
 import { homeSlots, useHomeActivityModel } from '../extended/adapters/home.js'
 import MiniBodyMap from '../components/MiniBodyMap.jsx'
-import { queueOf, queueView, weekTally, pinState } from '../lib/queue.js'
+import { queueOf, queueView, weekTally } from '../lib/queue.ts'
 import { workoutsLeft } from '../lib/week-left.js'
 import { WeeklySetsHomeLine } from '../components/WeeklySets.jsx'
 import { RecapHomeCard } from '../components/Recap.jsx'
@@ -31,6 +31,8 @@ import { workoutTimeParts } from '../lib/session-time.js'
 import { dayNoteLine, dayNoteOf } from '../lib/day-notes.js'
 import { WORKOUT_LOCATION_LABELS, workoutLocationOf } from '../lib/workout-location.js'
 import { glyphOf } from '../lib/glyphs.js'
+import { activityDays } from '../lib/activities.js'
+import { recoveryDays } from '../lib/recovery-sessions.js'
 import { weighInAt } from '../lib/bodyweight.js'
 import WeightRate from '../components/WeightRate.jsx'
 import { programmeChip } from '../lib/programmes.js'
@@ -40,6 +42,7 @@ import { DeloadCard } from '../components/DeloadCard.jsx'
 import RecoveryHint from '../components/RecoveryHint.jsx'
 import { FastingLine } from '../components/SisterApps.jsx'
 import { ChallengesCard } from '../components/Challenges.jsx'
+import { MeasurementsCard } from '../components/MeasurementsCard.jsx'
 import { isOn } from '../lib/modules.js'
 import { Arranged, CustomizeLink } from '../components/PageLayout.jsx'
 
@@ -81,7 +84,7 @@ export default function Home() {
   const routine = todayRoutines[0] || null
   const todayName = todayRoutines.map(r => r.name).join(' + ')
   // A fulfilled pin (a coach session pinned to today and since done) reads as no override.
-  const todayOvr = S.dayPlan[todayKey] !== undefined && pinState(S, S.dayPlan[todayKey], todayKey, todayKey) !== 'done'
+  const todayOvr = dayOverridden(S, todayISO(), todayISO())
   // An open editor on a saved workout (lib/session-edit.js) holds S.active too, but it is not a
   // session in progress: the row takes you back to it as an edit, the way the tab bar does.
   const editingSaved = !!S.active?.editingWorkoutId
@@ -166,7 +169,7 @@ export default function Home() {
         {selectedIsToday && (splitDay ? apartSessions.map((x, i) => {
           const name = deriveSessionName(x.routines.map(r => r.name))
           return <HomeWorkoutRow key={x.ids.join('+')} className="today-split" tour={i ? undefined : 'today'} onOpen={x.done ? () => openWorkout(x.done) : openDayMenu}
-            action={x.done ? <span className="tag home-day-done">{t('Done')}</span>
+            action={x.done ? <span className="tag today-done-tag">{t('Done')}</span>
               : <span className="row home-day-start"><MiniBodyMap routines={x.routines} body={S.body} />
                 <button type="button" className="tag acc home-day-action" aria-label={t('Start {0}', name)} onClick={() => startOrPreview(x.ids)}>{t('Start')}</button>
               </span>}>
@@ -181,7 +184,7 @@ export default function Home() {
           </HomeWorkoutRow>
         }) : doneRows ? doneRows.map((w, i) => <HomeWorkoutRow key={w.id ?? w.start} className="today-split"
           tour={i ? undefined : 'today'} onOpen={() => openWorkout(w)}
-          action={<span className="tag home-day-done">{t('Done')}</span>}>
+          action={<span className="tag today-done-tag">{t('Done')}</span>}>
           <span className="lrow-i"><Icon name="checkCircle" /></span>
           <span className="grow">
             <span className="lbl2">{t('{0} of {1}', String(i + 1), String(doneRows.length))}</span>
@@ -190,7 +193,7 @@ export default function Home() {
           </span>
         </HomeWorkoutRow>) : showRegularRow && <HomeWorkoutRow tour="today" onOpen={doneToday && !S.active ? () => openWorkout(doneToday) : openDayMenu}
           action={S.active ? <button type="button" className="tag home-day-action home-day-resume" onClick={() => nav('/workout')}>{editingSaved ? t('Edit') : t('Resume')}</button>
-            : doneToday ? <span className="tag home-day-done">{t('Done')}</span>
+            : doneToday ? <span className="tag today-done-tag">{t('Done')}</span>
             : routine ? <span className="row home-day-start"><MiniBodyMap routines={todayRoutines} body={S.body} />
               <button type="button" className="tag acc home-day-action" onClick={startToday}>{t('Start')}</button>
             </span> : <Icon name="plus" className="chev" />}>
@@ -200,10 +203,10 @@ export default function Home() {
               style={doneToday && !S.active ? { color: 'var(--green)' } : undefined} />
           </span>
           <span className="grow">
+            <span className="lbl2">{t('Today')}{todayOvr && routine && !doneToday ? ' · ' + t('rescheduled') : ''}</span>
             <span className="ttl">{S.active ? (editingSaved ? S.active.name : t('{0} (in progress)', S.active.name))
               : doneToday ? (doneToday.name ? t('{0} (done)', doneToday.name) : t('Workout done'))
-              : routine ? todayName : t(hasActivities ? 'No strength training' : 'Rest day')}
-              {todayOvr && routine && !doneToday ? ' · ' + t('rescheduled') : ''}</span>
+              : routine ? todayName : t(hasActivities ? 'No strength training' : 'Rest day')}</span>
             {!S.active && doneToday && <span className="ss">{workoutTimeParts(doneToday).join(' · ')}</span>}
             {next && !doneToday && <span className="ss">{t('Next session: {0}, {1}', t(DAYN[next.weekday]), next.routine.name)}</span>}
           </span>
@@ -243,6 +246,9 @@ export default function Home() {
         <Button size="sm" variant="ghost" className="dim" icon="swap" onClick={startPickerSheet}>
           {t('Choose a different workout')}
         </Button>
+        {rotating && todayOvr && <Button size="sm" variant="ghost" className="dim" icon="calendar" onClick={openDayMenu}>
+          {t('Change today’s plan')}
+        </Button>}
         <homeSlots.RehabAction />
       </div>}
       <SeasonDeco spot="home-hero" />
@@ -324,6 +330,8 @@ export default function Home() {
         <Button size="sm" variant="ghost" icon="target" className="bw-goal" style={{ marginTop: 6, ...(S.targetW ? { color: 'var(--gold-ink)' } : {}) }} onClick={goalSheet}>{S.targetW ? fmtNum(S.targetW) : t('Goal')}</Button>
       </>}
     </div> },
+      // The measurements you track, last reading and a small line each (components/MeasurementsCard.jsx).
+      { id: 'measurements', node: on('body') && <MeasurementsCard S={S} /> },
       { id: 'streak', node: on('motivation') ? <div className="card tap-host streak-card">
       <SeasonDeco spot="home-streak" />
       {/* in season, a Santa hat on the flame (components/Seasonal.jsx) */}

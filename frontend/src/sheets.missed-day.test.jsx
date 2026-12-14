@@ -12,13 +12,13 @@ import { dayAssignSheet, dayOverrideSheet, logPastWorkoutSheet, finishWorkout, p
 import { sportsOnWeekday } from './extended/lib/sport-plan.js'
 import { datedActivitiesOn, plannedSportsOn } from './extended/lib/dated-activity-plan.js'
 import { scheduledWorkoutOf, completedScheduledWorkout } from './extended/lib/scheduled-workouts.js'
-import { effectiveRoutineIds } from './lib/history.js'
+import { effectiveRoutineIds } from './lib/history.ts'
 import { markAllSetsDone } from './lib/backfill.js'
 import { EXDB } from './lib/exercises-data.js'
-import { fmtClock, fmtDate } from './lib/format.js'
+import { fmtClock, fmtDate } from './lib/format.ts'
 import { activitySheet } from './components/ActivitySheet.jsx'
 import { activitiesOf, activityTotals } from './lib/activities.js'
-import { mergeStates } from './lib/sync-merge.js'
+import { mergeStates } from './lib/sync-merge.ts'
 import { recoverySheet } from './components/RecoverySheet.jsx'
 
 bindUI(useUI)

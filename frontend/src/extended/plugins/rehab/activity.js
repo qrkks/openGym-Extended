@@ -1,4 +1,4 @@
-import { workoutDay } from '../../../lib/history.js'
+import { workoutDay } from '../../../lib/history.ts'
 import { isRehabSlot } from './slots.js'
 
 // The saved target, not today's routine, determines what was actually logged.

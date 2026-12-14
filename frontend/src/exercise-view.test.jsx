@@ -12,7 +12,7 @@ import { DEF, useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { setLang } from './lib/i18n.js'
 import { exerciseDetailSheet, exercisePicker } from './sheets.jsx'
-import { EXIDX } from './lib/exercises.js'
+import { EXIDX } from './lib/exercises.ts'
 import Library from './views/Library.jsx'
 import Muscles from './views/Muscles.jsx'
 

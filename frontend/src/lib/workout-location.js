@@ -1,4 +1,4 @@
-import { workoutDay } from './history.js'
+import { workoutDay } from './history.ts'
 
 export const WORKOUT_LOCATION_LABELS = {
   gym: 'Gym workout',

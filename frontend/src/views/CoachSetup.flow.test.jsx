@@ -452,6 +452,22 @@ describe('CoachSetup — saving', () => {
     expect(mocks.setCoachLocal).not.toHaveBeenCalled()
   })
 
+  it('lists and saves with the selected MiniMax endpoint', async () => {
+    await mount(); await openByok()
+    await click(chip('MiniMax API'))
+    expect(chip('api.minimax.io').getAttribute('aria-pressed')).toBe('true')
+    await click(chip('api.minimaxi.com'))
+    const key = 'sk-' + 'a'.repeat(32)
+    typeIn(field('password'), key)
+    await click(btn('Test it')); await settle()
+    expect(localModels).toHaveBeenCalledWith({ provider: 'minimax', baseUrl: 'https://api.minimaxi.com/v1' }, key)
+    await click(btn('Save and use the Coach')); await settle()
+    expect(mocks.coachLocal.mode).toBe('byok')
+    expect(mocks.coachLocal.presets.find(p => p.id === mocks.coachLocal.activePresetId)).toMatchObject({
+      provider: 'minimax', model: HTTP_PROVIDERS.minimax.defaultModel, baseUrl: 'https://api.minimaxi.com/v1'
+    })
+  })
+
   it('does not touch the secure store when the key field was left alone', async () => {
     mocks.coachLocal = { mode: 'byok', provider: 'anthropic', model: 'claude-opus-5' }
     vi.mocked(getApiKey).mockResolvedValue('sk-saved')

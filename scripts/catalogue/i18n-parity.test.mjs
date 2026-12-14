@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import * as core from '../../frontend/src/lib/i18n-core.js'
+import * as core from '../../frontend/src/lib/i18n-core.ts'
 import { validateCatalogue } from './validate.mjs'
-import { INSTR_LANGS } from '../../frontend/src/lib/i18n-core.js'
+import { INSTR_LANGS } from '../../frontend/src/lib/i18n-core.ts'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const id = '0025'

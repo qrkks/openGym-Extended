@@ -8,7 +8,7 @@ import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { useStore } from '../store/useStore.js'
-import { todayISO } from '../lib/format.js'
+import { todayISO } from '../lib/format.ts'
 import { dayOverrideSheet, plannedActivityOptionsSheet, startFlow } from '../sheets.jsx'
 import { startOrPreview, startPickerSheet } from '../components/StartSheets.jsx'
 import Home from './Home.jsx'
@@ -154,5 +154,27 @@ describe('Home — the way to the Start screen when a plan already owns today', 
     const row = host.querySelector('.today-row')
     expect(row.querySelector('.ttl').textContent).toBe('Push (in progress)')
     expect(row.querySelector('.tag').textContent).toBe('Resume')
+  })
+})
+
+// #1974: rotation mode has no week strip and the today row starts the plan, so a day changed for
+// today needs its own way back to the day sheet ("Back to weekly plan" lives there).
+describe('Home — a today override in rotation mode', () => {
+  const change = () => [...host.querySelectorAll('button')].find(b => b.textContent.includes('Change today’s plan'))
+  const rot = over => setS({ scheduleMode: 'rotation', week: {}, queue: null, rotation: null, ...over })
+
+  it('offers "Change today’s plan" and opens today’s day sheet', () => {
+    dayOverrideSheet.mockClear()
+    rot({ dayPlan: { [todayISO()]: 'r1' } }); mount()
+    act(() => { change().dispatchEvent(new MouseEvent('click', { bubbles: true })) })
+    expect(dayOverrideSheet).toHaveBeenCalledWith(todayISO())
+    expect(startFlow).not.toHaveBeenCalled()
+  })
+
+  it('stays away without an override, and in weekly mode where the strip does the job', () => {
+    rot({}); mount()
+    expect(change()).toBeFalsy()
+    setS({ scheduleMode: null, dayPlan: { [todayISO()]: 'r1' } }); mount()
+    expect(change()).toBeFalsy()
   })
 })

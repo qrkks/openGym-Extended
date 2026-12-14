@@ -1,5 +1,5 @@
 import { t } from '../lib/i18n.js'
-import { todayISO } from '../lib/format.js'
+import { todayISO } from '../lib/format.ts'
 import { sessionEndClock, sessionInputStart } from '../lib/session-time.js'
 import DateField from './DateField.jsx'
 

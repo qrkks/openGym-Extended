@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from 'react'
 import { SPORTS, SPORT_ICON, SPORT_LABEL, activitiesOf, activityName } from '../../lib/activities.js'
-import { MONTHS, fmtDate, fmtDateRange, fmtDur, fmtNum, todayISO, weekStartOf } from '../../lib/format.js'
+import { MONTHS, fmtDate, fmtDateRange, fmtDur, fmtNum, todayISO, weekStartOf } from '../../lib/format.ts'
 import { t, tn } from '../../lib/i18n.js'
 import { sportProgress, sportStatistics, sportTrend } from '../lib/sport-statistics.js'
 import { sessionClock } from '../../lib/session-time.js'

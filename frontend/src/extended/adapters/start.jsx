@@ -1,4 +1,4 @@
-import { exCount } from '../../lib/format.js'
+import { exCount } from '../../lib/format.ts'
 import { t } from '../../lib/i18n.js'
 import { Row } from '../../components/ui.jsx'
 import { pendingScheduledWorkout } from '../lib/scheduled-workouts.js'

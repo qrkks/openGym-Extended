@@ -12,7 +12,7 @@
 // Two devices that each logged one keep both, an edit keeps its later version (lib/sync-merge.js
 // mergeStampedMap, STAMPED_MAPS), and a removal is a stamped empty entry (`{ _ts }`), never a
 // deleted key, which the other device's copy would bring straight back.
-import { NOTE_MAX } from './history.js'
+import { NOTE_MAX } from './history.ts'
 import { sessionTimestamp } from './session-time.js'
 
 export const RECOVERY_KINDS = ['sauna', 'cold', 'massage', 'stretch', 'walk', 'other']

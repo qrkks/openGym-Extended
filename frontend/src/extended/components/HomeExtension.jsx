@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { t, tn } from '../../lib/i18n.js'
-import { exCount, fmtNum, weekKey } from '../../lib/format.js'
+import { exCount, fmtNum, weekKey } from '../../lib/format.ts'
 import { activitiesOf, activityName, activityTotals, SPORT_ICON, SPORT_LABEL } from '../../lib/activities.js'
 import { datedActivitiesOn, plannedSportsOn } from '../lib/dated-activity-plan.js'
 import { recoveryOn, RECOVERY_ICON, RECOVERY_LABEL } from '../../lib/recovery-sessions.js'
