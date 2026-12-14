@@ -4210,3 +4210,18 @@ describe('Start workout: other routines by folder', () => {
     expect(all.slice(0, 3)).toEqual(['Pull', 'Legs', 'Push'])
   })
 })
+
+it('switches just the current rehab exercise to the left without rewriting its plan', async () => {
+  const target = { id: '1793', mode: 'time', side: true, sec: 30, sets: 1,
+    extended: { rehab: { version: 1, exerciseId: '1793', programId: 'shoulder-conditioning' } } }
+  const sets = [{ side: 'L', sec: 28, done: true }, { side: 'R', sec: 30, done: false }]
+  await mount([exercise('1793', [], { target, sets })])
+  await click(buttonNamed('Side to log'))
+  const items = menuItemsOf(mocks.menuSheet.mock.calls.at(-1)[0])
+  expect(items.find(item => item.label === 'Right side').disabled).toBe(true)
+  await act(async () => { items.find(item => item.label === 'Left side').onClick() })
+  const entry = mocks.S.active.entries[0]
+  expect(entry.sets).toEqual([{ sec: 28, done: true }])
+  expect(entry.target.extended.rehab.limb).toBe('left')
+  expect(target.side).toBe(true)
+})

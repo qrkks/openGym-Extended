@@ -5,6 +5,40 @@ import { PainNotice, PainSheet, painMenuItems } from '../plugins/pain/PainSheet.
 import { openRehabPrograms } from '../plugins/rehab/RehabPrograms.jsx'
 import { setReport } from '../plugins/pain/records.js'
 
+import { sessionSide, changeSessionSide } from '../plugins/rehab/session-side.js'
+import { trackingLabel } from '../plugins/rehab/guide-view.js'
+
+export function trainingSideMenu(active, index, menuSheet) {
+  const entry = active.entries[index]
+  const current = sessionSide(entry)
+  if (!current || active.editingWorkoutId || active.backfill) return null
+  const blocked = () => {
+    const { work, countIn, timer } = useUI.getState()
+    return work || countIn || timer?.forIdx === index
+  }
+  const open = () => {
+    if (blocked()) return useUI.getState().toast(t('Finish the timer before changing sides.'))
+    menuSheet({
+      title: t('Side to log'),
+      subtitle: t('This exercise only, for this workout. Completed sides are kept.'),
+      items: ['left', 'right', 'both'].map(side => ({
+        label: trackingLabel(side), on: current === side,
+        disabled: current !== side && !changeSessionSide(entry, side),
+        onClick: () => {
+          if (current === side || blocked()) return
+          useStore.getState().update(s => {
+            const live = s.active?.entries[index]
+            if (s.active?.id !== active.id || live?.id !== entry.id || sessionSide(live) !== current) return
+            const changed = changeSessionSide(live, side)
+            if (changed) s.active.entries[index] = changed
+          })
+        },
+      })),
+    })
+  }
+  return { icon: 'sides', label: t('Side to log'), sub: trackingLabel(current), onClick: open }
+}
+
 function openPain(id) {
   const state = useStore.getState().S
   useUI.getState().openSheet(close => <PainSheet state={state} id={id} save={value => {

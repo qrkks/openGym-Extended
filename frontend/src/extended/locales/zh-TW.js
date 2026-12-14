@@ -1,4 +1,6 @@
 export default {
+  "Finish the timer before changing sides.": "請先結束計時，再修改側別。",
+  "This exercise only, for this workout. Completed sides are kept.": "僅修改本次訓練的這個動作，已完成的側別會保留。",
   "Left side": "左側",
   "Right side": "右側",
   "Each side separately": "左右分記",
