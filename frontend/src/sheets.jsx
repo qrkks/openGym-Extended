@@ -1,3 +1,4 @@
+import { trainingExercise, limbLabel } from './extended/adapters/training-display.js'
 import { tempoSheet } from './components/Tempo.jsx'
 import { useCircuit } from './store/useCircuit.js'
 import { CircuitResults } from './components/CircuitCard.jsx'
@@ -3091,7 +3092,7 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
           <h3 className={exerciseNameClass(ex)}>{exerciseNameFor(ex)}</h3>
           <FavButton id={ex.id} />
         </div>}
-    <Media ex={ex} notes={c.notes} />
+    <Media ex={trainingExercise(ex, c)} notes={c.notes} />
     <ExerciseTutorialButton ex={ex} />
     {/* The same tags the exercise detail sheet shows, secondaries included: choosing what goes
         into a plan is exactly when "what else does this hit" matters, and until now that was
@@ -4078,14 +4079,14 @@ function WorkoutDetail({ w, close, again }) {
     return { i, label: warm ? t('Warm-up') + ' ' + n : t('Set {0}', s.side ? Math.ceil(n / 2) : n), note: setNoteOf(s) }
   })
   const entryRow = (e, i) => {
-    const ex = EXIDX[e.id]
+    const ex = trainingExercise(EXIDX[e.id], e.target)
     // The row is not a button (card dismiss pass): the text opens the history, stretched over the row
     // (.tap-main), and the picture is its own button above it for the exercise's details.
     return <div key={i} className="row wd-ex tap-host" style={{ alignItems: 'flex-start' }}>
       {ex && <button type="button" className="wd-thumb" aria-label={nameIn(exerciseNameText(ex), t('Details'))} aria-haspopup="dialog" onClick={() => exerciseDetailSheet(ex)}><Thumb ex={ex} /></button>}
       <button type="button" className="grow item-open tap-main" aria-haspopup="dialog" onClick={() => exerciseHistorySheet(e.id)}><span className={`tt ${exerciseNameClass(ex)}`} style={{ fontWeight: 600 }}>{nameOf(e)} {w.prs && w.prs.includes(e.id) && <span className="pr"><Icon name="trophy" />PR</span>}</span>
         {/* An exercise in a unit of its own (#657) reads in it, and says which. */}
-        <span className="ss">{detailSets(e)}{exUnitTag(st, e.id)}</span>
+        <span className="ss">{limbLabel(e.target) && limbLabel(e.target) + ' · '}{detailSets(e)}{exUnitTag(st, e.id)}</span>
         {times[i] > 0 && <span className="small dim" style={{ marginTop: 3 }}>
           <Icon name="timer" style={{ fontSize: 'var(--fs-caption)', marginInlineEnd: 4, verticalAlign: '-1px' }} />{fmtDur(Math.max(times[i], 60000))}
         </span>}

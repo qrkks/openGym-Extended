@@ -31,3 +31,10 @@
 .rehab-row :is(button,input){scroll-margin-block-end:calc(160px + var(--sab))}
 .rehab-destination:disabled{opacity:.65;cursor:default}
 .rehab-variant{display:inline-flex;align-items:center;gap:4px;min-height:44px;text-align:start;color:var(--acc-ink);font-size:var(--fs-footnote)}
+
+.rehab-row.is-selected{flex-wrap:wrap}
+.rehab-options{flex:0 0 100%;min-width:0;font-size:var(--fs-footnote)}
+.rehab-options summary{cursor:pointer;color:var(--acc-ink);padding:10px 0;line-height:1.5}
+.rehab-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:12px}
+.rehab-fields label{display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+.rehab-fields :is(input,select){box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:8px;color:var(--label);background:var(--bg-el);border:1px solid var(--sep);border-radius:10px;font-size:16px}

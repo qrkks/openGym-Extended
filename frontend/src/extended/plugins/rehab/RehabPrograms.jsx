@@ -18,18 +18,20 @@ import { openExternal } from '../../../components/CustomMedia.jsx'
 import Icon from '../../../components/Icon.jsx'
 import { Thumb } from '../../../components/Media.jsx'
 import { Button } from '../../../components/ui.jsx'
+import GuideOptions from './GuideOptions.jsx'
+import { guideExercise, doseLabel } from './guide-view.js'
 import './RehabPrograms.css'
 
 const byId = new Map(CATALOGUE.map(ex => [ex.id, ex]))
 const visibleExercise = (item, S) => S.exMerged?.[item.id]?.into ? null : byId.get(item.id)
 const routineIds = routine => new Set(routine.ex.map(ex => canonicalExId(ex?.id)))
 
-function ProgramExerciseGroup({ title, items, S, selected, toggle }) {
+function ProgramExerciseGroup({ title, items, S, selected, toggle, settings, change }) {
   return <section className="rehab-group" aria-label={title}>
     <h4 className="sec">{title}</h4>
     <ol className="list" start={items[0].number}>
       {items.map(item => {
-        const ex = visibleExercise(item, S)
+        const ex = guideExercise(visibleExercise(item, S))
         const variant = item.variantId && visibleExercise({ id: item.variantId }, S)
         const name = item.name ? t(item.name) : exerciseNameFor(byId.get(item.id))
         return <li className={'item rehab-row' + (ex && selected.has(item.id) ? ' is-selected' : '')} key={item.number}>
@@ -39,12 +41,16 @@ function ProgramExerciseGroup({ title, items, S, selected, toggle }) {
               <Thumb ex={ex} />
               <span className="grow">
                 <span className={`tt ${exerciseNameClass(ex)}`}>{name}</span>
+                {!selected.has(item.id) && <span className="ss">{doseLabel({ ...item, ...settings[item.id] })}</span>}
+                {item.cue && <span className="ss">{t(item.cue)}</span>}
                 {!item.usesStick && <span className="ss capitalize">{t(ex.eq)}</span>}
               </span>
             </button>
             <label className="rehab-select">
               <input type="checkbox" aria-label={item.name ? name : exerciseNameText(ex)} checked={selected.has(ex.id)} onChange={() => toggle(ex.id)} />
             </label>
+            {selected.has(item.id) && <GuideOptions original={item} item={{ ...item, ...settings[item.id] }}
+              change={patch => change(item.id, patch)} />}
           </> : <span className="grow rehab-unavailable">
             <span className="tt">{name}</span>
             {variant
@@ -61,6 +67,8 @@ function ProgramExerciseSheet({ program, sourceName, back, close, date }) {
   const title = t(program.title)
   const S = useStore(s => s.S)
   const [selected, setSelected] = useState(() => new Set())
+  const [settings, setSettings] = useState({})
+  const change = (id, patch) => setSettings(prev => ({ ...prev, [id]: { ...prev[id], ...patch } }))
   const [choosingRoutine, setChoosingRoutine] = useState(false)
   const [scheduling, setScheduling] = useState(false)
   const [iso, setIso] = useState(date || todayISO())
@@ -94,7 +102,10 @@ function ProgramExerciseSheet({ program, sourceName, back, close, date }) {
     else next.add(id)
     return next
   })
-  const chosen = program.groups.flatMap(group => group.items).filter(item => selected.has(item.id) && visibleExercise(item, S))
+  const chosen = program.groups.flatMap(group => group.items)
+    .filter(item => selected.has(item.id) && visibleExercise(item, S))
+    .map(item => ({ ...item, ...settings[item.id] }))
+  const ready = chosen.length > 0 && chosen.every(item => item.sets && (item.mode === 'time' ? item.sec : item.reps))
 
   const start = () => {
     const { S: current, update } = useStore.getState()
@@ -170,7 +181,7 @@ function ProgramExerciseSheet({ program, sourceName, back, close, date }) {
             <Icon name="plus" className="chev" />
           </button>
         })}
-        <button type="button" className="item rehab-destination" disabled={!chosen.length} onClick={() => save()}>
+        <button type="button" className="item rehab-destination" disabled={!ready} onClick={() => save()}>
           <span className="lrow-i"><Icon name="plusCircle" /></span>
           <span className="grow"><span className="tt">{t('New routine')}</span><span className="ss">{exCount(chosen.length)}</span></span>
           <Icon name="plus" className="chev" />
@@ -178,29 +189,29 @@ function ProgramExerciseSheet({ program, sourceName, back, close, date }) {
       </div>
     </> : <>
       <div className="rehab-intro">
-        <div className="small muted">{t(program.guidance)}</div>
+        <div className="small muted">{t(program.guidance)} {t('Example settings. Select an exercise to edit its dose and side.')}</div>
         <Button variant="tinted" size="sm" onClick={() => openExternal(program.url)}>{sourceName}</Button>
       </div>
       {program.groups.map(group => <ProgramExerciseGroup key={group.title}
-        title={t(group.title)} items={group.items} S={S} selected={selected} toggle={toggle} />)}
+        title={t(group.title)} items={group.items} S={S} selected={selected} toggle={toggle} settings={settings} change={change} />)}
       <footer className="rehab-actions">
         <span className="small muted" role="status">{t('{0} selected', fmtNum(chosen.length))}</span>
         {scheduling ? <>
           <DateField compact label={t('Schedule rehab')} min={todayISO()} value={iso} onChange={setIso} />
           {occupied && <span className="small muted rehab-occupied" role="status">{t('Already scheduled: {0}', occupied.name)}</span>}
           <Button variant="ghost" type="button" onClick={() => setScheduling(false)}>{t('Cancel')}</Button>
-          <Button variant="primary" type="button" disabled={!iso || iso < todayISO() || !!occupied || !chosen.length}
+          <Button variant="primary" type="button" disabled={!iso || iso < todayISO() || !!occupied || !ready}
             onClick={schedule}>{iso ? t('Schedule for {0}', fmtDate(iso, true)) : t('Schedule rehab')}</Button>
         </> : <>
           <Button variant="primary" icon={active ? 'plus' : 'play'} type="button"
-            disabled={!chosen.length || !!active?.editingWorkoutId || !!active?.backfill} onClick={start}>
+            disabled={!ready || !!active?.editingWorkoutId || !!active?.backfill} onClick={start}>
             {active ? t('Add to current workout') : t('Start now')}
           </Button>
-          <Button variant="tinted" size="sm" type="button" ref={action} disabled={!chosen.length} onClick={e => {
+          <Button variant="tinted" size="sm" type="button" ref={action} disabled={!ready} onClick={e => {
             scroll.current = e.currentTarget.closest('.sheet')?.scrollTop || 0
             setChoosingRoutine(true)
           }}>{t('Add to my plan')}</Button>
-          <Button variant="tinted" size="sm" type="button" disabled={!chosen.length} onClick={() => setScheduling(true)}>
+          <Button variant="tinted" size="sm" type="button" disabled={!ready} onClick={() => setScheduling(true)}>
             {t('Schedule rehab')}
           </Button>
         </>}

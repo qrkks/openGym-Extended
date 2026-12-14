@@ -15,6 +15,11 @@ import { EXIDX } from '../../../lib/exercises.ts'
 import { planMenuItems } from '../../adapters/plan.js'
 import { asRehabSlot, isRehabSlot } from './slots.js'
 
+import { REHAB_SOURCES } from './rehab-programs.js'
+import { selectedSlots } from './selection.js'
+import { scheduledEntries } from '../../lib/workout-start.js'
+import { trainingExercise, limbLabel, holdInterval } from './guide-view.js'
+
 const navigate = vi.fn()
 let host, root
 const button = name => [...host.querySelectorAll('button')].find(el => el.textContent.trim() === name)
@@ -130,8 +135,8 @@ describe('one-off rehab from a guide', () => {
 describe('AAOS rehab programs', () => {
   it.each([
     ['Spine', 11, '90021', 5, 'reps', false],
-    ['Hip', 9, '90025', 4, 'time', true],
-    ['Knee', 12, '90031', 12, 'reps', true],
+    ['Hip', 9, '90025', 4, 'reps', true],
+    ['Knee', 12, '90031', 12, 'reps', false],
   ])('lists and saves the complete %s guide in source order', (region, count, id, number, mode, side) => {
     openHub([])
     expect([...host.querySelectorAll('h5')].map(h => h.textContent))
@@ -192,9 +197,9 @@ describe('AAOS rehab programs', () => {
     const [routine] = useStore.getState().S.routines
     expect(routine.ex).toMatchObject([
       { id: '1793', mode: 'time', side: true, prog: 'off' },
-      { id: '8363', mode: 'reps', side: true, reps: 20, prog: 'off' },
-      { id: '90003', mode: 'time', side: false, prog: 'off' },
-      { id: '90011', mode: 'reps', side: true, prog: 'off' },
+      { id: '8363', mode: 'reps', side: false, reps: 8, prog: 'off' },
+      { id: '90003', mode: 'reps', repHold: 10, side: false, prog: 'off' },
+      { id: '90011', mode: 'reps', side: false, prog: 'off' },
     ])
     expect(routine.ex).toHaveLength(4)
     expect(routine.ex.every(cfg => isRehabSlot(cfg))).toBe(true)
@@ -252,8 +257,8 @@ describe('AAOS rehab programs', () => {
     expect(routine.ex).toHaveLength(4)
     expect(routine.ex.slice(0, 2)).toEqual([pendulum, internalRotation])
     expect(routine.ex.slice(2)).toMatchObject([
-      { id: '90016', side: false, mode: 'reps', reps: 10, prog: 'off' },
-      { id: '10126', side: true, mode: 'reps', prog: 'off' },
+      { id: '90016', side: false, mode: 'reps', reps: 5, repHold: 5, prog: 'off' },
+      { id: '10126', side: false, mode: 'reps', repHold: 5, prog: 'off' },
     ])
     expect(navigate).toHaveBeenCalledWith('/plan/r/shared-routine')
   })
@@ -302,4 +307,65 @@ describe('rehabilitation in an existing plan', () => {
     expect(isRehabSlot(saved)).toBe(true)
     expect(edit(saved, true).extended).toBeUndefined()
   })
+})
+
+it('keeps guide doses and side rules when building every AAOS session', () => {
+  const state = structuredClone(DEF)
+  let count = 0
+  for (const program of REHAB_SOURCES[0].regions.flatMap(r => r.programs)) {
+    const items = program.groups.flatMap(g => g.items)
+    const ex = selectedSlots(items, program.id, state)
+    const entries = scheduledEntries(state, { ex })
+    expect(entries).toHaveLength(items.length)
+    entries.forEach(({ target, sets, noProg }, i) => {
+      const item = items[i]
+      const both = item.tracking === 'both'
+      expect(noProg).toBe(true)
+      expect(target).toMatchObject({ id: item.id, mode: item.mode, side: both, sets: item.sets })
+      expect(holdInterval(target)).toBe(item.holdBack)
+      expect(target.repHold || 0).toBe(item.repHold || 0)
+      if (item.mode === 'time') expect(target.sec).toBe(item.sec)
+      else expect(target.reps).toBe(item.reps * (both ? 2 : 1))
+      expect(sets).toHaveLength(item.sets * (both && item.mode === 'time' ? 2 : 1))
+      sets.forEach((row, index) => {
+        if (item.mode === 'time') {
+          expect(row.sec).toBe(item.sec)
+          expect(row.side).toBe(both ? (index % 2 ? 'R' : 'L') : undefined)
+        } else if (both) {
+          expect(row.sides.L.r).toBe(item.reps)
+          expect(row.sides.R.r).toBe(item.reps)
+        } else {
+          expect(row.sides).toBeUndefined()
+          expect(row.r).toBe(item.reps)
+        }
+      })
+      count++
+    })
+  }
+  expect(count).toBe(64)
+})
+
+it('keeps an edited hold and a named side through completion, with rehab-only stills', () => {
+  openTopic([])
+  act(() => useStore.getState().update(s => { s.weighIn = false }))
+  click(checkbox(6))
+  const side = host.querySelector('.rehab-options select')
+  act(() => {
+    side.value = 'left'
+    side.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  const hold = [...host.querySelectorAll('.rehab-options input')].at(-1)
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(hold, '7')
+    hold.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  click(button('Start now'))
+  const logged = structuredClone(useStore.getState().S.active)
+  logged.entries = markAllSetsDone(logged.entries)
+  const { target } = buildCompletedWorkout(logged).entries[0]
+  expect(target).toMatchObject({ repHold: 7, side: false })
+  expect(limbLabel(target)).toBe('Left side')
+  const ex = EXIDX['0988']
+  expect(trainingExercise(ex, target).img).toBe('rehab-0988.webp')
+  expect(trainingExercise(ex, { id: ex.id })).toBe(ex)
 })

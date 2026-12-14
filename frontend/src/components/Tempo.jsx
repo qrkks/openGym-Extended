@@ -65,12 +65,12 @@ export function tempoGuideSheet({ tempo, reps, name, onTick }) {
 }
 
 /** The same guide for a set whose every rep is held `hold` seconds (lib/rep-hold.ts). */
-export function repHoldGuideSheet({ hold, reps, name, onTick }) {
-  useUI.getState().openSheet(close => <TempoGuide hold={hold} reps={reps} name={name} close={close}
+export function repHoldGuideSheet({ back, hold, reps, name, onTick }) {
+  useUI.getState().openSheet(close => <TempoGuide back={back} hold={hold} reps={reps} name={name} close={close}
     onTick={onTick ? () => { close(); onTick() } : null} />)
 }
 
-export function TempoGuide({ tempo, hold = 0, reps: planned, name, close, onTick }) {
+export function TempoGuide({ tempo, back, hold = 0, reps: planned, name, close, onTick }) {
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
   const soundOn = S.tempoSound !== false
@@ -80,7 +80,7 @@ export function TempoGuide({ tempo, hold = 0, reps: planned, name, close, onTick
   const [now, setNow] = useState(Date.now())
   const timers = useRef([])
   const silence = useRef(() => {})
-  const steps = hold > 0 ? repHoldSteps(hold, reps) : tempoSteps(tempo, reps)
+  const steps = hold > 0 ? repHoldSteps(hold, reps, back) : tempoSteps(tempo, reps)
   const clear = () => { for (const id of timers.current) clearTimeout(id); timers.current = []; silence.current(); silence.current = () => {} }
   useEffect(() => clear, [])
   useEffect(() => {

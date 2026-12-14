@@ -4,10 +4,16 @@ import { scheduledWorkoutOf, withScheduledWorkout } from '../../lib/scheduled-wo
 import { asRehabSlot } from './slots.js'
 
 export function selectedSlots(items, programId, state) {
-  return items.filter(item => !state.exMerged?.[item.id]?.into).map(({ id, mode, side = true }) => {
+  return items.filter(item => !state.exMerged?.[item.id]?.into).map(item => {
+    const { id, mode, sets, reps, sec, tracking, repHold, restSec } = item
     const cfg = pickedExerciseConfig(id, mode, state)
-    const reps = side && mode === 'reps' && !cfg.side ? { reps: cfg.reps * 2 } : {}
-    return asRehabSlot({ id, ...cfg, ...reps, side }, programId)
+    const side = tracking === 'both'
+    const dose = mode === 'time' ? { sec } : { reps: reps * (side ? 2 : 1) }
+    const slot = asRehabSlot({ ...cfg, id, mode, sets, side, ...dose,
+      ...(repHold ? { repHold } : {}), ...(restSec ? { restSec } : {}) }, programId)
+    if (tracking === 'left' || tracking === 'right') slot.extended.rehab.limb = tracking
+    if (item.holdBack && repHold) slot.extended.rehab.holdBack = item.holdBack
+    return slot
   })
 }
 

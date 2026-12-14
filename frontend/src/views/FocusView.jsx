@@ -1,3 +1,4 @@
+import { trainingExercise, limbLabel, holdInterval } from '../extended/adapters/training-display.js'
 import { TempoTag, tempoGuideSheet, RepHoldTag, repHoldGuideSheet } from '../components/Tempo.jsx'
 import { repHoldOf } from '../lib/rep-hold.ts'
 import { tempoOf, guideReps } from '../lib/tempo.js'
@@ -142,7 +143,7 @@ export default function FocusView({
   const S = exView(sessionGymView(live), live.active.entries[entryIdx]?.id)
   const speedUnit = speedUnitOf(S)
   const entry = S.active.entries[entryIdx]
-  const ex = exOr(entry.id)
+  const ex = trainingExercise(exOr(entry.id), entry.target)
   const last = lastEntryFor(S, entry.id)
   const pinnedNote = pinnedNoteFor(S, entry.id)
   const guidance = progressionGuidance(entry.plan)
@@ -331,7 +332,7 @@ export default function FocusView({
         </div>
       </div>}
       <header className="focus-card-header">
-        <h2 className={exerciseNameClass(ex)}>{exerciseNameFor(ex)}</h2>
+        <h2 className={exerciseNameClass(ex)}>{exerciseNameFor(ex)}{limbLabel(entry.target) && ' · ' + limbLabel(entry.target)}</h2>
         <button className="iconbtn" aria-label={t('Details')} onClick={() => exerciseDetailSheet(ex)}><Icon name="info" /></button>
         {set && isWarmupRow(set) && <Glyph icon="flame" emoji="🔥" className="focus-warmup" label={t('Warm-up')} />}
         {set && isFailureSet(set) && <span className="focus-failure" role="img" aria-label={t('Taken to failure')}>{t('F')}</span>}
@@ -343,7 +344,7 @@ export default function FocusView({
           {mode === 'cardio' && <span className="tag acc">{t('Cardio')}</span>}
           {set && isSideSet(set) && <span className="tag acc">{t('Per side')}</span>}
           {mode === 'reps' && <TempoTag tempo={tempoOf(entry.target, set)} onClick={() => tempoGuideSheet({ tempo: tempoOf(entry.target, set), reps: guideReps(set, entry.target), name: exerciseNameText(ex) })} />}
-          {mode === 'reps' && <RepHoldTag hold={repHoldOf(entry.target, set)} onClick={() => repHoldGuideSheet({ hold: repHoldOf(entry.target, set), reps: guideReps(set, entry.target), name: exerciseNameText(ex) })} />}
+          {mode === 'reps' && <RepHoldTag hold={repHoldOf(entry.target, set)} onClick={() => repHoldGuideSheet({ back: holdInterval(entry.target), hold: repHoldOf(entry.target, set), reps: guideReps(set, entry.target), name: exerciseNameText(ex) })} />}
           {(ex.tg || ex.bp) && <span className="tag">{capFirst(t(ex.tg || ex.bp))}</span>}
           {ex.eq && <span className="tag">{capFirst(t(ex.eq))}</span>}
           <ExerciseTutorialButton ex={ex} />

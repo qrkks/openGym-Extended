@@ -1,3 +1,4 @@
+import { trainingExercise, limbLabel, holdInterval } from '../extended/adapters/training-display.js'
 import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { groupRoutines, folderOpen, setFolderOpen } from '../lib/routine-folders.js'
 import { isFavRoutine } from '../lib/routine-favs.js'
@@ -344,7 +345,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
     const delta = (Number(v) || 0) - (clustersOf(row)[ci]?.r || 0)
     return { ...setClusterAt(row, ci, { r: v }), r: Math.max(0, (row.r || 0) + delta) }
   })
-  const ex = exOr(entry.id)
+  const ex = trainingExercise(exOr(entry.id), entry.target)
   // The compact layout gets the small still too (Discord 11-02), unless animations are off: a
   // glance at which machine it is, with How to do it a tap away.
   const thumb = (dense ? S.gifSize !== 'off' : S.gifSize === 'mini') && hasWorkoutMedia(ex)
@@ -472,7 +473,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
   const holdNow = mode === 'reps' && tempoIdx >= 0 ? repHoldOf(entry.target, entry.sets[tempoIdx]) : 0
   const openHoldGuide = () => {
     const row = entry.sets[tempoIdx]
-    repHoldGuideSheet({ hold: holdNow, reps: guideReps(row, entry.target), name: exerciseNameText(ex),
+    repHoldGuideSheet({ back: holdInterval(entry.target), hold: holdNow, reps: guideReps(row, entry.target), name: exerciseNameText(ex),
       onTick: !editing && row && !row.done && !isSideSet(row) ? () => onToggle(tempoIdx) : null })
   }
   const bw = !cardio && isBw(cfg)
@@ -996,7 +997,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
     <div className="row between exhd" style={{ marginBottom: 8 }}>
       {thumb && <WorkoutThumb ex={ex} dense={dense} sayAs={exSay} onExpand={dense ? () => exerciseDetailSheet(ex) : () => update(s => { s.gifSize = 'full' })} />}
       <div className="workout-exercise-heading">
-        <div style={{ fontSize: (compact || dense) ? 'var(--fs-body)' : 'var(--fs-title3)', fontWeight: 600, letterSpacing: '-.02em', lineHeight: 1.2 }} className={exerciseNameClass(ex)}>{exerciseNameFor(ex)}</div>
+        <div style={{ fontSize: (compact || dense) ? 'var(--fs-body)' : 'var(--fs-title3)', fontWeight: 600, letterSpacing: '-.02em', lineHeight: 1.2 }} className={exerciseNameClass(ex)}>{exerciseNameFor(ex)}{limbLabel(entry.target) && ' · ' + limbLabel(entry.target)}</div>
         <ExerciseTutorialButton ex={ex} />
       </div>
       <div className="row" style={{ gap: 2, flex: 'none' }}>
