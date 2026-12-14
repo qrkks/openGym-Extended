@@ -1,6 +1,7 @@
 apply plugin: 'com.android.application'
 
 def extendedRevision = providers.gradleProperty('extendedRevision').orElse('0').get().toInteger()
+def extendedPatch = providers.gradleProperty('extendedPatch').orElse(extendedRevision.toString()).get().toInteger()
 
 android {
     namespace = "ch.duartesantos.opengym"
@@ -96,7 +97,7 @@ android {
             dimension = "channel"
             applicationId "io.github.qrkks.opengym"
             versionCode 1000000 + extendedRevision
-            versionNameSuffix ".${extendedRevision}"
+            versionNameSuffix ".${extendedPatch}"
             buildConfigField "String", "CHANNEL", '"extended"'
             buildConfigField "boolean", "BACKGROUND_LOCATION", "true"
         }

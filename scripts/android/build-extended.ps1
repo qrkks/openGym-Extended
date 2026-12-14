@@ -6,7 +6,9 @@ param(
 
     [string]$SigningDirectory,
     [string]$KeyAlias = 'opengym-personal',
-    [switch]$Unsigned
+    [switch]$Unsigned,
+    [ValidateRange(1, 2099000000)]
+    [int]$Patch = $Revision
 )
 
 $ErrorActionPreference = 'Stop'
@@ -38,14 +40,14 @@ if (-not (Test-Path -LiteralPath $aapt)) {
 }
 
 $baseVersion = (Get-Content -LiteralPath (Join-Path $frontend 'package.json') -Raw | ConvertFrom-Json).version
-$version = "$baseVersion.$Revision"
+$version = "$baseVersion.$Patch"
 $versionCode = 1000000 + $Revision
 $packageDir = Join-Path $android 'app\build\outputs\apk\extended\release'
 $unsignedApk = Join-Path $packageDir 'app-extended-release-unsigned.apk'
 $expectedPackage = "package: name='io.github.qrkks.opengym' versionCode='$versionCode' versionName='$version'"
 
 $originalEnvironment = @{}
-foreach ($name in 'Path', 'JAVA_HOME', 'ANDROID_HOME', 'ANDROID_SDK_ROOT', 'VITE_MOBILE', 'VITE_EXTENDED_ANDROID', 'APP_EXTENDED_REVISION', 'OPENGYM_LOCAL_SIGN_PASS') {
+foreach ($name in 'Path', 'JAVA_HOME', 'ANDROID_HOME', 'ANDROID_SDK_ROOT', 'VITE_MOBILE', 'VITE_EXTENDED_ANDROID', 'APP_EXTENDED_REVISION', 'APP_EXTENDED_PATCH', 'OPENGYM_LOCAL_SIGN_PASS') {
     $originalEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
 }
 
@@ -81,6 +83,7 @@ try {
     $env:VITE_MOBILE = '1'
     $env:VITE_EXTENDED_ANDROID = '1'
     $env:APP_EXTENDED_REVISION = [string]$Revision
+    $env:APP_EXTENDED_PATCH = [string]$Patch
 
     $gradleState = Join-Path $android '.gradle'
     New-Item -ItemType Directory -Path $gradleState -Force | Out-Null
@@ -90,7 +93,7 @@ try {
         throw 'Could not lock the Android build directory. Check for another local Extended build running in this checkout.'
     }
 
-    Write-Host "Building openGym Extended $version"
+    Write-Host "Building openGym Extended $version (versionCode $versionCode)"
     Push-Location -LiteralPath $frontend
     try {
         if (-not (Test-Path -LiteralPath 'node_modules\.bin\vite.cmd') -or -not (Test-Path -LiteralPath 'node_modules\.bin\cap.cmd')) {
@@ -105,7 +108,7 @@ try {
 
     Push-Location -LiteralPath $android
     try {
-        Invoke-BuildTool (Join-Path $android 'gradlew.bat') @('--console=plain', "-PextendedRevision=$Revision", 'assembleExtendedRelease')
+        Invoke-BuildTool (Join-Path $android 'gradlew.bat') @('--console=plain', "-PextendedRevision=$Revision", "-PextendedPatch=$Patch", 'assembleExtendedRelease')
     } finally {
         Pop-Location
     }

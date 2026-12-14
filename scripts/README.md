@@ -34,8 +34,14 @@ Frontend-only helpers (locale checks, bundle size, the service worker stamp) liv
 From the repository root, run the following PowerShell command with the revision you want to build.
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\android\build-extended.ps1 -Revision 8
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\android\build-extended.ps1 -Revision 12 -Patch 1
 ```
+
+Keep `-Revision` increasing across upstream releases. Android uses `1000000 + Revision` as
+the version code. Set `-Patch` to the public suffix for the current upstream version.
+For example, upstream 1.4.7 with these arguments produces 1.4.7.1 (code 1000012).
+The Android Extended workflow accepts the same inputs as `revision` and `patch`.
+Omitting the patch uses the revision as the suffix for compatibility.
 
 Use Node.js, JDK 21, Android SDK Platform 36, and Build Tools 35.0.0 and 36.0.0.
 The script builds the frontend and exercise media, syncs Android, then builds, signs, and verifies

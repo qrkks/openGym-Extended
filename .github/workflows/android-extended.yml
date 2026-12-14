@@ -4,7 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       revision:
-        description: 'Extended revision (for example, 9). Leave blank to use the run number.'
+        description: 'Internal revision (e.g. 12). Defaults to 7 plus the workflow run number.'
+        type: string
+        required: false
+      patch:
+        description: 'Public version suffix (e.g. 1 for 1.4.7.1). Defaults to the internal revision.'
         type: string
         required: false
       draft_release:
@@ -49,6 +53,7 @@ jobs:
         id: version
         working-directory: frontend
         env:
+          REQUESTED_PATCH: ${{ inputs.patch }}
           REQUESTED_REVISION: ${{ inputs.revision }}
         run: |
           base=$(node -p 'require("./package.json").version')
@@ -63,7 +68,13 @@ jobs:
           else
             revision=$((7 + GITHUB_RUN_NUMBER))
           fi
-          echo "value=$base.$revision" >> "$GITHUB_OUTPUT"
+          patch=${REQUESTED_PATCH:-$revision}
+          if [[ ! "$patch" =~ ^[1-9][0-9]{0,5}$ ]]; then
+            echo "::error::Extended patch must be a whole number from 1 to 999999."
+            exit 1
+          fi
+          echo "patch=$patch" >> "$GITHUB_OUTPUT"
+          echo "value=$base.$patch" >> "$GITHUB_OUTPUT"
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
       - name: Install frontend dependencies and run tests
         working-directory: frontend
@@ -73,14 +84,16 @@ jobs:
       - name: Build and check the mobile bundle with bundled exercise media
         working-directory: frontend
         env:
+          APP_EXTENDED_PATCH: ${{ steps.version.outputs.patch }}
           APP_EXTENDED_REVISION: ${{ steps.version.outputs.revision }}
           VITE_EXTENDED_ANDROID: '1'
         run: npm run build:mobile
       - name: Build the Android release APK
         working-directory: frontend/android
         env:
+          APP_EXTENDED_PATCH: ${{ steps.version.outputs.patch }}
           APP_EXTENDED_REVISION: ${{ steps.version.outputs.revision }}
-        run: ./gradlew --no-daemon -PextendedRevision="$APP_EXTENDED_REVISION" testExtendedDebugUnitTest assembleExtendedRelease
+        run: ./gradlew --no-daemon -PextendedRevision="$APP_EXTENDED_REVISION" -PextendedPatch="$APP_EXTENDED_PATCH" testExtendedDebugUnitTest assembleExtendedRelease
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: extended-unsigned

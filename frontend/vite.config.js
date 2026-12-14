@@ -108,8 +108,8 @@ const flavor = {
 // answer from inside the app. Unset (the ordinary case, and every upstream build) it changes
 // nothing: the string is exactly package.json's version.
 const pkgVersion = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version
-const extendedRevision = process.env.APP_EXTENDED_REVISION
-const buildVersion = extendedRevision ? `${pkgVersion}.${extendedRevision}` : pkgVersion
+const extendedPatch = process.env.APP_EXTENDED_PATCH || process.env.APP_EXTENDED_REVISION
+const buildVersion = extendedPatch ? `${pkgVersion}.${extendedPatch}` : pkgVersion
 const appVersion = process.env.APP_BUILD ? `${buildVersion}+${process.env.APP_BUILD}` : buildVersion
 
 export default defineConfig({
