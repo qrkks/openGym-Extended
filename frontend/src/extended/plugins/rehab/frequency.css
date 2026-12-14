@@ -1,0 +1,8 @@
+.rehab-frequency{display:grid;gap:3px;margin-block:5px;font-size:var(--fs-footnote);font-weight:400;color:var(--label-2);line-height:1.4;text-align:start;white-space:normal}
+.rehab-frequency .rehab-reached{color:var(--acc-ink);font-weight:600}
+.rehab-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;max-width:320px;margin-block:3px}
+.rehab-week>span{text-align:center;padding:4px 0;border-radius:6px;background:var(--surface-2);font-size:var(--fs-caption)}
+.rehab-week .practiced{background:var(--acc-ink);color:var(--bg)}
+.rehab-week [aria-current]{outline:1px solid var(--acc-ink);outline-offset:1px}
+.rehab-weekly-stats summary{padding:12px 0;cursor:pointer;font-weight:600}
+.rehab-weekly-entry{border-top:1px solid var(--sep);padding:10px 0}

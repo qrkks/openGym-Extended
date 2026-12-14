@@ -1,4 +1,5 @@
-import { rehabGuidesFor } from '../plugins/rehab/rehab-programs.js'
+import Frequency from '../plugins/rehab/Frequency.jsx'
+import { currentPractice, guideForSlot } from '../plugins/rehab/frequency.js'
 import { isRehabSlot } from '../plugins/rehab/slots.js'
 import { useStore } from '../../store/useStore.js'
 import { useUI } from '../../store/useUI.js'
@@ -60,11 +61,13 @@ export const workoutMenuItems = active => [
 export const TrainingNotice = props => <PainNotice {...props} open={openPain} />
 
 export function ExerciseSource({ entry }) {
+  const state = useStore(s => s.S)
   if (!isRehabSlot(entry.target, entry.id)) return null
-  const guides = rehabGuidesFor(entry.id)
-  const guide = guides.find(g => g.programId === entry.target.extended.rehab.programId)
-    || (guides.length === 1 ? guides[0] : null)
+  const guide = guideForSlot({ ...entry.target, id: entry.id })
   if (!guide) return null
-  return <a className="chip nocap" href={guide.url} target="_blank" rel="noopener noreferrer"
+  return <><a className="chip nocap" href={guide.url} target="_blank" rel="noopener noreferrer"
     title={guide.heading} aria-label={'AAOS · ' + guide.heading}>AAOS ↗</a>
+    <Frequency week={currentPractice(state)} programId={guide.programId}
+      item={guide.item} goal={entry.target.extended.rehab.goal} calendar />
+  </>
 }

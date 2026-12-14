@@ -18,6 +18,8 @@ import { openExternal } from '../../../components/CustomMedia.jsx'
 import Icon from '../../../components/Icon.jsx'
 import { Thumb } from '../../../components/Media.jsx'
 import { Button } from '../../../components/ui.jsx'
+import Frequency from './Frequency.jsx'
+import { currentPractice } from './frequency.js'
 import GuideOptions from './GuideOptions.jsx'
 import { guideExercise, doseLabel } from './guide-view.js'
 import './RehabPrograms.css'
@@ -26,7 +28,7 @@ const byId = new Map(CATALOGUE.map(ex => [ex.id, ex]))
 const visibleExercise = (item, S) => S.exMerged?.[item.id]?.into ? null : byId.get(item.id)
 const routineIds = routine => new Set(routine.ex.map(ex => canonicalExId(ex?.id)))
 
-function ProgramExerciseGroup({ title, items, S, selected, toggle, settings, change }) {
+function ProgramExerciseGroup({ programId, title, items, S, selected, toggle, settings, change }) {
   return <section className="rehab-group" aria-label={title}>
     <h4 className="sec">{title}</h4>
     <ol className="list" start={items[0].number}>
@@ -42,6 +44,7 @@ function ProgramExerciseGroup({ title, items, S, selected, toggle, settings, cha
               <span className="grow">
                 <span className={`tt ${exerciseNameClass(ex)}`}>{name}</span>
                 {!selected.has(item.id) && <span className="ss">{doseLabel({ ...item, ...settings[item.id] })}</span>}
+                <Frequency week={currentPractice(S)} programId={programId} item={item} goal={settings[item.id]?.goal} />
                 {item.cue && <span className="ss">{t(item.cue)}</span>}
                 {!item.usesStick && <span className="ss capitalize">{t(ex.eq)}</span>}
               </span>
@@ -192,7 +195,7 @@ function ProgramExerciseSheet({ program, sourceName, back, close, date }) {
         <div className="small muted">{t(program.guidance)} {t('Example settings. Select an exercise to edit its dose and side.')}</div>
         <Button variant="tinted" size="sm" onClick={() => openExternal(program.url)}>{sourceName}</Button>
       </div>
-      {program.groups.map(group => <ProgramExerciseGroup key={group.title}
+      {program.groups.map(group => <ProgramExerciseGroup programId={program.id} key={group.title}
         title={t(group.title)} items={group.items} S={S} selected={selected} toggle={toggle} settings={settings} change={change} />)}
       <footer className="rehab-actions">
         <span className="small muted" role="status">{t('{0} selected', fmtNum(chosen.length))}</span>

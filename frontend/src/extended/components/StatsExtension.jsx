@@ -20,7 +20,7 @@ export function StatsExtensionPanels({ state, recoverySessions, monthDetail }) {
       initialPeriod={monthDetail['sport-statistics'] ? 'month' : 'all'} />
     <RecoveryStatistics key={'recovery-' + (monthDetail['recovery-statistics'] || 0)} sessions={recoverySessions} weekStart={state.weekStart}
       initialPeriod={monthDetail['recovery-statistics'] ? 'month' : 'all'} />
-    <RehabStatistics key={'rehab-' + (monthDetail['rehab-statistics'] || 0)} workouts={state.workouts} weekStart={state.weekStart}
+    <RehabStatistics routines={state.routines} key={'rehab-' + (monthDetail['rehab-statistics'] || 0)} workouts={state.workouts} weekStart={state.weekStart}
       initialPeriod={monthDetail['rehab-statistics'] ? 'month' : 'all'} />
   </>
 }

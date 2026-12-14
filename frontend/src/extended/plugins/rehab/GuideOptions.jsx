@@ -16,6 +16,12 @@ export default function GuideOptions({ item, original, change }) {
           {['single', 'left', 'right', 'both'].map(key => <option key={key} value={key}>{trackingLabel(key)}</option>)}
         </select>
       </label>}
+      <label>{item.daily ? t('Sessions per day') : t('Days per week')}
+        <select value={item.goal || ''} onChange={e => change({ goal: Number(e.target.value) })}>
+          <option value="">AAOS</option>
+          {Array.from({ length: item.daily ? 12 : 7 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+        </select>
+      </label>
       {field('sets', t('Sets'), 1, 50)}
       {timed ? field('sec', t('Seconds'), 1, 600)
         : field('reps', item.tracking === 'both' ? t('Reps per side') : t('Reps'), 1, 50)}

@@ -61,6 +61,8 @@ describe('one-off rehab from a guide', () => {
     openTopic([])
     act(() => useStore.getState().update(s => { s.weighIn = false }))
     expect(button('Start now').disabled).toBe(true)
+    expect(host.querySelector('.rehab-frequency').textContent).toContain('AAOS: 5–6 days/week')
+    expect(host.querySelector('.rehab-frequency').textContent).toContain('This week: 0 days')
     click(checkbox(7))
     click(checkbox(2))
   }

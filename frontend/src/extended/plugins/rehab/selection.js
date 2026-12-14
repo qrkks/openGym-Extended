@@ -12,6 +12,7 @@ export function selectedSlots(items, programId, state) {
     const slot = asRehabSlot({ ...cfg, id, mode, sets, side, ...dose,
       ...(repHold ? { repHold } : {}), ...(restSec ? { restSec } : {}) }, programId)
     if (tracking === 'left' || tracking === 'right') slot.extended.rehab.limb = tracking
+    if (item.goal) slot.extended.rehab.goal = item.goal
     if (item.holdBack && repHold) slot.extended.rehab.holdBack = item.holdBack
     return slot
   })
