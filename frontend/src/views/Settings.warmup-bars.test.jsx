@@ -72,6 +72,36 @@ const mount = page => act(() => root.render(<Settings page={page} />))
 const row = title => [...host.querySelectorAll('.lrow')].find(r => r.querySelector('.lrow-t')?.textContent === title)
 const pick = label => act(() => mocks.menu.items.find(i => i.label === label).onClick())
 
+describe('Settings gym equipment list', () => {
+  it('copies only the chosen gym and uses the active inventory for older profiles', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } })
+    try {
+      Object.assign(mocks.S, {
+        activeEquipId: 'a', dumbbells: { kg: { weights: [12] } },
+        equipProfiles: [
+          { id: 'a', name: 'Home', equipment: ['dumbbell'] },
+          { id: 'b', name: 'Club', equipment: ['sled machine'], machines: ['leg-press'], kit: ['Rings'],
+            stackWeights: { custom: { weights: [15, 30], unit: 'lb' } } },
+        ],
+      })
+      mount('equipment')
+      const copy = name => host.querySelector('button[aria-label="Copy equipment list for ' + name + '"]').click()
+      await act(async () => copy('Club'))
+      const list = writeText.mock.calls[0][0]
+      expect(list).toContain('Gym equipment: Club')
+      expect(list).toContain('Leg press')
+      expect(list).toContain('Rings')
+      expect(list).toContain('15, 30 lb')
+      expect(list).not.toContain('12 kg')
+      await act(async () => copy('Home'))
+      expect(writeText.mock.calls[1][0]).toContain('12 kg')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+})
+
 // Discord (seals187): one warm-up rest for every exercise without its own.
 describe('Settings: rest between warm-ups', () => {
   it('an older profile reads like the work sets and stores nothing', () => {
