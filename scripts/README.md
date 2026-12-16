@@ -64,7 +64,7 @@ The installer uses `adb install -r` to keep app data and never uninstalls or for
 Add `-WhatIf` to the standalone installer to check the selected APK and device without installing.
 
 Run under the Windows account that saved `password.dpapi`. By default the release keystore and
-password file are in the sibling directory `OpenGym-android-signing`. Use `-SigningDirectory`
+password file are in `../android/signing` relative to the repository root, falling back to `<repo>-android-signing`. Use `-SigningDirectory`
 for another location or `-KeyAlias` if the keystore basename and key alias differ from
 `opengym-personal`. Pass `-Unsigned` to build without the release key. To update an existing
 installation, use a revision at least as high as the installed build's revision.

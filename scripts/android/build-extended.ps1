@@ -61,7 +61,10 @@ $aligned = $null
 $candidate = $null
 try {
     if (-not $Unsigned) {
-        if (-not $SigningDirectory) { $SigningDirectory = "$repo-android-signing" }
+        if (-not $SigningDirectory) {
+            $SigningDirectory = Join-Path (Split-Path -Parent $repo) 'android\signing'
+            if (-not (Test-Path -LiteralPath $SigningDirectory)) { $SigningDirectory = "$repo-android-signing" }
+        }
         $keystore = Join-Path $SigningDirectory "$KeyAlias.p12"
         $password = Join-Path $SigningDirectory 'password.dpapi'
         if (-not (Test-Path -LiteralPath $keystore -PathType Leaf) -or -not (Test-Path -LiteralPath $password -PathType Leaf)) {
