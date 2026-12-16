@@ -23,7 +23,7 @@ import { effortOf, warmupEffortOn } from '../lib/history.js'
 import NewExDefaultsSheet, { newExLine } from '../components/NewExDefaultsSheet.jsx'
 import WarmupRampSheet, { rampLine } from '../components/WarmupRampSheet.jsx'
 import { languageOptions } from '../components/LanguageChip.jsx'
-import { figureOf } from '../lib/exercises.js'
+import { figureOf, exerciseOf } from '../lib/exercises.js'
 import { unlock, chime, playOnSilentSupported, vibrateSupported, appleTouchDevice } from '../lib/sound.js'
 import { REST_SOUND_IDS, restSoundOf } from '../lib/rest-sounds.js'
 import { setSlot, slotChoice, slotSound, toneFor, kindChoice, setKindSound, soundsOf, REST_KINDS } from '../lib/user-sounds.js'
@@ -88,7 +88,7 @@ import { usePasskeys, PasskeysRow, DeviceLinkRow, openDeviceLinkRedeem, PairShee
 import { OidcRow } from '../components/OidcAccount.jsx'
 import { DeleteAccountRow } from '../components/DeleteAccount.jsx'
 import { warmupAutoOf } from '../lib/warmup-ramp.js'
-import { MACHINE_EQ, machinesSummary } from '../lib/machine-kinds.js'
+import { MACHINE_EQ, MACHINE_KINDS, machinesSummary, profileMachines } from '../lib/machine-kinds.js'
 import { Section, Row, SelectRow, Switch, Segmented, Button, TextField, SearchField } from '../components/ui.jsx'
 import LiveWidgetSettings, { LiveWidgetCustomise } from '../components/LiveWidgetSettings.jsx'
 import { liveOff } from '../lib/live-activity.js'
@@ -2026,6 +2026,36 @@ function EquipmentCard({ S, update }) {
     update(s => { switchGym(s, id) })
     toast(t('Using {0} equipment', gymLabel(g)))
   }
+  const copyEquipment = async p => {
+    const current = p.id === S.activeEquipId
+    const inventory = key => p[key] ?? (current ? S[key] : undefined)
+    const unit = S.unit === 'lb' ? 'lb' : 'kg'
+    const weights = { unit, dumbbells: inventory('dumbbells'), plates: inventory('plates'), barDefaults: inventory('barDefaults') }
+    const machines = profileMachines(p)
+    const equipment = profileEquipment(p).filter(k => k !== 'body weight' && !MACHINE_EQ.includes(k))
+    const lines = [
+      t('Gym equipment: {0}', gymLabel(p)),
+      t('Equipment: {0}', equipment.length ? equipment.map(k => t(k)).join(', ') : t('Not specified')),
+      t('Machines: {0}', machines.length ? MACHINE_KINDS.filter(m => machines.includes(m.id)).map(m => m.label()).join(', ') : t('Not specified individually')),
+    ]
+    const broadMachines = profileEquipment(p).filter(k => MACHINE_EQ.includes(k))
+    if (!machines.length && broadMachines.length) lines.push(t('Machine categories (not individually specified): {0}', broadMachines.map(k => t(k)).join(', ')))
+    const kit = Array.isArray(p.kit) ? p.kit.filter(Boolean) : []
+    if (kit.length) lines.push(t('Other equipment: {0}', kit.join(', ')))
+    const bells = dumbbellsOf(weights)
+    lines.push(t('Dumbbells (weight per dumbbell): {0}', bells.length ? bells.map(fmtPlate).join(', ') + ' ' + unit : t('Not specified')))
+    if (ownsPlates(weights)) lines.push(t('Plates (pairs): {0}', inventoryFor(weights).map(x => fmtPlate(x.w) + ' ' + unit + ' × ' + x.n).join(', ')))
+    const bars = BAR_TYPES.filter(eq => ownBarDefault(weights, eq) !== null)
+    if (bars.length) lines.push(t('Bar weights: {0}', bars.map(eq => t(eq) + ' ' + fmtPlate(ownBarDefault(weights, eq)) + ' ' + unit).join(', ')))
+    const stacks = inventory('stackWeights') || {}
+    for (const [id, stack] of Object.entries(stacks)) {
+      if (!Array.isArray(stack?.weights) || !stack.weights.length) continue
+      const ex = exerciseOf(id) || (S.customEx || []).find(e => e.id === id)
+      lines.push(t('Weight stack for {0}: {1}', ex?.n || ex?.name || id, stack.weights.map(fmtPlate).join(', ') + ' ' + (stack.unit || unit)))
+    }
+    if (await copyText(lines.join('\n'))) toast(t('Equipment list copied'))
+    else toast(t('Could not copy equipment list'))
+  }
   // Removing the active gym makes the next one active, with its own lists.
   const remove = p => confirmSheet({
     title: t('Delete profile?'), message: t('"{0}" and its equipment list will be removed.', p.name),
@@ -2081,6 +2111,7 @@ function EquipmentCard({ S, update }) {
       <Row key={p.id} icon="house" iconTint="var(--teal)" title={p.name}
         subtitle={profileLine(p)} accessory="chevron"
         onClick={() => equipmentProfileSheet(p)}>
+        <button className="iconbtn" aria-label={t('Copy equipment list for {0}', said(p.name))} title={t('Copy equipment list')} onClick={ev => { ev.stopPropagation(); copyEquipment(p) }}><Icon name="clipboard" /></button>
         <button className="iconbtn" aria-label={t('Delete {0}', said(p.name))} onClick={ev => { ev.stopPropagation(); remove(p) }}><Icon name="trash" /></button>
       </Row>
     ))}
