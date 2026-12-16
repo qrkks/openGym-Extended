@@ -1,5 +1,20 @@
 // Simplified Chinese UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  "Gym equipment: {0}": "健身场所器械清单：{0}",
+  "Equipment: {0}": "器械类别：{0}",
+  "Machines: {0}": "固定器械：{0}",
+  "Not specified": "未填写",
+  "Not specified individually": "未逐项指定",
+  "Other equipment: {0}": "其他器械：{0}",
+  "Dumbbells (weight per dumbbell): {0}": "哑铃（单只重量）：{0}",
+  "Plates (pairs): {0}": "杠铃片（对数）：{0}",
+  "Bar weights: {0}": "杠铃杆重量：{0}",
+  "Weight stack for {0}: {1}": "{0} 配重：{1}",
+  "Machine categories (not individually specified): {0}": "机器类别（未逐项指定）：{0}",
+  "Equipment list copied": "器械清单已复制",
+  "Could not copy equipment list": "无法复制器械清单",
+  "Copy equipment list for {0}": "复制 {0} 的器械清单",
+  "Copy equipment list": "复制器械清单",
   // --- What's new after an update, and the update nudge ---
   "New in {0}": "{0} 新功能",
   "Shake your phone in December and the snow goes wild, like a snow globe.": "十二月摇一摇手机，雪花就会像水晶球里一样狂舞。",
